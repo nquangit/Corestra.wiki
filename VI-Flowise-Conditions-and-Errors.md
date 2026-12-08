@@ -59,7 +59,7 @@ Operator:
 Các cột khác:
 
 - **Value Source**: `STATIC` so với **Expected** đúng như gõ; `VARIABLE` đọc biến có tên ghi trong **Expected**.
-- **Case**: tick để so sánh phân biệt hoa/thường. Không tick thì `EQUALS`, `CONTAINS`, `IN` bỏ qua hoa/thường. `MATCHES_REGEX` luôn phân biệt hoa/thường; thêm `(?i)` vào pattern nếu cần.
+- **Case**: tick để so sánh phân biệt hoa/thường. Không tick thì `EQUALS`, `CONTAINS`, `IN` và `MATCHES_REGEX` bỏ qua hoa/thường.
 - **Negate**: đảo kết quả.
 - Khi giá trị không tồn tại, `NOT_EQUALS` và `NOT_CONTAINS` khớp; các phép so sánh khác không khớp.
 

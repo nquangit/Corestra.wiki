@@ -187,7 +187,7 @@ Flow `Accounts - Read` on `app.example.com`: step 1 `POST /api/login` returns `{
 
 ## Limits and gotchas
 
-- In the current build the **Enabled** box of an extract rule does not stop it running in Flowise runs and Auto Trigger (it only affects input checks and suggestions). Delete the rule if it must not run.
+- An extract rule with **Enabled** unticked is skipped everywhere: Flowise runs, Auto Trigger, Access Testing and teardown.
 - A failed extraction does not fail the step; the variable is simply not set (or keeps its earlier value). Use a `VARIABLE NOT_EXISTS` condition if you need to stop.
 - An extractor cannot feed an inject rule of the same step.
 - Condition and injection JSON selectors are simpler than extraction: conditions accept only dot paths; injection accepts dot paths with `[n]` indexes.

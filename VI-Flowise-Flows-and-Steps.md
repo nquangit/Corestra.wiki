@@ -147,10 +147,10 @@ Sub-tab **Aggregation** có thiết lập cấp flow và cấp step:
 | **Enable this flow** | Giống Enable/Disable trong menu tab. |
 | **Register as session-handling prerequisite** | Flow chạy mỗi khi một session handling rule của Burp gọi action **Corestra: run prerequisite flows** (cấu hình trong Burp Settings > Sessions). Request live được trả lại nguyên vẹn; flow chỉ làm mới trạng thái qua chính các request của nó. |
 | **Include this step's response in aggregation result** | Theo từng step. |
-| **Mode:** | `APPEND_RAW_RESPONSES` (nối các body), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` rồi body), `APPEND_SELECTED_EXTRACTS`. |
+| **Mode:** | `APPEND_RAW_RESPONSES` (nối các body), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` rồi body), `APPEND_SELECTED_EXTRACTS` (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; **Variables (comma-separated):** giới hạn danh sách, để trống = tất cả). |
 | **Final step:** | **Triggered step (relative)**, **— none —** hoặc một step cụ thể. Aggregation bật khi mục này khác "none". |
 
-Aggregation chỉ ảnh hưởng Auto Trigger: khi step live được trigger chính là final step, Burp nhận response có body là các body của prerequisite, step live và downstream đã chọn, nối theo thứ tự. Xem [Auto Trigger](VI-Auto-Trigger).
+Aggregation chỉ ảnh hưởng Auto Trigger: khi step live được trigger chính là final step, Burp nhận response có body ghép từ prerequisite, step live và downstream đã chọn, theo thứ tự và theo mode đã chọn. Xem [Auto Trigger](VI-Auto-Trigger).
 
 ## Ví dụ xuyên suốt
 
@@ -170,8 +170,6 @@ Trang tài khoản của Alice trên `app.example.com` cần token đăng nhập
 - Step "thành công" khi nhận được bất kỳ HTTP response nào. HTTP 403 hay 500 vẫn là `OK`; dùng condition/action rule để xử lý theo status.
 - Request do Flowise gửi đi qua Session Handler giống traffic Proxy: Session Profile đang bật có scope khớp request có thể inject session của nó. Xem [Session Handler](VI-Session-Handler).
 - `Content-Length` được tính lại cho mọi request sinh ra sau khi inject; body được đóng khung rõ ràng mà trở thành rỗng sẽ gửi `Content-Length: 0`.
-- Tooltip của Duplicate ghi bản sao bị tắt; thực tế chỉ tắt khi step gốc có Auto Trigger đang bật.
-- `APPEND_SELECTED_EXTRACTS` hiện không thêm gì vào response live; hãy dùng một trong hai mode còn lại.
 
 ## Xem thêm
 

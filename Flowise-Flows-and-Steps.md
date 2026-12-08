@@ -147,10 +147,10 @@ The **Aggregation** sub-tab has flow-level and step-level settings:
 | **Enable this flow** | Same as the tab menu Enable/Disable. |
 | **Register as session-handling prerequisite** | The flow runs whenever a Burp session handling rule invokes the action **Corestra: run prerequisite flows** (configure it in Burp Settings > Sessions). The live request is returned unchanged; the flow only refreshes state through its own requests. |
 | **Include this step's response in aggregation result** | Per step. |
-| **Mode:** | `APPEND_RAW_RESPONSES` (bodies one after another), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` then the body), `APPEND_SELECTED_EXTRACTS`. |
+| **Mode:** | `APPEND_RAW_RESPONSES` (bodies one after another), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` then the body), `APPEND_SELECTED_EXTRACTS` (one `name=value` line per variable extracted by each included step; **Variables (comma-separated):** limits the list, blank = all). |
 | **Final step:** | **Triggered step (relative)**, **— none —**, or a specific step. Aggregation is on when this is not "none". |
 
-Aggregation only affects Auto Trigger: when the live triggered step is the final step, Burp receives a response whose body is the combined bodies of the included prerequisite, live and downstream steps. See [Auto Trigger](Auto-Trigger).
+Aggregation only affects Auto Trigger: when the live triggered step is the final step, Burp receives a response whose body combines the included prerequisite, live and downstream steps in the chosen mode. See [Auto Trigger](Auto-Trigger).
 
 ## Worked example
 
@@ -170,8 +170,6 @@ Alice's account page on `app.example.com` needs a login token.
 - A step "succeeds" when any HTTP response arrives. HTTP 403 or 500 is still `OK`; use condition/action rules to react to status codes.
 - Flowise sends pass through the Session Handler like Proxy traffic: an enabled Session Profile whose scope matches the request can inject its session. See [Session Handler](Session-Handler).
 - `Content-Length` is recalculated for every generated request after injection; an explicitly framed body that becomes empty is sent with `Content-Length: 0`.
-- The Duplicate tooltip says the copy is added disabled; in fact it is disabled only when the source has an enabled Auto Trigger.
-- `APPEND_SELECTED_EXTRACTS` adds nothing to the live response in the current build; use one of the other two modes.
 
 ## See also
 

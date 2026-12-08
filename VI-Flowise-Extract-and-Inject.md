@@ -187,7 +187,7 @@ Flow `Accounts - Read` trên `app.example.com`: step 1 `POST /api/login` trả v
 
 ## Giới hạn và lưu ý
 
-- Ở bản hiện tại, ô **Enabled** của extract rule không ngăn rule chạy trong Flowise và Auto Trigger (nó chỉ ảnh hưởng kiểm tra input và gợi ý). Xoá rule nếu không muốn nó chạy.
+- Extract rule bỏ tick **Enabled** bị bỏ qua ở mọi nơi: Flowise, Auto Trigger, Access Testing và teardown.
 - Extract thất bại không làm step thất bại; biến đơn giản là không được gán (hoặc giữ giá trị cũ). Dùng condition `VARIABLE NOT_EXISTS` nếu cần dừng.
 - Extractor không thể cấp giá trị cho inject rule của chính step đó.
 - JSON selector của condition và injection đơn giản hơn extract: condition chỉ nhận dot path; injection nhận dot path có chỉ số `[n]`.

@@ -168,7 +168,7 @@ Other features choose sessions on their own: Access Testing uses each row's Targ
 - Header values are only derived from literal patterns. `(?i)^alice$` or `^(alice|bob)$` are not literals; type those headers yourself.
 - Both hotkeys work only in a request editor (Burp's message-editor hotkey context). Ctrl+Alt+H only lists enabled profiles; Ctrl+Alt+S lists all.
 - Only `X-Corestra-User` is always stripped; other selector headers reach the server unless they are the Send with session strip header.
-- The Send with session popup shows the profile's internal ID in brackets after its name; use the name and the actor/role to choose.
+- The Send with session popup lists profiles by name (plus actor/role for linked profiles). Profiles with the same name appear as `Name #1`, `Name #2` in Session Handler list order.
 - Send with session checks Corestra's local state only; the server may already have revoked the session.
 - Session selection applies authentication only. Page IDs, processor IDs or other session-bound body fields are not updated; see [Session Handler](Session-Handler).
 

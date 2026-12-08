@@ -168,7 +168,7 @@ Các tính năng khác tự chọn session riêng: Access Testing dùng Target A
 - Giá trị header chỉ được suy ra từ pattern literal. `(?i)^alice$` hay `^(alice|bob)$` không phải literal; hãy tự gõ các header đó.
 - Cả hai hotkey chỉ hoạt động trong editor request (ngữ cảnh hotkey message editor của Burp). Ctrl+Alt+H chỉ liệt kê profile đang bật; Ctrl+Alt+S liệt kê tất cả.
 - Chỉ `X-Corestra-User` luôn bị bỏ; các header chọn session khác sẽ đến server trừ khi chúng là strip header của Send with session.
-- Popup Send with session hiển thị ID nội bộ của profile trong ngoặc vuông sau tên; hãy dựa vào tên và actor/role để chọn.
+- Popup Send with session liệt kê profile theo tên (kèm actor/role với profile liên kết). Các profile trùng tên hiện là `Tên #1`, `Tên #2` theo thứ tự trong danh sách Session Handler.
 - Send with session chỉ kiểm tra state cục bộ của Corestra; server có thể đã thu hồi session.
 - Việc chọn session chỉ áp xác thực. Page ID, processor ID hay field khác gắn với session trong body không được cập nhật; xem [Session Handler](VI-Session-Handler).
 

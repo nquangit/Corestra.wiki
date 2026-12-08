@@ -59,7 +59,7 @@ Operators:
 Other columns:
 
 - **Value Source**: `STATIC` compares with **Expected** as typed; `VARIABLE` reads the variable named in **Expected**.
-- **Case**: tick to compare case-sensitively. Unticked, `EQUALS`, `CONTAINS` and `IN` ignore case. `MATCHES_REGEX` is always case-sensitive; add `(?i)` to the pattern.
+- **Case**: tick to compare case-sensitively. Unticked, `EQUALS`, `CONTAINS`, `IN` and `MATCHES_REGEX` ignore case.
 - **Negate**: inverts the result.
 - When the value is absent, `NOT_EQUALS` and `NOT_CONTAINS` match; the other comparisons do not.
 
