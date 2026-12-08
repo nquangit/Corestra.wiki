@@ -39,6 +39,11 @@ Operation names are case-insensitive. Arguments are literal text, without quotes
 | `replaceRegex:PATTERN=>REPLACEMENT` | Java regex, replace all; `$1` refers to groups | `replaceRegex:user-(\d+)=>id:$1` on `user-123` → `id:123` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 or `otpauth://` URI) to the current TOTP code. Inject rules only | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
 | `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum of raw bytes or UTF-8 text, lowercase hex | `crc32` on `abc` → `352441c2` |
+| `hmac:ALG:KEY`, `hmacBase64:ALG:KEY` | HMAC (ALG `md5`, `sha1`, `sha256`, `sha384`, `sha512`) of raw bytes or UTF-8 text, hex / Base64. KEY is the rest of the line (may contain `:`); in inject rules it may be a placeholder | `hmac:sha256:{{credentials.api_secret}}` |
+| `pkceS256` | PKCE code_verifier → code_challenge (Base64URL SHA-256, no padding) | `dBjftJeZ…jXk` → `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM` |
+| `base64UrlEncode`, `base64UrlDecode` | Base64URL (encode without padding; decode accepts both) | `?>` → `Pz4` |
+| `jwtHeader`, `jwtPayload` | Decode a JWT part to JSON; the signature is **not** checked | `eyJhbGciOi…` → `{"sub":"alice",…}` |
+| `jwtClaim:PATH` | One payload claim; objects/arrays come back as JSON | `jwtClaim:sub`, `jwtClaim:realm_access.roles[0]` |
 | `group:NAME` | Run the project transform group `NAME` (see [Transform groups](#transform-groups)) | `group:jwt-payload` |
 
 Argument rules:
@@ -159,6 +164,14 @@ Behaviour:
 - **Mask input** only hides typing in the dialog. The value is part of the request and may appear in the Flow Log, evidence and Burp history.
 - It works anywhere a flow runs (Auth Provider login, Session Handler, Access Testing, Auto Trigger), but needs the Burp UI. A scheduled keep-alive flow with an interactive rule would wait for you, so keep OTP in the login flow only.
 
+## Signatures and PKCE
+
+Transform arguments in **inject rules** are rendered before they run, so an HMAC key can come from a variable. A missing variable skips the rule like a missing template value, and HMAC errors never print the key.
+
+API signature example: rule 1 injects header `X-Timestamp` = `{{runtime.epoch}}`; rule 2 injects header `X-Signature` from the TEMPLATE `{{runtime.epoch}}GET/api/orders` with transform `hmac:sha256:{{credentials.api_secret}}`. All rules of one send get the same `{{runtime.epoch}}`, so the header and the signature match.
+
+PKCE: store one code_verifier (43–128 characters: letters, digits, `-._~`) as a credential, for example `credentials.pkce_verifier`. The authorize step injects `code_challenge` = `{{credentials.pkce_verifier}}` with transform `pkceS256` (plus `code_challenge_method=S256`); the token step injects `code_verifier` = `{{credentials.pkce_verifier}}` as is. Servers accept a fixed verifier; it only gives up PKCE's protection, which does not matter for testing.
+
 ## Transform groups
 
 A chain you repeat in many rules (for example `stripPrefix:Bearer ` → `base64Decode` → `replaceRegex:...`) can be saved once per Burp project.
@@ -218,6 +231,7 @@ Typical 2FA setup: put `{{totp:credentials.otp}}` in the login flow used by the 
 ## Limits and gotchas
 
 - `totp` is refused in extract rules (a stored code would expire). Older or imported rules that contain it fail at run time.
+- Servers accept each TOTP code once (RFC 6238 §5.2). Sending the same `{{totp:...}}` request several times in one 30 s window, or after a session re-login used that code, would get one success and then rejections. So when a secret's current code was already sent (or copied with **Ctrl+Alt+O**), Corestra waits for the next code before sending (Repeater may wait up to ~30 s) and logs the wait in the extension **Output**. Access Testing race runs and previews never wait. To resend a code on purpose (OTP replay testing), clear **TOTP: wait for a fresh code…** in [Project > Extension](Project-Settings-and-Hotkeys).
 - TOTP codes depend on the clock of the machine running Burp; keep it in sync.
 - Diagnostics name the variable, never the secret or the value.
 - A transform chain that is valid can still fail on run-time data of a different length or format; test with realistic samples.

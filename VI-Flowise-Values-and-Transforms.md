@@ -39,6 +39,11 @@ Tên phép không phân biệt hoa/thường. Đối số là văn bản nguyên
 | `replaceRegex:PATTERN=>REPLACEMENT` | Regex Java, thay mọi match; `$1` là group | `replaceRegex:user-(\d+)=>id:$1` trên `user-123` → `id:123` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 hoặc URI `otpauth://`) sang mã TOTP hiện tại. Chỉ dùng trong inject rule | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
 | `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum của raw bytes hoặc text UTF-8, hex chữ thường | `crc32` trên `abc` → `352441c2` |
+| `hmac:ALG:KEY`, `hmacBase64:ALG:KEY` | HMAC (ALG `md5`, `sha1`, `sha256`, `sha384`, `sha512`) của raw bytes hoặc text UTF-8, ra hex / Base64. KEY là phần còn lại của dòng (được chứa `:`); ở inject rule có thể là placeholder | `hmac:sha256:{{credentials.api_secret}}` |
+| `pkceS256` | PKCE: code_verifier → code_challenge (Base64URL của SHA-256, không padding) | `dBjftJeZ…jXk` → `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM` |
+| `base64UrlEncode`, `base64UrlDecode` | Base64URL (encode không padding; decode nhận cả hai) | `?>` → `Pz4` |
+| `jwtHeader`, `jwtPayload` | Giải mã một phần JWT thành JSON; **không** kiểm tra chữ ký | `eyJhbGciOi…` → `{"sub":"alice",…}` |
+| `jwtClaim:PATH` | Một claim trong payload; object/array trả về JSON | `jwtClaim:sub`, `jwtClaim:realm_access.roles[0]` |
 | `group:NAME` | Chạy transform group `NAME` của project (xem [Transform group](#transform-group)) | `group:jwt-payload` |
 
 Quy tắc đối số:
@@ -159,6 +164,14 @@ Hành vi:
 - **Mask input** chỉ che ký tự khi gõ trong dialog. Giá trị là một phần của request và có thể xuất hiện trong Flow Log, evidence và history của Burp.
 - Dùng được ở mọi nơi chạy flow (login của Auth Provider, Session Handler, Access Testing, Auto Trigger), nhưng cần giao diện Burp. Flow keep-alive chạy theo lịch mà có rule interactive sẽ chờ bạn trả lời, nên chỉ đặt OTP trong flow login.
 
+## Chữ ký và PKCE
+
+Đối số transform trong **inject rule** được render trước khi chạy, nên khóa HMAC lấy được từ biến. Biến thiếu thì rule bị bỏ qua như template thiếu giá trị; lỗi HMAC không bao giờ in khóa.
+
+Ví dụ chữ ký API: rule 1 inject header `X-Timestamp` = `{{runtime.epoch}}`; rule 2 inject header `X-Signature` từ TEMPLATE `{{runtime.epoch}}GET/api/orders` với transform `hmac:sha256:{{credentials.api_secret}}`. Mọi rule trong một lần gửi nhận cùng `{{runtime.epoch}}`, nên header và chữ ký khớp nhau.
+
+PKCE: lưu một code_verifier (43–128 ký tự: chữ, số, `-._~`) làm credential, ví dụ `credentials.pkce_verifier`. Bước authorize inject `code_challenge` = `{{credentials.pkce_verifier}}` với transform `pkceS256` (kèm `code_challenge_method=S256`); bước token inject `code_verifier` = `{{credentials.pkce_verifier}}` nguyên văn. Server chấp nhận verifier cố định; chỉ mất phần bảo vệ của PKCE, không ảnh hưởng khi test.
+
 ## Transform group
 
 Một chuỗi transform dùng lặp lại ở nhiều rule (ví dụ `stripPrefix:Bearer ` → `base64Decode` → `replaceRegex:...`) có thể lưu một lần cho cả Burp project.
@@ -218,6 +231,7 @@ Cấu hình 2FA thường gặp: đặt `{{totp:credentials.otp}}` trong flow lo
 ## Giới hạn và lưu ý
 
 - `totp` bị từ chối trong extract rule (mã lưu lại sẽ hết hạn). Rule cũ hoặc import có `totp` sẽ lỗi khi chạy.
+- Server chỉ chấp nhận mỗi mã TOTP một lần (RFC 6238 §5.2). Gửi cùng request `{{totp:...}}` nhiều lần trong 30 giây, hoặc sau khi session vừa login lại bằng mã đó, thì chỉ lần đầu thành công. Vì vậy khi mã hiện tại của secret đã được gửi (hoặc copy bằng **Ctrl+Alt+O**), Corestra chờ sang mã kế tiếp rồi mới gửi (Repeater có thể chờ tối đa ~30 giây) và ghi chú vào **Output** của extension. Race run của Access Testing và các màn preview không chờ. Muốn cố tình gửi lại một mã (test OTP replay), bỏ tick **TOTP: wait for a fresh code…** ở [Project > Extension](VI-Project-Settings-and-Hotkeys).
 - Mã TOTP phụ thuộc đồng hồ của máy chạy Burp; giữ giờ hệ thống đồng bộ.
 - Diagnostic chỉ nêu tên biến, không bao giờ in secret hay giá trị.
 - Chuỗi transform đúng cú pháp vẫn có thể lỗi với dữ liệu thực tế khác độ dài hoặc định dạng; hãy thử với mẫu sát thực tế.
