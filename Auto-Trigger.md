@@ -1,0 +1,167 @@
+**English** · [Tiếng Việt](VI-Auto-Trigger)
+
+# Auto Trigger
+
+Auto Trigger runs a flow around live Burp traffic. When a request from Repeater, Proxy, Scanner, Intruder or another tool matches a step's trigger, Corestra first runs the steps before it, injects their values into the live request, lets Burp send it, then extracts from the live response and runs the steps after it. Use it to scan or replay a request that needs a fresh token, processor ID or CSRF value obtained by earlier requests.
+
+## Before you start
+
+- Build and test the flow by hand first ([Flows and Steps](Flowise-Flows-and-Steps), [Extract and Inject](Flowise-Extract-and-Inject)). If **► Run Flow** does not work, Auto Trigger will not either.
+- The flow must be enabled (flow tab menu **Enable**), and so must the step.
+
+## How a triggered run works
+
+For each live request, Corestra scans enabled flows and their enabled steps in order; the first step whose trigger matches wins (one match per request).
+
+1. **Check inputs.** Every variable the executed steps need must come from the selected profiles or an earlier extractor. Otherwise the live request is dropped.
+2. **Prerequisites.** Steps before the matched step run from their stored templates, with their own inject, extract and condition/action rules.
+3. **Live request.** REQUEST-side extract rules of the matched step read the live request, then its inject rules are applied to it (required mode: a rule that cannot be applied drops the request). Burp sends the result; the original live payload is kept everywhere no rule writes.
+4. **Live response.** RESPONSE-side extract rules of the matched step read the real response.
+5. **Downstream.** Steps after the matched step, up to the chosen scope, run in the background with all those variables.
+
+Each live request gets its own isolated context. Concurrent Scanner payloads never share tokens or responses, even when responses arrive out of order. Extracted values never update shared Auth or Data Profiles.
+
+## Enable a trigger
+
+1. In **Flowise**, select the step that the live request should replace.
+2. Open the **Auto Trigger Flow** sub-tab.
+3. Tick **Enable auto-trigger for this step**.
+4. Under **Source tools:** tick the tools whose requests may trigger: **Proxy**, **Repeater**, **Scanner**, **Intruder**, **Target**, **Logger**, **Extensions / Extender**.
+5. Under **When triggered, execute:** choose:
+   - **Up to this step**: prerequisites and the live request only.
+   - **Up to step:** a later step (downstream stops there).
+   - **Full flow**: every step after the live request too.
+6. Optional: choose **Auth Profile:** and **Data Profile:** inputs, then **Check inputs…** (see below).
+7. Review **Match rules:** (next section). Settings save as you change them; the step shows the **Trigger** badge.
+8. Send a matching request from the chosen tool and check **Flow Log** (with **All flows (incl. child flows)**) for the prerequisite and downstream exchanges.
+
+A captured step already has a disabled trigger with two match rules: Host and Path of the captured request.
+
+## Match rules
+
+Right-click the **Match rules:** table > **Add match rule** (double-click edits, **Duplicate**, Delete removes). In the dialog, **Match on:** one part of the request:
+
+| Match on | Reads | Notes |
+| --- | --- | --- |
+| **Method** | HTTP method | Tick **GET**, **POST**, **PUT**, **PATCH**, **DELETE**, **HEAD**, **OPTIONS**, or type **Or custom regex:**. |
+| **Host** | Host name | |
+| **Path** | Path without query | |
+| **Query string** | Raw query, no `?` | |
+| **URL (path + query)** | Path plus `?query` | |
+| **Header** | Value of **Header name:** | Empty pattern = header present. |
+| **Cookie** | Value of **Cookie name:** | Empty pattern = cookie present; a missing cookie never matches. |
+| **Parameter (query or form)** | Value of **Parameter name:** | Query or URL-encoded form field. Same presence rule. |
+| **Content-Type** | `Content-Type` header | |
+| **Body** | Request body | |
+
+- **Pattern (regex):** is a Java regex searched anywhere in the value; anchor exact values with `^...$`. Invalid regexes are rejected in the editor.
+- **NOT (match when this does not match)** inverts the rule, for example `NOT Path ~ ^/logout`.
+- **Ignore case** makes the regex case-insensitive.
+- Combine with **All rules must match** (default) or **Any rule matches**. With no rules, every request from the selected tools matches.
+
+## Supply profile inputs
+
+The **Auth Profile:** and **Data Profile:** selectors in the **Auto Trigger Flow** tab are optional sources of variables for this trigger only:
+
+| Selection | Supplies |
+| --- | --- |
+| **Auth Profile = Alice** | `credentials.*` and unexpired auth state as `auth.*`, `auth.header.*`, `auth.cookie.*` (plus unprefixed aliases such as `username` for older login flows) |
+| **Data Profile = Account A** | `data.*` |
+| **None** | Nothing from that profile type |
+
+Choosing an Auth Profile only reads its data. It does not log in, does not apply Auth Provider injection rules and does not change the Session Handler. Expired auth state is left out (credentials are still supplied, so a login step can run). A Data Profile owned by Bob does not select Bob's credentials; pairing Alice with Bob's data is a valid cross-access test.
+
+**Check inputs…** opens **Auto-trigger input check**: each **Step**, **Variable** and **Source / status** (`Selected profile`, an extractor, or `Missing / blank`). No values are displayed. The status line under the selectors summarises missing inputs.
+
+What stops the live request:
+
+- A required key is missing or blank, and no earlier extractor provides it.
+- A selected profile was deleted or disabled.
+- An enabled inject rule cannot be applied (for example invalid JSON body).
+- An extractor that should have produced a value did not, by the time the step that needs it runs.
+
+**None** never means "use the value in the captured request". Fields with no inject rule keep their live value; fields with an enabled rule are never sent stale. Disabled rules and steps outside the scope need no input.
+
+## Keep Scanner payloads: Target inject rules
+
+If Scanner fuzzes `accountId` while the matched step injects `data.accountId`, the injection would overwrite every payload.
+
+1. In **Auto Trigger Flow**, click **Target inject rules…** (dialog **Auto-trigger target inject rules**).
+2. Untick **Apply on live target** for the `accountId` rule; keep the token and processor-ID rules ticked.
+3. Confirm.
+
+This only affects the live request of this trigger. The saved rule stays enabled for **Run Flow**, Auth Provider, prerequisites and downstream steps. If you later delete an excluded rule, the trigger reports a stale reference; reopen the dialog and confirm to clean it up.
+
+## Bind the triggering session to the whole run
+
+When a Repeater request carries `X-User: user-x`, the Session Handler picks Session Profile X for it, but the flow's stored steps do not carry that header. To make every step use X:
+
+1. Configure Session Profiles X and Y (linked to Auth Profiles, scoped by the header) and run authentication once; see [Session Handler](Session-Handler) and [Choosing a Session](Choosing-a-Session).
+2. In **Auto Trigger Flow**, tick **Use session from triggering request for the entire execution**.
+3. Leave **Extra session origins (comma-separated):** empty unless steps call other origins. Enter exact origins (scheme, host, port), for example `https://api.example.test, https://files.example.test:8443`, and press **Enter**. No wildcards, paths or credentials.
+4. Send from Repeater with `X-User: user-x`; the next run with `user-y` uses Y. Child flows started by `TRIGGER_FLOW` inherit the binding.
+
+How it behaves:
+
+- Ordinary inject rules run first; the bound session's injection is applied last, so stale tokens in templates cannot win. Session injection uses the original tool (for example REPEATER) for its tool filter.
+- Only the triggering request's origin plus the extra origins may receive the session; other destinations stop the run.
+- Session rules must be `OVERWRITE` with a resolvable, non-empty value, and must use Header, Cookie, Query Parameter, Form Field, JSON Path or Raw Body Replace targets. Regex replacement and Raw Body Append rules are refused for binding.
+- Before each request Corestra checks that the profile is still enabled and unexpired and unchanged. A login or refresh during the run invalidates it and the run stops; a keep-alive that only extends TTL does not.
+- Failures stop the run (even with retry actions) and are logged as `Trigger stopped` / `Auto-trigger stopped` with `[SESSION_BINDING_ABORTED]`.
+- The binding injects authentication only. Variables such as `auth.*`, `credentials.*` or `data.*` used by inject rules still need a profile input or an extractor.
+
+## Trigger from other extensions
+
+1. Tick **Extensions / Extender** in **Source tools:** (also **Scanner** if Burp reports that extension's traffic as Scanner).
+2. Keep match rules specific. For a JSON `POST` target add **Method** `^POST$`, because tools such as Param Miner send variants with other methods and bodies.
+3. With session binding, the Session Handler injection rules must allow the `EXTENSIONS` tool.
+
+Burp reports only the tool type `EXTENSIONS`, not which extension, so the checkbox covers all of them; narrow with match rules. Corestra's own sends (flows, logins, Access Testing, Manual Testing) never trigger, whichever transport they use. Some legacy extensions show a dropped request as an empty response and may log their own error.
+
+## Show prerequisite and downstream responses in the live response
+
+On the **Aggregation** sub-tab set **Final step:** to **Triggered step (relative)**, pick a **Mode:**, and tick **Include this step's response in aggregation result** on each step to show. The live response body that Burp displays is then replaced by the included responses in step order. If downstream steps contribute, Burp waits for them (up to 60 seconds); on timeout or failure a `[Corestra] ...` line is appended to what completed. See [Flows and Steps](Flowise-Flows-and-Steps).
+
+## Worked example: scan step 3 of a 4-step flow
+
+Flow `Transfer - Create` on `app.example.com`:
+
+```text
+1. POST /api/login        inject credentials.username/password, extract token
+2. GET  /api/transfer/new inject auth.token, extract processorId
+3. POST /api/transfer     inject auth.token, processorId, data.accountId   <- scan this
+4. GET  /api/transfer/last checks the result of step 3
+```
+
+1. Select step 3 > **Auto Trigger Flow** > **Enable auto-trigger for this step**.
+2. **Source tools:** **Repeater** and **Scanner** only.
+3. **When triggered, execute:** **Full flow** (step 4 needs step 3's response).
+4. **Auth Profile:** Alice; **Data Profile:** Account A (only because step 3 uses `data.accountId`).
+5. **Check inputs…**: everything resolves; `processorId` shows its extractor as the source.
+6. Match rules: **Method** `^POST$` and **Path** `^/api/transfer$`.
+7. **Target inject rules…**: untick `accountId` so Scanner payloads survive.
+8. Send step 3 to Repeater and send it; then start an active scan on it.
+
+Output `token` from step 1 is usable as `token` or `auth.token` in later steps (triggered runs alias unscoped outputs under `auth.`; keys already scoped as `data.*` and similar are left alone).
+
+## Limits and gotchas
+
+- One trigger per live request: the first matching step in the first enabled flow wins. Make match rules specific when several flows watch the same host.
+- Default captured rules use the quoted host and path searched anywhere, so `/api/users` also matches `/api/users/5`. Anchor with `^...$` for exact matches.
+- Clearing every **Source tools:** checkbox means the trigger never fires. **Extensions / Extender** must always be ticked explicitly.
+- Condition/action rules of the matched step do not run on the live request, and Corestra never re-sends the live request; a connection error on it is handled by Burp. Prerequisites and downstream steps do get retries. For live retries see [Global Retry](Global-Retry).
+- When a prerequisite has a retry action, prerequisite runs of that flow are serialised: other payloads wait during Sleep and retry. This slows scans but avoids hammering a rate-limited endpoint.
+- A failure before the live request drops it (Burp may show an aborted or empty response). Prerequisites already sent are not undone. After the live request, a failure stops only downstream steps.
+- Downstream steps wait for the live response for at most 5 minutes; after that the pending run is discarded.
+- Errors appear in **Extensions > Corestra > Errors** as `Auto-trigger stopped [flow / step] [messageId=N]: reason`, naming the missing keys and the producing step. Injection errors describe the body shape (method, Content-Type, size), never its content.
+- Profile selections store only IDs. A flow exported alone does not carry profiles; reselect them after import. Projects without bindings open with **None**.
+
+## See also
+
+- [Flows and Steps](Flowise-Flows-and-Steps)
+- [Extract and Inject](Flowise-Extract-and-Inject)
+- [Conditions and Errors](Flowise-Conditions-and-Errors)
+- [Session Handler](Session-Handler)
+- [Choosing a Session](Choosing-a-Session)
+- [Global Retry](Global-Retry)
+- [Watch](Watch)

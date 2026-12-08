@@ -1,0 +1,212 @@
+[English](Session-Handler) · **Tiếng Việt**
+
+# Session Handler
+
+Tab **Session Handler** giữ cho live traffic của Burp (Proxy, Repeater, Intruder, Scanner) luôn được xác thực. Mỗi **Session Profile** quy định nó áp dụng cho request nào (scope), dùng session của ai và inject như thế nào. Corestra đăng nhập khi cần, giữ session sống theo lịch, và đăng nhập lại khi một live response cho thấy session đã mất.
+
+## Trước khi bắt đầu
+
+- Thiết lập Auth Provider và mỗi actor một Auth Profile trong [Authentication](VI-Authentication). Session Profile dạng linked dùng lại chúng.
+- Để chọn actor cho từng request (header, hotkey, popup), đọc [Chọn session](VI-Choosing-a-Session) sau trang này.
+
+## Màn hình
+
+- Bên trái: danh sách **Session profiles**. Profile đang tắt hiển thị dạng `[off] Name`. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được.
+- Thanh trên cùng: **Run Auth Now**, **Maintain Session Now**, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
+- Các tab của profile đang chọn: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection và Extraction bị ẩn với profile dạng linked.
+
+Mọi chỉnh sửa được lưu ngay. Theo dõi dòng trạng thái: `Not saved: ...` nghĩa là cấu hình hợp lệ trước đó vẫn đang được dùng.
+
+## Linked và standalone
+
+| | **Linked Auth Profile (recommended)** | **Standalone Flow (legacy)** |
+| --- | --- | --- |
+| Credentials và state | Của Auth Profile được liên kết (dùng chung với Access Testing, Auto Trigger, Manual Testing) | State riêng của profile |
+| Login | Policy của provider (login/refresh/validate) | **Auth flow:** một flow Flowise |
+| Hết hạn | Expiry / State TTL của provider | **TTL (s):** ở tab General (`0` = không hết hạn) |
+| Injection | Injection rule của provider + Headers/Cookies của profile, tự động | **Injection** rule cục bộ dùng `{{session.key}}` |
+| Extract từ live traffic | Không cấu hình được (tab bị ẩn) | **Extraction** rule cục bộ ghi vào session state |
+| Login lại khi mất session | **Failure** rule + **Target retry** của provider | **Live re-login on failure match:** policy + Failure Rules ở tab General |
+| Keep-alive | **Keep-alive flow** của provider | Scheduler chạy lại auth flow |
+
+Dùng profile linked cho mọi cấu hình mới. Standalone được giữ cho project cũ và các flow chỉ dành cho session đặc thù.
+
+## Thiết lập profile linked cho Alice
+
+Ví dụ: Alice và Bob đăng nhập vào `app.example.com` qua provider `Retail Web Login`.
+
+1. Việc tạo Auth Profile đã tự tạo các Session Profile đang tắt tên `Alice` và `Bob`. Chọn `Alice` trong **Session profiles**. (Nếu chưa có, chuột phải **Add profile** rồi đặt tên.)
+2. Ở **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Bấm **Reload** nếu Alice được tạo khi tab này đang mở.
+3. Ở **Scope**, quyết định request nào dùng Alice (mục kế tiếp). Profile tự tạo đã có sẵn `HEADER X-Corestra-User ^Alice$`.
+4. Tùy chọn: ở **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
+5. Tick **Enabled** (cạnh ô tên) khi trạng thái đã là `Saved`.
+6. Bấm **Run Auth Now**, rồi mở **State** và tick **Reveal values** để xem giá trị đã lấy được.
+7. Trong Repeater gửi:
+
+```http
+GET /api/me HTTP/1.1
+Host: app.example.com
+X-Corestra-User: Alice
+```
+
+Corestra chọn profile Alice, inject `Authorization`/cookie của cô ấy theo rule của provider, và bỏ `X-Corestra-User` trước khi gửi.
+
+Bạn không cần injection rule trên Session Profile: rule của provider chạy tự động. Profile linked còn rule cục bộ từ phiên bản cũ sẽ hiển thị chúng ở chế độ chỉ đọc kèm ghi chú; chúng vẫn chạy sau rule của provider, và **Remove local rules** sẽ xóa chúng.
+
+**Clear state** trên profile linked xóa auth state dùng chung của actor (giữ credentials). Xóa Auth Profile vẫn giữ Session Profile; ô Auth Profile khi đó hiển thị `Missing Auth Profile`.
+
+## Scope: request nào dùng profile
+
+Ở **Scope**, **Scope mode:** là một trong hai:
+
+- `BURP_TARGET_SCOPE`: request phải nằm trong Target scope của Burp. Các điều kiện Custom được giữ nhưng bị bỏ qua.
+- `CUSTOM`: điều kiện riêng của Corestra.
+
+Scope Custom có **Scope groups** bên trái (**Shared conditions** và các mục `Rule: <tên>`) và điều kiện của nhóm đang chọn bên phải, cùng ô **Preview** ở dưới tóm tắt scope đã lưu.
+
+Logic:
+
+```text
+Có rule:        Shared AND (Rule 1 OR Rule 2 OR ...)
+Không có rule:  Shared
+Cả hai rỗng:    MỌI request
+```
+
+Mọi điều kiện trong một rule phải khớp cùng một request; host của rule này không bao giờ được ghép với header của rule khác.
+
+### Scope đơn giản (một header)
+
+1. **Scope mode:** `CUSTOM`.
+2. Chọn **Shared conditions**, chuột phải bảng bên phải, **Add condition**.
+3. Đặt **Type** `HEADER`, **Header name** `X-Corestra-User`, **Regex pattern** `^Alice$`.
+4. Kiểm tra Preview, rồi bật profile.
+
+### Nhiều host
+
+1. Chuột phải **Scope groups**, chọn **Add scope rule**. Rule mới bắt đầu với HOST `(?!)` (không khớp gì). Đổi pattern thành `^app\.example\.com$`, rồi chuột phải **Rename rule…** và đặt tên `App`.
+2. Thêm rule thứ hai với HOST `^admin\.example\.com$`, đặt tên `Admin`.
+3. Chọn **Shared conditions** và thêm `HEADER / X-Corestra-User / ^Alice$`.
+
+| Nhóm | Điều kiện |
+| --- | --- |
+| Shared conditions | HEADER · `X-Corestra-User` · `^Alice$` |
+| App | HOST · `^app\.example\.com$` |
+| Admin | HOST · `^admin\.example\.com$` |
+
+Mỗi rule còn có thể có PORT, PROTOCOL, PATH hoặc HEADER riêng. Chuột phải một điều kiện và chọn **Move condition to…** để chuyển nó giữa các nhóm; **Remove rule** xóa cả nhóm. Tên phải duy nhất, không rỗng và không phải `Common` (dành cho shared conditions trong dữ liệu lưu).
+
+### Các loại điều kiện
+
+| Type | Kiểm tra | Ví dụ |
+| --- | --- | --- |
+| HOST | Host hoặc IP đích, không có scheme | `^api\.example\.com$` |
+| PORT | Port của dịch vụ đích (không phải listener của Burp) | `^(443\|8443)$` |
+| PROTOCOL | `http` hoặc `https` | `^https$` |
+| PATH | Path không gồm query string | `^/api(?:/\|$)` |
+| METHOD | HTTP method | `^(GET\|POST)$` |
+| HEADER | Giá trị của header có tên đã nêu; header phải tồn tại | `X-Corestra-User` / `^Alice$` |
+| BODY | Nội dung body dạng text | `operation=read` |
+
+- Pattern là Java regex, tìm ở bất kỳ vị trí nào (`find`). Neo giá trị chính xác bằng `^...$`, escape dấu chấm, thêm `(?i)` nếu không phân biệt hoa thường.
+- Pattern trống nghĩa là "giá trị bất kỳ" (HEADER vẫn yêu cầu header tồn tại).
+- Tên header không phân biệt hoa thường; dùng header đầu tiên có tên đó.
+- Muốn lọc theo virtual host khác với đích, dùng `HEADER Host`.
+- Regex sai hoặc HEADER thiếu tên sẽ hiện `Not saved` và giữ scope trước đó.
+- Scope phẳng kiểu cũ giữ nghĩa AND; Preview cảnh báo khi nhiều HOST trong shared phải cùng khớp. Chuyển các host thay thế vào các rule riêng.
+
+Khi hai profile cùng khớp một request, profile đang bật đứng trước trong danh sách thắng; thứ tự ưu tiên đầy đủ có ở [Chọn session](VI-Choosing-a-Session).
+
+## Injection và extraction (profile standalone)
+
+Cột **Injection**: **Enabled**, **Target**, **Selector**, **Value Template**, **Write Strategy**, **Transforms (→)**, **Tools**.
+
+- Target: `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_QUERY_PARAMETER`, `REQUEST_FORM_FIELD`, `REQUEST_JSON_PATH`, các target regex và raw body.
+- Value Template: `{{session.accessToken}}` (standalone). Dropdown gợi ý các key đang có trong state.
+- Write Strategy: `OVERWRITE`, `APPEND`, `SKIP_IF_PRESENT`.
+- Tools: **All tools** hoặc một phần của `PROXY`, `REPEATER`, `SCANNER`, `INTRUDER`, `EXTENSIONS`.
+
+Cột **Extraction**: **Enabled**, **Source** (REQUEST/RESPONSE), **Extractor** (HEADER, COOKIE, JSON_PATH, REGEX, ...), **Selector**, **Regex Input**, **Group**, **Target Key**, **Transforms (→)**, **Tools**. Giá trị extract được cập nhật state của profile từ live traffic.
+
+Chuột phải bảng nào cũng có **Add rule**, **Duplicate**, xóa. Cú pháp rule đầy đủ: [Extract và inject](VI-Flowise-Extract-and-Inject).
+
+## Thiết lập profile standalone
+
+1. Chuột phải **Add profile**, đặt **Name:**.
+2. **Authentication:** **Standalone Flow (legacy)**, **Auth flow:** login flow trong Flowise, **TTL (s):** ví dụ `600`.
+3. Thêm Injection rule, ví dụ `REQUEST_HEADER / Authorization / Bearer {{session.accessToken}} / OVERWRITE`.
+4. Tùy chọn login lại khi mất session: **Live re-login on failure match:** `LOGIN_AND_RETRY_ONCE`, và thêm Failure Rules như `STATUS_CODE 401`. Để trống bảng nếu chỉ dựa vào TTL.
+
+## Scheduler và đăng nhập khi cần
+
+TTL và Scheduler khác nhau:
+
+- **TTL** chỉ đánh dấu state đã cũ. Khi một request khớp đến mà state cũ hoặc chưa có, Corestra xác thực trước rồi mới gửi.
+- **Scheduler** (tab **Scheduler**): tick **Scheduled re-auth**, đặt **every** N **seconds**, tùy chọn **Run at startup**. Với profile linked mà provider có **Keep-alive flow**, scheduler duy trì session bằng flow đó; nếu không, nó chạy lại xác thực.
+
+Nút:
+
+- **Run Auth Now** luôn chạy policy xác thực thông thường.
+- **Maintain Session Now** dùng keep-alive flow của provider nếu có, nếu không thì dùng policy xác thực.
+
+Hành vi scheduler: kiểm tra mỗi giây, bắt đầu khoảng 5 giây sau khi load; interval tính từ lúc lần chạy thành công gần nhất kết thúc; mỗi actor một lượt maintenance tại một thời điểm; tối đa 4 actor song song; hàng đợi 64. Theo dõi ở **Project > Scheduler Jobs** (xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys)). Giữ interval thấp hơn hẳn idle timeout của server. Keep-alive flow và các rule của nó được cấu hình trong [Authentication](VI-Authentication).
+
+## Đăng nhập lại khi live traffic báo mất session
+
+TTL không phát hiện được token bị thu hồi sớm. Session Handler đối chiếu từng live response của profile với điều kiện bạn cấu hình; không có điều kiện thì không làm gì.
+
+- **Linked**: các **Failure** rule đang bật và **Target retry** của provider. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` xác thực lại và gửi lại request lỗi một lần bằng session mới; Burp nhận response của lần gửi lại. `NO_RETRY` giữ nguyên.
+- **Standalone**: **Live re-login on failure match:** với `LOGIN_AND_RETRY_ONCE` (chạy lại auth flow rồi gửi lại một lần) hoặc `NO_RETRY`, cùng bảng Failure Rules riêng (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`).
+
+Cơ chế bảo vệ:
+
+- Mỗi session bị mất chỉ xác thực lại một lần; các response khác của nó đang bay được gửi lại bằng session mới mà không login thêm.
+- Sau một lần xác thực lại thất bại, các lần thử mới chờ 30 giây, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản.
+- Trang lỗi không bao giờ được dùng làm nguồn cho extraction rule.
+- Lần gửi lại đi thẳng (không qua Proxy Pipeline) và là traffic của Corestra, nên Session Handler và Auto Trigger không xử lý lại. History hiển thị request gốc; công cụ nhận response của lần gửi lại.
+- Kết quả ghi vào **Extensions > Corestra > Errors**.
+
+Global Retry chạy trước Session Handler, nên response báo mất session sau khi retry vẫn kích hoạt login lại. Xem [Global Retry](VI-Global-Retry).
+
+## Trong lúc làm mới session
+
+Khi một profile đang xác thực, các request khớp sẽ chờ, rồi render toàn bộ injection rule từ state mới nhất, nên các cookie như `JSESSIONID` và `token` luôn đến từ cùng một lần login. Response của request gửi trước khi làm mới không thể ghi đè state mới. Response không có request đi kèm được theo dõi sẽ được chuyển tiếp mà không extract. Traffic login của chính Corestra qua Proxy Pipeline không bao giờ được dùng cho live extraction.
+
+## Tình huống: session mới nhưng action vẫn trả về trang login
+
+Việc làm mới chỉ làm mới xác thực; nó không dựng lại page, form hay transaction context của ứng dụng. Một `POST` đang chờ có thể mang cookie mới nhưng hidden field (page ID, processor ID, các field session ID) từ form được render cho session cũ, và server trả redirect về login.
+
+Cách xác nhận: sau khi làm mới, mở lại trang bằng session mới, lấy hidden field của nó và gửi action với các field đó; so sánh với field cũ kèm cookie mới.
+
+Cách sửa:
+
+1. Giữ Auth Provider chỉ cho việc login (cookie, token).
+2. Dựng một step setup mở lại trang bằng session hiện tại và extract hidden field (regex trên Response/Body, capture group 1).
+3. Inject các field đó vào action bằng `REQUEST_FORM_FIELD` / `OVERWRITE`.
+4. Với live traffic, chạy qua [Auto Trigger](VI-Auto-Trigger) trên request action; trong Access Testing dùng setup flow hoặc prefix của flow target ([Flow target](VI-Access-Testing-Flow-Targets)).
+
+Đồng thời cho success rule của provider dựa vào dấu hiệu đã đăng nhập, không chỉ `200`, và chỉ bật gửi lại sau khi login lại cho operation chịu được việc gửi hai lần.
+
+## Session handling rule của Burp (tùy chọn)
+
+Corestra cũng đăng ký session-handling action của Burp tên **Corestra: run prerequisite flows**. Trong session handling rules của Burp, thêm action "Invoke a Burp extension" và chọn nó; mọi flow đang bật có tick **Register as session-handling prerequisite** sẽ chạy trước request (lỗi không chặn request). Request gốc không bị sửa; flow tác động qua các request của chính nó. Đa số cấu hình không cần cách này; Session Profile đơn giản hơn.
+
+## Giới hạn và lưu ý
+
+- **Add profile** tạo `New Profile` ở trạng thái **đang bật**, scope `BURP_TARGET_SCOPE` và liên kết với Auth Profile đang bật đầu tiên. Nó có thể inject vào traffic trong scope ngay lập tức; bỏ tick **Enabled** trong lúc cấu hình.
+- Với profile linked, provider injection áp cho mọi tool; rule của provider không có bộ lọc tool.
+- Profile linked không thêm được Injection/Extraction rule cục bộ mới trên UI; chỉ còn rule cũ (chỉ đọc).
+- Profile **General** (Burp target scope) chỉ được dùng khi không có profile đang bật nào khác khớp; kiểm tra nó khi thấy injection ngoài dự kiến.
+- Chỉ `X-Corestra-User` bị bỏ trước khi gửi. Các header chọn session khác bạn đưa vào scope (ví dụ `X-User`) sẽ đến server.
+- Traffic từ extension khác bị bỏ qua trừ khi session binding của Auto Trigger bắt nó; traffic của chính Corestra không bao giờ được xử lý.
+- Access Testing dùng transport cách ly actor; Session Handler không bao giờ ghi đè actor đang được test.
+- "Dùng được" là theo state và TTL cục bộ của Corestra; server có thể đã thu hồi session sớm hơn.
+
+## Xem thêm
+
+- [Chọn session](VI-Choosing-a-Session)
+- [Authentication](VI-Authentication)
+- [Công thức xác thực](VI-Auth-Recipes)
+- [Auto Trigger](VI-Auto-Trigger)
+- [Global Retry](VI-Global-Retry)
+- [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys)
+- [Xử lý sự cố](VI-Troubleshooting)

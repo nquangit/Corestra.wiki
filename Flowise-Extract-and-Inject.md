@@ -1,0 +1,203 @@
+**English** · [Tiếng Việt](VI-Flowise-Extract-and-Inject)
+
+# Flowise: Extract and Inject
+
+Extract rules read a value from a step's request or response and store it in a variable. Inject rules write a variable (or a fixed or typed value) into a later request before it is sent. Together they turn a captured sequence into a flow that works with fresh tokens, IDs and CSRF values every time.
+
+## Before you start
+
+- You have a flow with captured requests and responses; see [Flows and Steps](Flowise-Flows-and-Steps).
+- Rules live on the **Rules** sub-tab of the selected step: **Extract Rules** on the left, **Inject Rules** on the right.
+
+## How values move through a flow
+
+For each step, in order:
+
+1. Enabled inject rules are applied to the stored request, top to bottom.
+2. The request is sent.
+3. Extract rules run against the request that was actually sent and the response that came back. Successful values are stored as variables.
+4. Condition/action rules run (see [Conditions and Errors](Flowise-Conditions-and-Errors)).
+
+So a value extracted in step 1 can be injected in step 2 or later, never into step 1 itself. A REQUEST-side extractor reads the final request (after injection).
+
+Variables are flat keys such as `token`, `auth.accessToken` or `data.accountId`. Keys are case-sensitive. A later extractor with the same key overwrites the earlier value.
+
+## Add an extract rule
+
+1. Select the step that receives (or sends) the value.
+2. Right-click the **Extract Rules** table > **Add extract rule**. Double-click or Enter edits a rule; Delete removes it; right-click also offers **Duplicate**.
+3. Fill the **Extract Rule** dialog:
+   - **Name:** and **Enabled**.
+   - **Source side:** `REQUEST` or `RESPONSE`. **Type:** the extractor type (table below).
+   - **Selector:** header or cookie name, JSON selector or regex, depending on type.
+   - **Target variable:** the key to store, for example `accessToken`.
+   - **Transforms:** optional, one per line; see [Values and Transforms](Flowise-Values-and-Transforms).
+4. Click the test button (**Test regex**, **Test / Preview JSON** or **Test extraction**). It runs off the UI thread against the displayed or stored response and the stored request, and shows the extracted value or the exact error. Nothing is sent.
+5. Click **OK**.
+
+Copy shortcuts on the Extract Rules table: **Ctrl+C** (right-click **Copy placeholder**) copies `{{targetVariable}}`; **Ctrl+Shift+C** (**Copy selector**) copies the selector.
+
+### Extractor types
+
+| Type | Selector | Result |
+| --- | --- | --- |
+| `HEADER` | Header name, case-insensitive | Value of the first matching header. |
+| `COOKIE` | Cookie name | RESPONSE side: from `Set-Cookie` headers (name=value part only). REQUEST side: from the `Cookie` header. |
+| `JSON_PATH` | Dot path, `pointer:` JSON Pointer or `$` JSONPath | See "JSON extraction" below. |
+| `REGEX` | Java regex | First match; choose **Regex input:** and **Capture group:**. |
+| `BODY_TEXT` | (none) | The whole body as text. |
+| `BODY_RAW` | (none) | The exact body bytes. Must end with a conversion transform (`base64Encode`, `hexEncode` or `decodeText`); see [Values and Transforms](Flowise-Values-and-Transforms). |
+| `STATUS_CODE` | (none) | The response status code, for example `200`. |
+
+### Regex extraction
+
+- **Regex input:** chooses the text searched:
+  - `BODY`: the body only.
+  - `HEADERS`: the start line plus headers (request line `GET /path HTTP/1.1`, or status line `HTTP/1.1 200 OK`; HTTP/2 without reason phrase is `HTTP/2 200`).
+  - `FULL_MESSAGE`: start line, headers, blank line and body.
+  This works on both sides: a REQUEST rule with `FULL_MESSAGE` can read the method, path, query, any header and the body.
+- **Capture group:** `0` returns the whole match; `1` and up return that group.
+- **Suggest from editor selection**: before opening the dialog, select the exact value in the response (or request) editor. Choose type `REGEX` and click the button. Corestra sets the source side from the editor, picks `HEADERS`, `BODY` or `FULL_MESSAGE` from where the selection is, writes a regex with group `1`, and verifies it against the same text the rule will search at run time. A response selection wins when both editors have one.
+
+Example (response body contains `"csrf":"x9F2kq"`):
+
+```text
+Type: REGEX   Regex input: BODY   Capture group: 1
+Selector: "csrf":"([^"]+)"
+Target variable: csrfToken
+```
+
+### JSON extraction
+
+The selector of a `JSON_PATH` extractor has three formats:
+
+| Format | Example | Use for |
+| --- | --- | --- |
+| Dot path, no `$` | `data.token` | Simple object fields (older rules). Cannot step into arrays. |
+| JSON Pointer, prefix `pointer:` | `pointer:/data/items/0/id` | An exact position, including array elements and keys with dots. Escape `/` as `~1` and `~` as `~0`. |
+| JSONPath, starts with `$` | `$.data.token`, `$..id`, `$.items[?(@.id == 20)].name` | Filters, regex (`=~ /.../i`), wildcards, slices, recursive search (Jayway JsonPath syntax). |
+
+For `$` queries choose **JSONPath results:**
+
+| Option | Behaviour |
+| --- | --- |
+| **Require one match** (default) | Exactly one match succeeds; several matches is an error. |
+| **First match** | The first match in query order. |
+| **All matches (JSON array)** | Every match as a JSON array, even for a single match. |
+
+Value rules: strings are stored without quotes, numbers and booleans as text (`10`, `false`), objects and arrays as JSON text. No match is an extraction failure (also for All matches); a `null` match fails for Require one / First. `$.items` on `{"items":[1,2]}` is one match whose value is `[1,2]`; use `$.items[*]` for separate matches.
+
+**Selector autocomplete**: in an Extract rule of type `JSON_PATH` (or an Inject rule with target `REQUEST_JSON_PATH`) type in **Selector:** or press **Ctrl+Space** to list real paths from the sample body with a value preview. Up/Down and Enter or click pick; Esc closes. Plain text gives a dot path, `$` gives JSONPath, `pointer:` gives a JSON Pointer.
+
+### Auto extract from a response
+
+1. Select a step whose response is shown in the editor.
+2. Click **Auto extract** above the Extract Rules table (or right-click > **Auto-extract from response…**).
+3. In **Auto extract — response only**, tick **Use** for the fields you want, edit **Variable (editable)** names, then **Apply selected**.
+
+Candidates cover cookies, headers, JSON fields (nested and array values use `pointer:` selectors), the status code and text. Nothing is pre-selected and nothing is sent. Cache, CDN and browser-policy headers (`Cache-Control`, `CF-*`, `X-Cache*`, `Server`, HSTS, CSP, CORS, `Cross-Origin-*`) are hidden; write a `HEADER` rule by hand if you need one.
+
+## Add an inject rule
+
+1. Select the step that must carry the value.
+2. Right-click the **Inject Rules** table > **Add inject rule**.
+3. Fill the **Inject Rule** dialog:
+   - **Name:** and **Enabled**.
+   - **Target:** where to write (table below). **Selector:** header, cookie, parameter or field name, JSON path, or regex.
+   - **Value source:** `VARIABLE`, `STATIC`, `TEMPLATE` or `INTERACTIVE`. **Write:** the write strategy.
+   - **Variable key:** (VARIABLE and TEMPLATE) an editable dropdown of known keys; **Value template:** or **Static value:** for the other sources.
+   - **Transforms:** optional, applied to the final value.
+4. Click **OK**.
+
+### Inject targets
+
+| Target | Selector | Notes |
+| --- | --- | --- |
+| `REQUEST_HEADER` | Header name | |
+| `REQUEST_COOKIE` | Cookie name | Edits the `Cookie` header. |
+| `REQUEST_QUERY_PARAMETER` | Parameter name | Encodes only the new value (and the name when adding); the rest of the query is kept byte for byte. |
+| `REQUEST_FORM_FIELD` | Field name | URL-encoded body. The body is rebuilt and re-encoded; duplicate field names collapse into one. |
+| `REQUEST_JSON_PATH` | `a.b`, `$.a.b`, `a[0].b` or `a.0.b` | Missing objects are created. A numeric or boolean field keeps its JSON type when the new value is a plain number or `true`/`false`; everything else is written as a string. |
+| `REQUEST_REGEX_REPLACEMENT` | Java regex | Replaces matches in the body only. |
+| `REQUEST_FULL_REGEX_REPLACEMENT` | Java regex | Replaces matches in `request-line CRLF headers CRLF CRLF body`, so it can rewrite a path segment, method, any header or the body. The blank-line separator must survive, otherwise the rule is skipped. |
+| `REQUEST_RAW_BODY_APPEND` | (none) | Appends the value to the body. |
+| `REQUEST_RAW_BODY_REPLACE` | (none) | Replaces the whole body. |
+
+For both regex targets, `STATIC` and `TEMPLATE` values use Java replacement syntax (`$1` refers to a group); `VARIABLE` and `INTERACTIVE` values are inserted literally, so captured values containing `$` or `\` are safe.
+
+Example: rewrite the account ID in the path with `REQUEST_FULL_REGEX_REPLACEMENT`, selector `/accounts/\d+`, source `TEMPLATE`, template `/accounts/{{data.accountId}}`.
+
+### Value sources
+
+| Source | Input | Result |
+| --- | --- | --- |
+| `VARIABLE` | One key, no braces: `auth.accessToken` | The variable's value. |
+| `STATIC` | Literal text | Sent as typed, braces included. |
+| `TEMPLATE` | Text with placeholders: `Bearer {{auth.accessToken}}` | Each `{{key}}` replaced once. **Insert selected variable** inserts the key chosen in **Variable key:** at the cursor. |
+| `INTERACTIVE` | **Input prompt:**, **Mask input**, **Timeout (s):** | Asks you for the value just before this request is sent (OTP, SMS code). See [Values and Transforms](Flowise-Values-and-Transforms). |
+
+Template syntax, `{{totp:key}}` and transforms are covered in [Values and Transforms](Flowise-Values-and-Transforms).
+
+### Write strategies
+
+| Strategy | Header | Cookie | Query / form | JSON |
+| --- | --- | --- | --- | --- |
+| `OVERWRITE` | Replaces the first header of that name, removes duplicates, adds it if missing | Replaces or adds | Updates every occurrence in place, adds if missing | Writes the value |
+| `APPEND` | Adds another header line | Adds another pair | Query: adds another occurrence. Form: same as OVERWRITE | Skips if the field already has a non-null value |
+| `SKIP_IF_PRESENT` | Leaves an existing header, adds if missing | Same idea | Same idea | Skips if the field already has a non-null value |
+
+Use `OVERWRITE` whenever the request must carry the fresh value.
+
+## Variables and where they come from
+
+| Key pattern | Supplied by |
+| --- | --- |
+| Any name you extract (`token`, `transferId`) | An extractor in an earlier step of the same run. |
+| `credentials.*` | The Auth Profile selected in **Run Context…**, Auto Trigger inputs, or the actor whose Auth Provider runs the flow. |
+| `auth.*`, `auth.header.*`, `auth.cookie.*` | That Auth Profile's stored auth state (variables, headers, cookies). |
+| `data.*` | The selected Data Profile. |
+| `scenario.*`, `env.*` | Access Testing, when the flow runs as a setup, target or teardown flow; see [Access Testing Advanced](Access-Testing-Advanced). |
+| Anything else | **Run Context… > Custom variables (key=value)**. |
+
+The **Variable key:** dropdown groups known keys from earlier enabled extractors, Auth Profile credentials and state, and Data Profiles. Choosing a profile-backed key stores only the key (`credentials.username`), never the profile, so the same flow works for Alice, Bob or Admin. The **Preview:** masks credentials, tokens, headers and cookies. You can also type any custom key; the hint below tells you where it must be supplied.
+
+**Save value to profile…** (for a new `credentials.*` or `data.*` key) lets you pick or create a profile and store the value there after confirmation. Clicking **OK** on the rule never changes a profile by itself.
+
+Missing values: in a normal **Run Flow** a rule whose variable is missing is skipped and the request keeps its captured value (a diagnostic is logged). Auth Provider flows, Auto Trigger and other "required" paths stop the request instead, so a captured token is never sent by mistake.
+
+## Let Corestra suggest rules
+
+| Feature | Where | What it does |
+| --- | --- | --- |
+| Auto-correlation on capture | Adding 2+ requests at once | Applies safe extract+inject pairs and reports applied and skipped counts. |
+| **Suggest** | Button above Inject Rules (or right-click **Suggest from earlier steps…**) | Matches literal values in this request against earlier steps' captured responses, earlier requests and extractor names. Opens **Review injection suggestions**; tick the ones to apply. LOW items are not pre-selected. |
+| `[STORED]` suggestions | Same dialog | A request field whose name equals the last segment of a stored `credentials.*` / `auth.*` / `data.*` key (case-insensitive), or whose value equals the stored value. Values under 3 characters and `true`/`false`/`null` are not value-matched. |
+| **Analyze & apply rules…** | Right-click the flow tab | Correlates the whole flow. If new rules would overwrite or duplicate existing ones, a dialog lists each conflict: **Apply new only (skip conflicts)**, **Apply all (overwrite)** or **Cancel**. |
+
+Correlation looks at headers (including the `Bearer` prefix), cookies, query, form and JSON fields and path segments. Response sources win over request sources; a value first sent in an earlier request becomes a REQUEST-side extractor. Noise is ignored: Host, User-Agent, Content-Length, short values and values present in every request. Words without digits are only offered at low confidence and never auto-applied. New extractors are re-verified against the stored message before they are proposed.
+
+## Worked example
+
+Flow `Accounts - Read` on `app.example.com`: step 1 `POST /api/login` returns `{"data":{"accessToken":"tkn-test-111"}}`; step 2 `GET /api/accounts/1001` needs `Authorization: Bearer ...`.
+
+1. Step 1 > **Add extract rule**: Source side `RESPONSE`, Type `JSON_PATH`, Selector `data.accessToken`, Target variable `accessToken`. **Test / Preview JSON** shows `tkn-test-111`.
+2. Step 2 > **Add inject rule**: Target `REQUEST_HEADER`, Selector `Authorization`, Value source `TEMPLATE`, Value template `Bearer {{accessToken}}`, Write `OVERWRITE`.
+3. To read another account, add on step 2: Target `REQUEST_FULL_REGEX_REPLACEMENT`, Selector `/accounts/\d+`, source `TEMPLATE`, template `/accounts/{{data.accountId}}`; then pick a Data Profile in **Run Context…**.
+4. **► Run Flow** and check the **Flow Log**: step 2 carries the new token and account ID.
+
+## Limits and gotchas
+
+- In the current build the **Enabled** box of an extract rule does not stop it running in Flowise runs and Auto Trigger (it only affects input checks and suggestions). Delete the rule if it must not run.
+- A failed extraction does not fail the step; the variable is simply not set (or keeps its earlier value). Use a `VARIABLE NOT_EXISTS` condition if you need to stop.
+- An extractor cannot feed an inject rule of the same step.
+- Condition and injection JSON selectors are simpler than extraction: conditions accept only dot paths; injection accepts dot paths with `[n]` indexes.
+- `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT` and `REQUEST_RAW_BODY_APPEND` cannot be used as session-binding injections (see [Auto Trigger](Auto-Trigger)).
+- `totp` is refused in extract rules; use it only when injecting.
+
+## See also
+
+- [Flows and Steps](Flowise-Flows-and-Steps)
+- [Values and Transforms](Flowise-Values-and-Transforms)
+- [Conditions and Errors](Flowise-Conditions-and-Errors)
+- [Authentication](Authentication)
+- [Manual Testing](Manual-Testing)

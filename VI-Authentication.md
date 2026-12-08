@@ -1,0 +1,224 @@
+[English](Authentication) · **Tiếng Việt**
+
+# Authentication
+
+Tab **Authentication** định nghĩa Corestra đăng nhập như thế nào và đăng nhập với tư cách ai. **Auth Provider** mô tả cách đăng nhập một lần (chạy flow nào, inject kết quả ra sao, nhận biết thành công/thất bại thế nào). **Auth Profile** là một actor thật (Alice, Bob, Admin, Anonymous) với credentials và auth state riêng. Session Handler, Auto Trigger, Manual Testing và Access Testing đều dùng lại các đối tượng này, nên bạn chỉ dựng login một lần và dùng ở mọi nơi.
+
+## Trước khi bắt đầu
+
+- Dựng login flow (và tùy chọn refresh, validate, keep-alive flow) trong Flowise trước. Dropdown của provider chỉ liệt kê flow đã có trong Flowise. Xem [Flowise flow và step](VI-Flowise-Flows-and-Steps) và [Extract và inject](VI-Flowise-Extract-and-Inject).
+- Cấu hình provider dựng sẵn cho các kiểu xác thực phổ biến nằm ở [Công thức xác thực](VI-Auth-Recipes).
+
+## Các thành phần liên kết với nhau thế nào
+
+| Đối tượng | Chứa | Mỗi cái cho |
+| --- | --- | --- |
+| Auth Provider | Login / Refresh / Validate / Keep-alive flow, fallback policy, target retry policy, State TTL, injection rule, success/failure rule, keep-alive rule | một cơ chế đăng nhập (ví dụ "Retail Web Login") |
+| Auth Profile | Name, Role, Provider, Credentials, TOTP secret, Auth Variables, Headers, Cookies, expiry | một người dùng / actor thật |
+
+Khi chạy, Corestra lấy Auth Profile, chạy các flow của provider với `credentials.*` của profile đó, lưu giá trị extract được vào **Auth Variables** của chính profile, rồi inject vào target request bằng injection rule của provider. State của Alice và Bob không bao giờ bị trộn.
+
+Ví dụ xuyên suốt trang này: `app.example.com` có `POST /api/login` trả JSON `access_token`, `refresh_token`, `expires_in` và cookie `SESSION`. Alice và Bob là hai khách hàng.
+
+## Chuẩn bị login flow
+
+1. Trong **Flowise**, capture request login vào flow tên `Auth - Login`.
+2. Thay credential cố định bằng inject rule đọc credentials của profile, ví dụ rule `REQUEST_JSON_PATH` selector `username` lấy biến `credentials.username`, và một rule cho `password` lấy `credentials.password`.
+3. Thêm extract rule trên response, dùng tên **không có scope**:
+   - JSON path `access_token` vào `accessToken`
+   - JSON path `refresh_token` vào `refreshToken`
+   - JSON path `expires_in` vào `expiresIn`
+   - Cookie `SESSION` vào `sessionId`
+4. Chạy thử từ **Execution > Run Context…** với một Auth Profile hoặc giá trị custom `credentials.username` / `credentials.password`.
+
+Đặt tên extractor là `accessToken`, không phải `auth.accessToken`. Provider đưa mọi key extract được ra dưới dạng `{{auth.<key>}}`. Tên cũ có prefix `auth.` vẫn chạy (được chuẩn hóa khi lưu) nhưng sinh cảnh báo; xem **Fix auth.\* extractor names** bên dưới.
+
+Flow tùy chọn:
+
+- **Refresh flow** (`Auth - Refresh`): inject `auth.refreshToken` (hoặc `auth.sessionId`) và extract `accessToken` mới, expiry và `refreshToken` mới nếu server xoay vòng.
+- **Validate flow**: request chỉ đọc, nhẹ, ví dụ `GET /api/me`. Không bao giờ dùng endpoint thay đổi dữ liệu.
+- **Keep-alive flow**: request giữ session hiện có còn sống; xem mục "Giữ session sống" bên dưới.
+
+## Tạo Auth Provider
+
+1. Mở **Authentication > Auth Providers**.
+2. Chuột phải vào bảng, chọn **Add provider**. Hộp thoại **Add Auth Provider** mở ra.
+3. Điền các trường phía trên:
+
+| Trường | Cần đặt |
+| --- | --- |
+| **Name** / **Enabled** | Tên dùng lại được, ví dụ `Retail Web Login`. Provider bị tắt sẽ không được dùng. |
+| **Description** | Mô tả tự do. |
+| **Login flow** | Flow gửi credentials và extract auth state. Bắt buộc trừ khi Fallback là `MANUAL_ONLY`. |
+| **Refresh flow** | Tùy chọn. Dùng cho các policy có refresh. |
+| **Validate flow** | Tùy chọn. Dùng cho `VALIDATE_THEN_REFRESH_THEN_LOGIN`. |
+| **Keep-alive flow** | Tùy chọn. Chỉ dùng bởi scheduler của Session Handler và khi TTL cục bộ hết hạn lúc có traffic. **None** giữ hành vi cũ. |
+| **Fallback** | Chạy gì khi state chưa có hoặc đã cũ (bảng bên dưới). |
+| **Target retry** | Làm gì khi response của target hoặc live traffic khớp Failure rule (bảng bên dưới). |
+| **State TTL (s)** | Thời gian tái sử dụng state khi flow không extract expiry. Mặc định 300, khoảng 0 đến 86400. `0` nghĩa là state cũ ngay lập tức, mọi target đều xác thực lại. |
+
+4. Đọc ô **Flow Contract**. Nó liệt kê **Required inputs** (ví dụ `credentials.username`), **Produced Auth State** (từng key extract và dạng `{{auth.key}}`, kèm flow và step sinh ra nó), số **Suggested target rules**, và các dòng `ERROR:` / `WARNING:`. Lỗi ERROR chặn lưu. Bấm **Refresh analysis** sau khi sửa flow trong Flowise.
+5. Mở tab **Injection** và thêm rule đưa auth state vào target request (xem mục kế tiếp).
+6. Mở **Success** và **Failure**, thêm outcome rule.
+7. Bấm OK. Nếu còn lỗi chặn, bạn nhận thông báo **Auth Provider has blocking errors** và hộp thoại vẫn mở.
+
+Fallback policy:
+
+| Fallback | Hành vi khi state chưa có hoặc đã cũ |
+| --- | --- |
+| `LOGIN_ONLY` (mặc định) | Chạy login flow. |
+| `REFRESH_THEN_LOGIN` | Chạy refresh flow; thất bại thì login. Nếu input của refresh (ví dụ `auth.refreshToken`) thiếu hoặc rỗng, refresh bị bỏ qua trước khi gửi bất cứ gì và chuyển sang login. |
+| `VALIDATE_THEN_REFRESH_THEN_LOGIN` | Chạy validate trước; chỉ refresh rồi login khi validate thất bại. |
+| `MANUAL_ONLY` | Không bao giờ chạy flow. Dùng giá trị bạn nhập tay vào Auth Profile. |
+
+Target retry policy (dùng cho Access Testing, Race run và live traffic của Session Handler profile liên kết provider này):
+
+| Target retry | Hành vi khi response khớp một Failure rule đang bật |
+| --- | --- |
+| `NO_RETRY` (mặc định) | Giữ nguyên response. |
+| `REFRESH_AND_RETRY_ONCE` | Refresh, rồi gửi lại request một lần. |
+| `LOGIN_AND_RETRY_ONCE` | Login lại, rồi gửi lại một lần. |
+| `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, thất bại thì login, rồi gửi lại một lần. |
+
+Thứ tự expiry: `expiresAt` extract được (Unix epoch milliseconds) được ưu tiên; nếu không có thì `expiresIn` hoặc `expires_in` (số giây tính từ lúc auth flow kết thúc); nếu vẫn không có thì dùng **State TTL (s)**.
+
+Chuột phải một provider để **Duplicate** hoặc **Delete**. Nếu việc xóa bị từ chối, lý do hiện trong **Cannot delete Auth Provider**; Auth Profile có provider không còn tồn tại hiển thị `Missing provider`.
+
+### Injection rule
+
+Các cột: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
+
+| Cột | Giá trị |
+| --- | --- |
+| Location | `HEADER`, `COOKIE`, `QUERY` |
+| Target | Tên header, tên một cookie, hoặc tên query parameter |
+| Value Template | Văn bản bất kỳ có placeholder, ví dụ `Bearer {{auth.accessToken}}`. Dropdown cho phép sửa, gợi ý `{{auth.key}}` cho mọi key được sinh ra, và `Bearer {{auth.key}}` cho key có tên giống token. |
+| Mode | `OVERRIDE` thay giá trị đang có, `APPEND` thêm một giá trị nữa, `SKIP_IF_PRESENT` giữ giá trị của chính request. |
+
+Chuột phải vào bảng để dùng preset: **Add Bearer header** (`Authorization: Bearer {{auth.accessToken}}`), **Add session cookie** (`SESSION={{auth.sessionId}}`), **Add CSRF header** (`X-CSRF-Token: {{auth.csrfToken}}`) và **Generate from flow**, thêm các gợi ý Bearer/Cookie/CSRF suy ra từ flow đã chọn mà không thay rule đang có. Luôn kiểm tra lại tên được sinh.
+
+Với ví dụ: một rule `HEADER / Authorization / Bearer {{auth.accessToken}} / OVERRIDE`.
+
+Injection rule của provider chỉ áp vào target và live traffic. Chúng **không** áp vào các step của chính login, refresh, validate hay keep-alive flow của provider; các step đó cần inject rule Flowise riêng.
+
+### Success và Failure rule
+
+Các cột: **Enabled**, **Type**, **Expression**, **Expected Value**.
+
+| Type | Khớp khi |
+| --- | --- |
+| `STATUS_CODE` | Status code bằng giá trị, ví dụ `200` hoặc `401`. |
+| `HEADER_EXISTS` | Response có header được nêu tên. |
+| `BODY_CONTAINS` | Body chứa đoạn text. |
+| `BODY_NOT_CONTAINS` | Body không chứa đoạn text. |
+
+Cách đánh giá sau một lần chạy login/refresh/validate: flow chạy lỗi luôn là thất bại; tiếp theo, bất kỳ Failure rule đang bật nào khớp đều làm kết quả thất bại; sau đó, nếu có Success rule đang bật thì phải có ít nhất một rule khớp; không có Success rule thì flow chạy thành công được tính là thành công.
+
+Failure rule cũng được kiểm tra trên response của target (Access Testing, Race) và live response của Session Handler profile dạng linked; policy **Target retry** quyết định bước tiếp theo.
+
+Hãy dùng dấu hiệu thành công chỉ xuất hiện khi đã đăng nhập. Nhiều ứng dụng trả `200` cả cho trang login, nên chỉ `STATUS_CODE = 200` có thể đánh dấu một lần login thất bại là state còn mới. Chỉ dùng `403` làm failure khi ứng dụng thật sự dùng nó cho session hết hạn; nếu không, một lần từ chối quyền hợp lệ sẽ kích hoạt login lại không cần thiết.
+
+### Fix auth.\* extractor names
+
+Nếu Flow Contract cảnh báo extractor tên `auth.accessToken`, bấm **Fix auth.\* extractor names**. Nút này đổi tên các extractor an toàn trong các auth flow đang chọn sang tên không scope và cập nhật các tham chiếu inject phía sau trong Flowise trong một lần, rồi báo **Renamed N extractor(s) and M later injection reference(s)**. Trường hợp mơ hồ (có cả `accessToken` và `auth.accessToken`) được bỏ qua.
+
+## Tạo một Auth Profile cho mỗi actor
+
+1. Mở **Authentication > Auth Profiles**.
+2. Chuột phải vào bảng, chọn **Add profile**. Hộp thoại **Add Auth Profile** mở ra.
+3. Điền **Name** (ví dụ `Alice`), **Enabled**, **Role** (ví dụ `customer`) và **Provider** (`Retail Web Login`, hoặc **Manual** cho profile dùng giá trị nhập tay, không chạy flow).
+4. Trong tab **Credentials**, thêm các đầu vào login ổn định dạng key/value: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Gõ key không prefix; flow đọc nó là `credentials.username`.
+5. Để trống **Auth Variables**, **Headers** và **Cookies** với profile dùng provider; Corestra tự điền Auth Variables sau khi login. Với profile **Manual**, nhập giá trị vào đây.
+6. Bấm OK. Lặp lại cho Bob với credentials riêng.
+
+```text
+Name: Alice          Name: Bob
+Role: customer       Role: customer
+Provider: Retail Web Login
+Credentials:         Credentials:
+  username = alice     username = bob
+  password = (fake)    password = (fake)
+```
+
+Các tab:
+
+| Tab | Nội dung | Placeholder (Ctrl+C trên một dòng) |
+| --- | --- | --- |
+| Credentials | Đầu vào login ổn định | `{{credentials.key}}` |
+| TOTP | TOTP secret (xem bên dưới) | Ctrl+C mã hiện tại, Ctrl+Shift+C `{{totp:credentials.key}}` |
+| Auth Variables | State extract hoặc nhập tay: `accessToken`, `refreshToken`, `csrfToken`, `sessionId` | `{{auth.key}}` |
+| Headers | Header cố định, ví dụ API key | `{{auth.header.Name}}` |
+| Cookies | Cookie cố định | `{{auth.cookie.Name}}` |
+
+Headers và Cookies của profile luôn được inject (ghi đè) vào target và live request của actor đó, sau injection rule của provider. Đây là cách profile Manual dùng API key hoạt động.
+
+Bảng hiển thị **Name**, **Role**, **Provider**, **Auth State** và **Enabled**. Auth State là `Not acquired`, `Valid until <thời điểm>`, `Expired <thời điểm>`, `Expiry unknown` hoặc `Manual`; Provider hiển thị `Missing provider` khi provider đã bị xóa.
+
+Thao tác chuột phải trên một profile:
+
+- **Duplicate**: bản sao tên `Alice (copy)` với đầy đủ giá trị.
+- **Duplicate as blank template**: giữ các key, xóa giá trị, lưu ở trạng thái tắt. Dùng để tạo Bob từ Alice mà không chép secret của Alice.
+- **Clear auth state**: xóa Auth Variables, Headers, Cookies và expiry đã cache; giữ Credentials. Lần dùng kế tiếp sẽ xác thực lại.
+- **Delete**.
+
+Sửa một profile vẫn giữ credentials, state đã cache và expiry. Role chỉ là nhãn dùng cho việc sinh matrix; nó không thay đổi gì phía server.
+
+Khi một plan Access Testing đang chạy, việc chỉnh sửa Authentication bị khóa và có banner thông báo.
+
+### Session Handler profile liên kết được tạo sẵn
+
+Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Duplicate** hoặc **Duplicate as blank template**) đồng thời tạo một Session Handler profile **đang tắt** cùng tên (`Alice (2)` nếu tên đã có), liên kết với actor mới, với scope Custom gồm một điều kiện: `HEADER X-Corestra-User` khớp `^Alice$`. Bật nó trong **Session Handler** và gửi request có `X-Corestra-User: Alice` để dùng session của Alice trong Proxy hoặc Repeater. Không tạo gì khi sửa profile, khi import project, hoặc khi đã có Session Profile liên kết Auth Profile đó. Chi tiết ở [Chọn session](VI-Choosing-a-Session).
+
+## Lưu TOTP secret
+
+1. Sửa Auth Profile, mở tab **TOTP**.
+2. Chuột phải, chọn **Add TOTP secret**.
+3. Điền **Key** (ví dụ `otp`) và **Secret (Base32 or otpauth:// URI)**: secret Base32 như `JBSWY3DPEHPK3PXP` (không phân biệt hoa thường, bỏ qua khoảng trắng, `-` và `=`) hoặc nguyên URI `otpauth://totp/...?secret=...&digits=8&period=30&algorithm=SHA256` lấy từ QR code.
+4. **Current code** hiển thị mã hiện tại và số giây còn lại, chỉ khi tab đang mở.
+5. Bấm OK. Secret được lưu trong credentials của profile dưới dạng URI `otpauth://` đã chuẩn hóa, nên flow đọc nó là `credentials.otp`.
+
+Dùng trong inject rule của login flow với giá trị TEMPLATE `{{totp:credentials.otp}}`, hoặc VARIABLE `credentials.otp` kèm transform `totp`. Mã được tính tại thời điểm gửi request. Chuột phải **Copy code** (Ctrl+C) copy mã hiện tại; **Copy placeholder** (Ctrl+Shift+C) copy `{{totp:credentials.otp}}`. Mặc định 6 chữ số, 30 giây, SHA1; hỗ trợ 6 đến 8 chữ số và SHA1/SHA256/SHA512; không hỗ trợ `otpauth://hotp`. Cú pháp đầy đủ: [Giá trị và transform](VI-Flowise-Values-and-Transforms).
+
+## Giữ session sống (Keep-alive flow)
+
+TTL chỉ đánh dấu state đã cũ; nó không bao giờ tự gửi request. Để giữ một session đang rảnh còn sống, gán keep-alive flow cho provider và để scheduler của Session Handler chạy nó.
+
+1. Trong Flowise tạo `Session - Keep alive` từ một request đã kiểm chứng là giữ session sống mà không đổi trạng thái ứng dụng.
+2. Bỏ giá trị auth cố định và thêm inject rule `OVERWRITE` đọc state của actor, ví dụ cookie `SESSION` từ `auth.sessionId`, header `Authorization` từ template `Bearer {{auth.accessToken}}`. Injection rule của provider không áp vào flow này.
+3. Chỉ thêm extractor nếu server xoay vòng giá trị; extract vào đúng key cũ. Không extract giá trị rỗng hay cookie của trang login.
+4. Sửa provider: chọn **Keep-alive flow**, đặt **State TTL (s)** dài hơn interval của scheduler (ví dụ interval 60, TTL 180).
+5. Mở tab **Keep-alive**. Điền cả hai bảng:
+   - **Keep-alive Success**: bắt buộc có ít nhất một rule đang bật (Flow Contract báo lỗi **Keep-alive success rule is required**). Bất kỳ rule nào khớp, trên response 2xx/3xx của một lần chạy thành công, xác nhận session còn sống. Nên dùng `BODY_CONTAINS` với đoạn text chỉ người đã đăng nhập mới thấy.
+   - **Session Expired**: được xét trước. Bất kỳ rule nào khớp cho phép xác thực lại bằng fallback policy thông thường. Không có rule thì lỗi keep-alive không bao giờ kích hoạt login (Flow Contract cảnh báo **Keep-alive will not re-authenticate on failure**).
+6. Trong **Session Handler**, liên kết một Session Profile với từng actor, bật **Scheduled re-auth** ở tab **Scheduler** và bấm **Maintain Session Now** để thử. Xem [Session Handler](VI-Session-Handler).
+
+| Tình huống | Điều xảy ra |
+| --- | --- |
+| Chưa có auth state | Chạy policy Login/Refresh/Validate thông thường. |
+| Đến hạn, đã có state | Chạy keep-alive bằng state của actor, kể cả khi TTL cục bộ đã hết. |
+| Keep-alive thành công | Giữ giá trị cũ, merge giá trị mới extract được, gia hạn timestamp và expiry. Không login. |
+| Khớp Session Expired | Chạy fallback policy thông thường. |
+| Timeout, lỗi mạng, response không kết luận được | Giữ state; thử lại với backoff 30, 60, 120, 240 giây, tối đa 5 phút. Không login. |
+
+Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-alive trước.
+
+## Giới hạn và lưu ý
+
+- Provider injection chỉ hỗ trợ `HEADER`, `COOKIE` và `QUERY`. Tài liệu cũ có `BODY_JSON`, `BODY_FORM` hoặc `PATH` sinh cảnh báo và không thay đổi gì. Đặt giá trị auth trong body/path trực tiếp vào Access Template dạng `{{auth.key}}`, hoặc dùng Flow Target với inject rule của Flowise.
+- Outcome rule chỉ đánh giá `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`. `JSON_PATH` và `CUSTOM` từ tài liệu cũ hiển thị **Unsupported type** và không được đánh giá.
+- Target của `COOKIE` là tên một cookie. Mỗi cookie một rule; không bao giờ dùng một rule target `Cookie` chứa cả header.
+- "Produced Auth State" trong Flow Contract là khai báo từ extractor, không chứng minh lần chạy gần nhất đã extract được. Login phải extract đúng key mà refresh dùng (`refresh_token` khác `refreshToken`).
+- Auth flow chạy ở chế độ bắt buộc: thiếu biến, transform lỗi hay regex không khớp sẽ dừng flow thay vì gửi request login render dở. `CONTINUE_FLOW` không thay đổi điều này, và success rule `200` không biến lỗi thực thi thành thành công.
+- Scheduler keep-alive chạy song song tối đa 4 actor, mỗi actor một lượt maintenance tại một thời điểm; backoff chỉ là trạng thái runtime và bị xóa khi reload extension.
+- Keep-alive giữ session, không giữ form context của ứng dụng. Xem [Session Handler](VI-Session-Handler) cho trường hợp page/processor ID cũ.
+- TOTP: không bao giờ đặt `totp` trong extract rule (editor từ chối). Đồng hồ máy phải khớp với server. TOTP secret không hiện ra trong `auth.*`.
+- Export project dạng sanitized che các giá trị `otpauth://` và key như `otp`, `totp`, `otpSecret`, `mfaSecret`. Không chia sẻ credentials thật trong bản export chưa sanitize.
+
+## Xem thêm
+
+- [Công thức xác thực](VI-Auth-Recipes)
+- [Session Handler](VI-Session-Handler)
+- [Chọn session](VI-Choosing-a-Session)
+- [Giá trị và transform trong Flowise](VI-Flowise-Values-and-Transforms)
+- [Tổng quan Access Testing](VI-Access-Testing-Overview)
+- [Xử lý sự cố](VI-Troubleshooting)

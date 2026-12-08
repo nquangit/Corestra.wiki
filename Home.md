@@ -1,0 +1,33 @@
+**English** · [Tiếng Việt](VI-Home)
+
+# Corestra wiki
+
+Corestra is a Burp Suite extension for authorized web security testing. It turns captured requests into reusable multi-step flows, keeps sessions alive for live Burp traffic, and runs actor-isolated access-control tests with evidence and finding drafts.
+
+New here? Start with [Getting Started](Getting-Started): install, a tour of every tab, and a first flow in ten minutes.
+
+## Pick your task
+
+| I want to… | Read |
+| --- | --- |
+| Install Corestra and learn the tabs | [Getting Started](Getting-Started) |
+| Chain requests: login → get token → call API | [Flows and Steps](Flowise-Flows-and-Steps), then [Extract and Inject](Flowise-Extract-and-Inject) |
+| Hash, encode or reshape a value before sending it | [Values and Transforms](Flowise-Values-and-Transforms) |
+| Retry, sleep, break or branch when a step fails | [Conditions and Errors](Flowise-Conditions-and-Errors) |
+| Run a flow automatically when Repeater/Scanner sends a request | [Auto Trigger](Auto-Trigger) |
+| Teach Corestra how an app logs in | [Authentication](Authentication), [Auth Recipes](Auth-Recipes) |
+| Keep live Burp traffic logged in | [Session Handler](Session-Handler) |
+| Send a request as Alice, Bob or Admin | [Choosing a Session](Choosing-a-Session) |
+| Test IDOR / broken access control across users | [Access Testing Overview](Access-Testing-Overview) |
+| Edit and replay requests with variables by hand | [Manual Testing](Manual-Testing) |
+| Survive rate limits and WAF blocks | [Global Retry](Global-Retry) |
+| Build wordlists from the target's own traffic | [Parameters and Wordlists](Parameters-and-Wordlists) |
+| Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |
+| Change send mode, hotkeys, export the project | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
+| Fix something that does not work | [Troubleshooting](Troubleshooting) |
+
+## Download
+
+Latest release: [Corestra.jar](https://github.com/nquangit/Corestra/releases/latest/download/Corestra.jar) · Source: [nquangit/Corestra](https://github.com/nquangit/Corestra) · License: [RSCL-1.0](https://github.com/nquangit/Corestra/blob/main/LICENSE) (source-available)
+
+Use Corestra only against applications you are authorized to test.

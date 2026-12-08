@@ -1,0 +1,212 @@
+**English** · [Tiếng Việt](VI-Session-Handler)
+
+# Session Handler
+
+The **Session Handler** tab keeps your live Burp traffic (Proxy, Repeater, Intruder, Scanner) authenticated. Each **Session Profile** says which requests it applies to (its scope), whose session to use, and how to inject it. Corestra logs in on demand, keeps sessions alive on a schedule, and re-logs in when a live response shows the session was lost.
+
+## Before you start
+
+- Set up an Auth Provider and one Auth Profile per actor in [Authentication](Authentication). Linked Session Profiles reuse them.
+- To pick the actor per request (headers, hotkeys, popup), read [Choosing a session](Choosing-a-Session) after this page.
+
+## The screen
+
+- Left: **Session profiles** list. Disabled profiles show as `[off] Name`. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted.
+- Top bar: **Run Auth Now**, **Maintain Session Now**, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
+- Tabs for the selected profile: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection and Extraction are hidden for linked profiles.
+
+Every edit saves immediately. Watch the status text: `Not saved: ...` means the previous valid configuration is still the one running.
+
+## Linked vs standalone
+
+| | **Linked Auth Profile (recommended)** | **Standalone Flow (legacy)** |
+| --- | --- | --- |
+| Credentials and state | The linked Auth Profile's (shared with Access Testing, Auto Trigger, Manual Testing) | The profile's own state |
+| Login | Provider policy (login/refresh/validate) | **Auth flow:** one Flowise flow |
+| Expiry | Provider expiry / State TTL | **TTL (s):** on the General tab (`0` = never expires) |
+| Injection | Provider injection rules + profile Headers/Cookies, automatically | Local **Injection** rules using `{{session.key}}` |
+| Live extraction | Not configurable (tab hidden) | Local **Extraction** rules into session state |
+| Live re-login | Provider **Failure** rules + **Target retry** | **Live re-login on failure match:** policy + Failure Rules on General |
+| Keep-alive | Provider **Keep-alive flow** | Scheduler re-runs the auth flow |
+
+Use linked profiles for anything new. Standalone stays for older projects and special session-only flows.
+
+## Set up a linked profile for Alice
+
+Example: Alice and Bob log in to `app.example.com` through the provider `Retail Web Login`.
+
+1. Creating the Auth Profiles already created disabled Session Profiles named `Alice` and `Bob`. Select `Alice` in **Session profiles**. (If it does not exist, right-click **Add profile**, then set the name.)
+2. On **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Click **Reload** if Alice was created while this tab was open.
+3. On **Scope**, decide which requests use Alice (next section). The auto-created profile already has `HEADER X-Corestra-User ^Alice$`.
+4. Optional: on **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
+5. Tick **Enabled** (next to the name) once the status shows `Saved`.
+6. Click **Run Auth Now**, then open **State** and tick **Reveal values** to see the acquired values.
+7. In Repeater send:
+
+```http
+GET /api/me HTTP/1.1
+Host: app.example.com
+X-Corestra-User: Alice
+```
+
+Corestra selects the Alice profile, injects her `Authorization`/cookies from the provider rules, and removes `X-Corestra-User` before sending.
+
+You do not need injection rules on the Session Profile: the provider's rules run automatically. A linked profile that still has local rules from an older version shows them read-only with a note; they still run after the provider rules, and **Remove local rules** deletes them.
+
+**Clear state** on a linked profile clears the actor's shared auth state (credentials are kept). Deleting the Auth Profile keeps the Session Profile; its Auth Profile field then shows `Missing Auth Profile`.
+
+## Scope: which requests use the profile
+
+On **Scope**, **Scope mode:** is either:
+
+- `BURP_TARGET_SCOPE`: the request must be in Burp's target scope. The Custom conditions are kept but ignored.
+- `CUSTOM`: Corestra's own conditions.
+
+Custom scope has **Scope groups** on the left (**Shared conditions** and `Rule: <name>` entries) and the selected group's conditions on the right, with a **Preview** box at the bottom that summarises the saved scope.
+
+The logic:
+
+```text
+Rules exist:   Shared AND (Rule 1 OR Rule 2 OR ...)
+No rules:      Shared
+Both empty:    ALL requests
+```
+
+All conditions inside one rule must match the same request; a host from one rule is never combined with a header from another.
+
+### Simple scope (one header)
+
+1. **Scope mode:** `CUSTOM`.
+2. Select **Shared conditions**, right-click the right table, **Add condition**.
+3. Set **Type** `HEADER`, **Header name** `X-Corestra-User`, **Regex pattern** `^Alice$`.
+4. Check the Preview, then enable the profile.
+
+### Several hosts
+
+1. Right-click **Scope groups** and choose **Add scope rule**. A new rule starts with HOST `(?!)` (matches nothing). Change its pattern to `^app\.example\.com$`, then right-click **Rename rule…** and name it `App`.
+2. Add a second rule with HOST `^admin\.example\.com$`, name it `Admin`.
+3. Select **Shared conditions** and add `HEADER / X-Corestra-User / ^Alice$`.
+
+| Group | Conditions |
+| --- | --- |
+| Shared conditions | HEADER · `X-Corestra-User` · `^Alice$` |
+| App | HOST · `^app\.example\.com$` |
+| Admin | HOST · `^admin\.example\.com$` |
+
+Each rule can also carry its own PORT, PROTOCOL, PATH or HEADER conditions. Right-click a condition and choose **Move condition to…** to move it between groups; **Remove rule** deletes a whole group. Names must be unique, non-empty and not `Common` (reserved for shared conditions in saved data).
+
+### Condition types
+
+| Type | Checks | Example |
+| --- | --- | --- |
+| HOST | Destination host or IP, no scheme | `^api\.example\.com$` |
+| PORT | Destination service port (not Burp's listener) | `^(443\|8443)$` |
+| PROTOCOL | `http` or `https` | `^https$` |
+| PATH | Path without query string | `^/api(?:/\|$)` |
+| METHOD | HTTP method | `^(GET\|POST)$` |
+| HEADER | Value of the named header; the header must exist | `X-Corestra-User` / `^Alice$` |
+| BODY | Request body text | `operation=read` |
+
+- Patterns are Java regex searched anywhere (`find`). Anchor exact values with `^...$`, escape dots, add `(?i)` for case-insensitive.
+- A blank pattern means "any value" (HEADER still requires the header to exist).
+- Header names are case-insensitive; the first header with that name is used.
+- To filter on a virtual host different from the destination, use `HEADER Host`.
+- An invalid regex or a HEADER without a name shows `Not saved` and keeps the previous scope.
+- Old flat scopes keep AND semantics; the Preview warns when several shared HOST conditions must all match. Move alternative hosts into separate rules.
+
+When two profiles match the same request, the first enabled one in the list wins; the order of priority is explained in [Choosing a session](Choosing-a-Session).
+
+## Injection and extraction (standalone profiles)
+
+**Injection** columns: **Enabled**, **Target**, **Selector**, **Value Template**, **Write Strategy**, **Transforms (→)**, **Tools**.
+
+- Target: `REQUEST_HEADER`, `REQUEST_COOKIE`, `REQUEST_QUERY_PARAMETER`, `REQUEST_FORM_FIELD`, `REQUEST_JSON_PATH`, regex and raw body targets.
+- Value Template: `{{session.accessToken}}` (standalone). The dropdown suggests keys in the current state.
+- Write Strategy: `OVERWRITE`, `APPEND`, `SKIP_IF_PRESENT`.
+- Tools: **All tools** or a subset of `PROXY`, `REPEATER`, `SCANNER`, `INTRUDER`, `EXTENSIONS`.
+
+**Extraction** columns: **Enabled**, **Source** (REQUEST/RESPONSE), **Extractor** (HEADER, COOKIE, JSON_PATH, REGEX, ...), **Selector**, **Regex Input**, **Group**, **Target Key**, **Transforms (→)**, **Tools**. Extracted values update the profile's state from live traffic.
+
+Right-click either table for **Add rule**, **Duplicate**, remove. Full rule syntax: [Extract and inject](Flowise-Extract-and-Inject).
+
+## Standalone profile setup
+
+1. Right-click **Add profile**, set **Name:**.
+2. **Authentication:** **Standalone Flow (legacy)**, **Auth flow:** your Flowise login flow, **TTL (s):** for example `600`.
+3. Add Injection rules, for example `REQUEST_HEADER / Authorization / Bearer {{session.accessToken}} / OVERWRITE`.
+4. Optional live re-login: **Live re-login on failure match:** `LOGIN_AND_RETRY_ONCE`, and add Failure Rules such as `STATUS_CODE 401`. Leave the table empty to rely on TTL only.
+
+## Scheduler and on-demand login
+
+TTL and Scheduler are different:
+
+- **TTL** only marks state stale. When a matching request arrives with stale or missing state, Corestra authenticates on demand first, then sends.
+- **Scheduler** (tab **Scheduler**): tick **Scheduled re-auth**, set **every** N **seconds**, optionally **Run at startup**. For a linked profile whose provider has a **Keep-alive flow**, the scheduler maintains the session with it; otherwise it re-runs authentication.
+
+Buttons:
+
+- **Run Auth Now** always runs the normal authentication policy.
+- **Maintain Session Now** uses the provider's keep-alive flow when configured, otherwise the auth policy.
+
+Scheduler behaviour: it checks every second, starting about 5 seconds after load; the interval counts from the end of the last successful run; one maintenance per actor at a time; at most 4 actors in parallel; queue of 64. Watch it in **Project > Scheduler Jobs** (see [Project settings and hotkeys](Project-Settings-and-Hotkeys)). Keep the interval safely below the server's idle timeout. Keep-alive flow and its rules are configured in [Authentication](Authentication).
+
+## Live re-login when the session is lost
+
+TTL cannot notice a token revoked early. The Session Handler checks each live response of a profile against conditions you configure; with none, it does nothing.
+
+- **Linked**: the provider's enabled **Failure** rules and its **Target retry**. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` re-authenticate and resend the failed request once with the new session; Burp receives the resent response. `NO_RETRY` leaves it alone.
+- **Standalone**: **Live re-login on failure match:** with `LOGIN_AND_RETRY_ONCE` (re-run the auth flow, then resend once) or `NO_RETRY`, plus its own Failure Rules table (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`).
+
+Safeguards:
+
+- Only one re-authentication per lost session; other in-flight responses from it are resent with the new session without another login.
+- After a failed re-authentication, new attempts wait 30 seconds, so Intruder or Scanner cannot hammer the login endpoint or lock the account.
+- A failure page is never used as a source for extraction rules.
+- The resend goes directly (not through Proxy Pipeline) and is Corestra traffic, so Session Handler and Auto Trigger do not process it again. History shows the original request; the tool gets the resent response.
+- Results go to **Extensions > Corestra > Errors**.
+
+Global Retry runs before the Session Handler, so a session-lost response after retries still triggers re-login. See [Global Retry](Global-Retry).
+
+## During renewal
+
+While a profile is authenticating, matching requests wait, then render all injection rules from the newest state, so cookies such as `JSESSIONID` and `token` always come from the same login. Responses to requests sent before the renewal cannot overwrite the new state. Responses without a tracked outgoing request are passed through without extraction. Corestra's own login traffic through Proxy Pipeline is never used for live extraction.
+
+## Case: new session, but the action still returns the login page
+
+Renewal refreshes authentication; it does not rebuild the application's page, form or transaction context. A queued `POST` can carry fresh cookies but hidden fields (page ID, processor ID, session ID fields) from a form rendered for the old session, and the server answers with a redirect to login.
+
+How to confirm: after renewal, reopen the page with the new session, take its hidden fields and send the action with them; compare with the old fields plus new cookies.
+
+How to fix it:
+
+1. Keep the Auth Provider for login only (cookies, tokens).
+2. Build a setup step that reopens the page with the current session and extracts the hidden fields (regex on Response/Body, capture group 1).
+3. Inject those fields into the action with `REQUEST_FORM_FIELD` / `OVERWRITE`.
+4. For live traffic, run this through an [Auto Trigger](Auto-Trigger) on the action request; in Access Testing use a setup flow or a flow-target prefix ([Flow targets](Access-Testing-Flow-Targets)).
+
+Also make the provider's success rule depend on a logged-in marker, not just `200`, and only enable resend-after-relogin for operations that tolerate being sent twice.
+
+## Burp session handling rules (optional)
+
+Corestra also registers the Burp session-handling action **Corestra: run prerequisite flows**. In Burp's session handling rules, add the action "Invoke a Burp extension" and pick it; every enabled flow with **Register as session-handling prerequisite** ticked runs before the request (failures do not block the request). The base request is not modified; flows act through their own sends. Most setups do not need this; Session Profiles are simpler.
+
+## Limits and gotchas
+
+- **Add profile** creates `New Profile` already **enabled**, scoped to `BURP_TARGET_SCOPE` and linked to the first enabled Auth Profile. It can start injecting into in-scope traffic immediately; untick **Enabled** while configuring.
+- For linked profiles, provider injection applies to every tool; there is no tool filter on provider rules.
+- Linked profiles cannot get new local Injection/Extraction rules in the UI; only legacy rules remain (read-only).
+- The **General** profile (Burp target scope) is used only when no other enabled profile matches; check it when you see unexpected injection.
+- Only `X-Corestra-User` is stripped before sending. Other selector headers you put in scope (for example `X-User`) reach the server.
+- Traffic from other extensions is ignored unless an Auto Trigger session binding captures it; Corestra's own traffic is never processed.
+- Access Testing uses actor-isolated transport; Session Handler never overwrites the tested actor.
+- "Usable" means Corestra's local state and TTL; the server may have revoked the session earlier.
+
+## See also
+
+- [Choosing a session](Choosing-a-Session)
+- [Authentication](Authentication)
+- [Auth recipes](Auth-Recipes)
+- [Auto Trigger](Auto-Trigger)
+- [Global Retry](Global-Retry)
+- [Project settings and hotkeys](Project-Settings-and-Hotkeys)
+- [Troubleshooting](Troubleshooting)

@@ -1,0 +1,224 @@
+**English** · [Tiếng Việt](VI-Authentication)
+
+# Authentication
+
+The **Authentication** tab defines how Corestra logs in and who it logs in as. An **Auth Provider** describes the login behaviour once (which flows to run, how to inject the result, how to recognise success and failure). An **Auth Profile** is one real actor (Alice, Bob, Admin, Anonymous) with its own credentials and its own cached auth state. Session Handler, Auto Trigger, Manual Testing and Access Testing all reuse these objects, so you build login once and use it everywhere.
+
+## Before you start
+
+- Build the login flow (and optionally refresh, validate and keep-alive flows) in Flowise first. Provider dropdowns only list existing Flowise flows. See [Flowise flows and steps](Flowise-Flows-and-Steps) and [Extract and inject](Flowise-Extract-and-Inject).
+- Ready-made provider configurations for common schemes are in [Auth recipes](Auth-Recipes).
+
+## How the pieces fit
+
+| Object | Holds | One per |
+| --- | --- | --- |
+| Auth Provider | Login / Refresh / Validate / Keep-alive flows, fallback policy, target retry policy, State TTL, injection rules, success/failure rules, keep-alive rules | login mechanism (for example "Retail Web Login") |
+| Auth Profile | Name, Role, Provider, Credentials, TOTP secrets, Auth Variables, Headers, Cookies, expiry | real user / actor |
+
+At run time Corestra takes the Auth Profile, runs the provider's flows with that profile's `credentials.*`, stores the extracted values in that profile's **Auth Variables**, and then injects them into the target request with the provider's injection rules. Alice's and Bob's state never mix.
+
+Worked example used on this page: `app.example.com` has `POST /api/login` returning a JSON `access_token`, `refresh_token`, `expires_in` and a `SESSION` cookie. Alice and Bob are two customers.
+
+## Prepare the login flow
+
+1. In **Flowise**, capture the login request into a flow named `Auth - Login`.
+2. Replace the hard-coded credentials with inject rules that read profile credentials, for example a `REQUEST_JSON_PATH` rule with selector `username` and variable `credentials.username`, and another for `password` with `credentials.password`.
+3. Add extract rules on the response, using **unscoped** names:
+   - JSON path `access_token` to `accessToken`
+   - JSON path `refresh_token` to `refreshToken`
+   - JSON path `expires_in` to `expiresIn`
+   - Cookie `SESSION` to `sessionId`
+4. Test it from **Execution > Run Context…** with an Auth Profile or with custom `credentials.username` / `credentials.password` values.
+
+Name extractors `accessToken`, not `auth.accessToken`. The provider exposes every extracted key as `{{auth.<key>}}`. Older `auth.`-prefixed names still work (they are normalised when stored) but produce warnings; see **Fix auth.\* extractor names** below.
+
+Optional flows:
+
+- **Refresh flow** (`Auth - Refresh`): injects `auth.refreshToken` (or `auth.sessionId`) and extracts the new `accessToken`, expiry and, if the server rotates it, a new `refreshToken`.
+- **Validate flow**: a cheap read-only request such as `GET /api/me`. Never use a state-changing endpoint.
+- **Keep-alive flow**: a request that keeps an existing session alive; see "Keep the session alive" below.
+
+## Create an Auth Provider
+
+1. Open **Authentication > Auth Providers**.
+2. Right-click the table and choose **Add provider**. The **Add Auth Provider** dialog opens.
+3. Fill the top fields:
+
+| Field | What to set |
+| --- | --- |
+| **Name** / **Enabled** | A reusable name, for example `Retail Web Login`. A disabled provider is not used. |
+| **Description** | Free text. |
+| **Login flow** | The flow that sends credentials and extracts auth state. Required unless Fallback is `MANUAL_ONLY`. |
+| **Refresh flow** | Optional. Used by refresh policies. |
+| **Validate flow** | Optional. Used by `VALIDATE_THEN_REFRESH_THEN_LOGIN`. |
+| **Keep-alive flow** | Optional. Used only by the Session Handler scheduler and when local TTL expires on traffic. **None** keeps the old behaviour. |
+| **Fallback** | What to run when the state is missing or stale (table below). |
+| **Target retry** | What to do when a target or live response matches a Failure rule (table below). |
+| **State TTL (s)** | Reuse period when the flows do not extract an expiry. Default 300, range 0 to 86400. `0` means the state is stale immediately, so every target authenticates again. |
+
+4. Read the **Flow Contract** box. It lists **Required inputs** (for example `credentials.username`), **Produced Auth State** (each extracted key and its `{{auth.key}}` form, with the flow and step that produces it), the number of **Suggested target rules**, and `ERROR:` / `WARNING:` lines. Errors block saving. Click **Refresh analysis** after changing a flow in Flowise.
+5. Open the **Injection** tab and add the rules that put auth state into target requests (see next section).
+6. Open **Success** and **Failure** and add outcome rules.
+7. Click OK. If there are blocking errors you get **Auth Provider has blocking errors** and the dialog stays open.
+
+Fallback policies:
+
+| Fallback | Behaviour when the state is missing or stale |
+| --- | --- |
+| `LOGIN_ONLY` (default) | Run the login flow. |
+| `REFRESH_THEN_LOGIN` | Run the refresh flow; if it fails, run login. If the refresh inputs (for example `auth.refreshToken`) are missing or blank, refresh is skipped before anything is sent and login runs. |
+| `VALIDATE_THEN_REFRESH_THEN_LOGIN` | Run the validate flow first; refresh, then login, only if validation fails. |
+| `MANUAL_ONLY` | Never run flows. Use the values you typed into the Auth Profile. |
+
+Target retry policies (used by Access Testing, Race runs and live traffic of Session Handler profiles linked to this provider):
+
+| Target retry | Behaviour when a response matches an enabled Failure rule |
+| --- | --- |
+| `NO_RETRY` (default) | Leave the response untouched. |
+| `REFRESH_AND_RETRY_ONCE` | Refresh, then send the request once more. |
+| `LOGIN_AND_RETRY_ONCE` | Log in again, then send it once more. |
+| `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, fall back to login, then send it once more. |
+
+Expiry order: an extracted `expiresAt` (Unix epoch milliseconds) wins; otherwise `expiresIn` or `expires_in` (seconds from the end of the auth flow); otherwise **State TTL (s)**.
+
+Right-click a provider for **Duplicate** or **Delete**. If a delete is refused, the reason is shown in **Cannot delete Auth Provider**; an Auth Profile whose provider no longer exists shows `Missing provider`.
+
+### Injection rules
+
+Columns: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
+
+| Column | Values |
+| --- | --- |
+| Location | `HEADER`, `COOKIE`, `QUERY` |
+| Target | Header name, single cookie name, or query parameter name |
+| Value Template | Any text with placeholders, for example `Bearer {{auth.accessToken}}`. The editable dropdown suggests `{{auth.key}}` for every produced key, and `Bearer {{auth.key}}` for keys named like a token. |
+| Mode | `OVERRIDE` replaces an existing value, `APPEND` adds another, `SKIP_IF_PRESENT` keeps the request's own value. |
+
+Right-click the table for presets: **Add Bearer header** (`Authorization: Bearer {{auth.accessToken}}`), **Add session cookie** (`SESSION={{auth.sessionId}}`), **Add CSRF header** (`X-CSRF-Token: {{auth.csrfToken}}`) and **Generate from flow**, which adds the Bearer/Cookie/CSRF suggestions derived from the selected flows without replacing existing rules. Always review the generated names.
+
+For the example: one rule `HEADER / Authorization / Bearer {{auth.accessToken}} / OVERRIDE`.
+
+Provider injection rules apply to target and live traffic only. They are **not** applied to the steps of the provider's own login, refresh, validate or keep-alive flows; those steps need their own Flowise inject rules.
+
+### Success and Failure rules
+
+Columns: **Enabled**, **Type**, **Expression**, **Expected Value**.
+
+| Type | Matches when |
+| --- | --- |
+| `STATUS_CODE` | The status code equals the value, for example `200` or `401`. |
+| `HEADER_EXISTS` | The named response header is present. |
+| `BODY_CONTAINS` | The body contains the text. |
+| `BODY_NOT_CONTAINS` | The body does not contain the text. |
+
+How they are evaluated after a login/refresh/validate run: a flow execution failure is always a failure; then any enabled Failure rule that matches makes it a failure; then, if there are enabled Success rules, at least one must match; with no Success rules, a successful flow run counts as success.
+
+Failure rules are also checked against target responses (Access Testing, Race) and live responses of linked Session Handler profiles; the **Target retry** policy decides what happens next.
+
+Use a success marker that only appears when logged in. Many applications return `200` for the login page too, so `STATUS_CODE = 200` alone can mark a failed login as fresh. Use `403` as a failure only if the application really uses it for expired sessions; otherwise a correct authorization denial triggers a needless re-login.
+
+### Fix auth.\* extractor names
+
+If Flow Contract warns about extractors named `auth.accessToken`, click **Fix auth.\* extractor names**. It renames safe extractors in the selected auth flows to the unscoped name and updates later Flowise injection references in one step, then reports **Renamed N extractor(s) and M later injection reference(s)**. Ambiguous collisions (both `accessToken` and `auth.accessToken` exist) are skipped.
+
+## Create an Auth Profile per actor
+
+1. Open **Authentication > Auth Profiles**.
+2. Right-click the table and choose **Add profile**. The **Add Auth Profile** dialog opens.
+3. Fill **Name** (for example `Alice`), **Enabled**, **Role** (for example `customer`) and **Provider** (`Retail Web Login`, or **Manual** for a profile with typed-in values and no flows).
+4. In the **Credentials** tab, add the stable login inputs as key/value rows: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Type the key without prefix; flows read it as `credentials.username`.
+5. Leave **Auth Variables**, **Headers** and **Cookies** empty for a provider-driven profile; Corestra fills Auth Variables after login. For a **Manual** profile, type the values here.
+6. Click OK. Repeat for Bob with his own credentials.
+
+```text
+Name: Alice          Name: Bob
+Role: customer       Role: customer
+Provider: Retail Web Login
+Credentials:         Credentials:
+  username = alice     username = bob
+  password = (fake)    password = (fake)
+```
+
+The tabs:
+
+| Tab | Contents | Placeholder (Ctrl+C on a row) |
+| --- | --- | --- |
+| Credentials | Stable login inputs | `{{credentials.key}}` |
+| TOTP | TOTP secrets (see below) | Ctrl+C current code, Ctrl+Shift+C `{{totp:credentials.key}}` |
+| Auth Variables | Extracted or typed state: `accessToken`, `refreshToken`, `csrfToken`, `sessionId` | `{{auth.key}}` |
+| Headers | Fixed headers, for example an API key | `{{auth.header.Name}}` |
+| Cookies | Fixed cookies | `{{auth.cookie.Name}}` |
+
+Headers and Cookies of the profile are always injected (overwrite) into the actor's target and live requests, after the provider's injection rules. This is how a Manual API-key profile works.
+
+The table shows **Name**, **Role**, **Provider**, **Auth State** and **Enabled**. Auth State reads `Not acquired`, `Valid until <time>`, `Expired <time>`, `Expiry unknown` or `Manual`; Provider shows `Missing provider` when the provider was deleted.
+
+Right-click actions on a profile:
+
+- **Duplicate**: a copy named `Alice (copy)` with all values.
+- **Duplicate as blank template**: same keys, values cleared, saved disabled. Use it to create Bob from Alice without copying her secrets.
+- **Clear auth state**: removes cached Auth Variables, Headers, Cookies and expiry; Credentials are kept. The next use authenticates again.
+- **Delete**.
+
+Editing a profile keeps its credentials, cached state and expiry. Role is only a label used by matrix generation; it does not change anything server-side.
+
+While an Access Testing plan is running, Authentication editing is locked and a banner says so.
+
+### Linked Session Handler profile is created for you
+
+Creating a new Auth Profile (from the form, the Flowise credential editor, **Duplicate** or **Duplicate as blank template**) also creates a **disabled** Session Handler profile with the same name (`Alice (2)` if the name is taken), linked to the new actor, with a Custom scope of one condition: `HEADER X-Corestra-User` matching `^Alice$`. Enable it in **Session Handler** and send requests with `X-Corestra-User: Alice` to use Alice's session in Proxy or Repeater. Nothing is created on edits, on project import, or when a Session Profile already links that Auth Profile. Details are in [Choosing a session](Choosing-a-Session).
+
+## Store a TOTP secret
+
+1. Edit the Auth Profile and open the **TOTP** tab.
+2. Right-click and choose **Add TOTP secret**.
+3. Fill **Key** (for example `otp`) and **Secret (Base32 or otpauth:// URI)**: a Base32 secret such as `JBSWY3DPEHPK3PXP` (case, spaces, `-` and `=` are ignored) or the full `otpauth://totp/...?secret=...&digits=8&period=30&algorithm=SHA256` URI from the QR code.
+4. **Current code** shows the live code and seconds left, only while the tab is open.
+5. Click OK. The secret is stored in the profile's credentials as a normalised `otpauth://` URI, so flows read it as `credentials.otp`.
+
+Use it in the login flow inject rule as a TEMPLATE value `{{totp:credentials.otp}}`, or as a VARIABLE `credentials.otp` with the `totp` transform. Codes are computed when the request is sent. Right-click **Copy code** (Ctrl+C) copies the current code; **Copy placeholder** (Ctrl+Shift+C) copies `{{totp:credentials.otp}}`. Defaults are 6 digits, 30 s, SHA1; 6 to 8 digits and SHA1/SHA256/SHA512 are supported; `otpauth://hotp` is not. Full syntax: [Values and transforms](Flowise-Values-and-Transforms).
+
+## Keep the session alive (Keep-alive flow)
+
+TTL only marks state stale; it never sends anything. To keep an idle session alive, give the provider a keep-alive flow and let a Session Handler scheduler run it.
+
+1. In Flowise create `Session - Keep alive` from a request you verified keeps the session alive without changing application state.
+2. Remove hard-coded auth values and add `OVERWRITE` inject rules reading the actor's state, for example cookie `SESSION` from `auth.sessionId`, header `Authorization` from template `Bearer {{auth.accessToken}}`. Provider injection rules do not apply to this flow.
+3. Only add extractors if the server rotates a value; extract it into the same key. Do not extract empty values or login-page cookies.
+4. Edit the provider: set **Keep-alive flow**, and set **State TTL (s)** longer than the scheduler interval (for example interval 60, TTL 180).
+5. Open the **Keep-alive** tab. Fill both tables:
+   - **Keep-alive Success**: at least one enabled rule is required (Flow Contract error **Keep-alive success rule is required**). Any match, on a 2xx/3xx response from a successful run, confirms the session. Prefer `BODY_CONTAINS` with text only shown to logged-in users.
+   - **Session Expired**: checked first. Any match allows re-authentication with the normal fallback policy. Without rules, keep-alive failures never trigger a login (Flow Contract warns **Keep-alive will not re-authenticate on failure**).
+6. In **Session Handler**, link a Session Profile to each actor, enable **Scheduled re-auth** on its **Scheduler** tab and click **Maintain Session Now** to test. See [Session Handler](Session-Handler).
+
+| Situation | What happens |
+| --- | --- |
+| No auth state yet | The normal Login/Refresh/Validate policy runs. |
+| Due, state exists | Keep-alive runs with that actor's state, even if local TTL has expired. |
+| Keep-alive success | Values kept, new extracted values merged, timestamp and expiry renewed. No login. |
+| Session Expired matched | The normal fallback policy runs. |
+| Timeout, network error, inconclusive response | State kept; retried with backoff 30, 60, 120, 240 s, max 5 min. No login. |
+
+When traffic finds the local TTL expired, the auth runtime also tries keep-alive first.
+
+## Limits and gotchas
+
+- Provider injection supports only `HEADER`, `COOKIE` and `QUERY`. Older documents with `BODY_JSON`, `BODY_FORM` or `PATH` produce a warning and change nothing. Put body/path auth values directly in an Access Template as `{{auth.key}}`, or use a Flow Target with Flowise inject rules.
+- Outcome rules only evaluate `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`. `JSON_PATH` and `CUSTOM` from older documents show **Unsupported type** and are not evaluated.
+- `COOKIE` targets are single cookie names. One rule per cookie; never a rule with target `Cookie` holding the whole header.
+- Flow Contract "Produced Auth State" is a declaration from extractors, not proof that the last run extracted them. Login must extract the exact key refresh consumes (`refresh_token` is not `refreshToken`).
+- Auth flows run in required mode: a missing variable, failed transform or unmatched regex stops the flow instead of sending a half-rendered login. `CONTINUE_FLOW` does not override this, and a `200` success rule cannot turn an execution failure into success.
+- The keep-alive scheduler runs at most 4 actors in parallel, one maintenance per actor at a time; backoff is runtime-only and reset by reloading the extension.
+- Keep-alive keeps the session, not the application's form context. See [Session Handler](Session-Handler) for stale page/processor IDs.
+- TOTP: never put `totp` in an extract rule (the editor refuses it). The machine clock must be in sync with the server. TOTP secrets are not visible in `auth.*`.
+- Sanitized project export redacts `otpauth://` values and keys such as `otp`, `totp`, `otpSecret`, `mfaSecret`. Do not share real credentials in unsanitized exports.
+
+## See also
+
+- [Auth recipes](Auth-Recipes)
+- [Session Handler](Session-Handler)
+- [Choosing a session](Choosing-a-Session)
+- [Flowise values and transforms](Flowise-Values-and-Transforms)
+- [Access Testing overview](Access-Testing-Overview)
+- [Troubleshooting](Troubleshooting)
