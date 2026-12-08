@@ -38,6 +38,8 @@ Operation names are case-insensitive. Arguments are literal text, without quotes
 | `stripSuffix:TEXT` | Remove TEXT from the end if present | `stripSuffix:-ok` on `123-ok` → `123` |
 | `replaceRegex:PATTERN=>REPLACEMENT` | Java regex, replace all; `$1` refers to groups | `replaceRegex:user-(\d+)=>id:$1` on `user-123` → `id:123` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 or `otpauth://` URI) to the current TOTP code. Inject rules only | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
+| `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum of raw bytes or UTF-8 text, lowercase hex | `crc32` on `abc` → `352441c2` |
+| `group:NAME` | Run the project transform group `NAME` (see [Transform groups](#transform-groups)) | `group:jwt-payload` |
 
 Argument rules:
 
@@ -71,7 +73,7 @@ Bearer {{auth.accessToken}}
 ```
 
 - Each `{{key}}` is replaced once from the current variables. Spaces around the key are ignored (`{{ auth.accessToken }}`); spaces inside the key are invalid. Keys are case-sensitive.
-- There are no functions or expressions except `{{totp:key}}`.
+- There are no functions or expressions except `{{totp:key}}` and the generated `{{runtime.*}}` values (see [Dynamic values](#dynamic-values)).
 - Rendering is not recursive: if a value contains `{{other}}`, it is sent as is. Use `STATIC` to send literal braces.
 - Empty, unclosed, stray-closing or nested placeholders are rejected when saving or importing.
 - If any placeholder is missing at run time, the whole rule is skipped and the target keeps its captured value (a diagnostic names the key). Required paths (Auth Provider flows, Auto Trigger) stop the request instead.
@@ -156,6 +158,39 @@ Behaviour:
 - Each execution of the rule asks again; two rules never share an answer. The answer is not saved to profiles or variables.
 - **Mask input** only hides typing in the dialog. The value is part of the request and may appear in the Flow Log, evidence and Burp history.
 - It works anywhere a flow runs (Auth Provider login, Session Handler, Access Testing, Auto Trigger), but needs the Burp UI. A scheduled keep-alive flow with an interactive rule would wait for you, so keep OTP in the login flow only.
+
+## Transform groups
+
+A chain you repeat in many rules (for example `stripPrefix:Bearer ` → `base64Decode` → `replaceRegex:...`) can be saved once per Burp project.
+
+1. In a rule's **Transforms:** box, write the lines as usual.
+2. Click **Groups ▾ > Save these lines as group…** and give it a name (letters, digits, `.`, `_`, `-`).
+3. The lines become a group, and the rule now holds the single line `group:NAME`.
+4. In other rules use **Groups ▾ > Insert group**, or type `group:NAME`. It also works in Session Handler transform cells and in Manual Testing (`{{key|group:NAME}}`).
+
+Editing a group changes every rule that uses it. Manage groups from **Groups ▾ > Manage groups…** or **Project > Transform groups…**: right-click for New group, Edit (with the tester), Duplicate, Copy reference and Delete.
+
+- Groups can use other groups, up to 5 levels; cycles are refused.
+- A missing group fails the rule with an error naming the group.
+- `totp` inside a group is still refused in extract rules.
+- Groups are saved in the Burp project and in **Export Project**, not in **Export Flow(s)**.
+- Rules refer to a group by name: renaming or deleting it breaks those references (Corestra warns first).
+
+## Dynamic values
+
+`{{runtime.*}}` placeholders are generated when the request is sent. They work in Flowise inject templates, Manual Testing requests, Access Testing templates, and Repeater requests sent through a session ([Choosing a Session](Choosing-a-Session#request-templates-in-repeater)).
+
+| Placeholder | Value |
+| --- | --- |
+| `{{runtime.uuid}}` | Random UUID v4 |
+| `{{runtime.timestamp}}` / `{{runtime.epoch}}` | Epoch milliseconds / seconds |
+| `{{runtime.isoTime}}` | UTC time, ISO-8601 |
+| `{{runtime.nonce}}` | 16 random bytes, Base64URL |
+| `{{runtime.randomAlnum}}`, `{{runtime.randomAlnum.N}}` | N random letters/digits (default 16) |
+| `{{runtime.randomHex.N}}`, `{{runtime.randomDigits.N}}` | N hex characters / digits (N up to 256) |
+| `{{runtime.randomInt.MIN.MAX}}` | Integer from MIN to MAX |
+
+The same placeholder repeated in one request gets one value, so a UUID in a header and in the body match. Add a label for different values: `{{runtime.uuid.a}}`, `{{runtime.uuid.b}}`. Unique sign-up e-mail: `user+{{runtime.randomAlnum.6}}@example.test`. In a request editor, **Ctrl+Alt+V** lists these values.
 
 ## TOTP codes
 

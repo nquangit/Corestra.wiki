@@ -38,6 +38,8 @@ Tên phép không phân biệt hoa/thường. Đối số là văn bản nguyên
 | `stripSuffix:TEXT` | Bỏ TEXT ở cuối nếu có | `stripSuffix:-ok` trên `123-ok` → `123` |
 | `replaceRegex:PATTERN=>REPLACEMENT` | Regex Java, thay mọi match; `$1` là group | `replaceRegex:user-(\d+)=>id:$1` trên `user-123` → `id:123` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 hoặc URI `otpauth://`) sang mã TOTP hiện tại. Chỉ dùng trong inject rule | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
+| `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum của raw bytes hoặc text UTF-8, hex chữ thường | `crc32` trên `abc` → `352441c2` |
+| `group:NAME` | Chạy transform group `NAME` của project (xem [Transform group](#transform-group)) | `group:jwt-payload` |
 
 Quy tắc đối số:
 
@@ -71,7 +73,7 @@ Bearer {{auth.accessToken}}
 ```
 
 - Mỗi `{{key}}` được thay một lần từ biến hiện tại. Khoảng trắng quanh key được bỏ qua (`{{ auth.accessToken }}`); khoảng trắng bên trong key không hợp lệ. Key phân biệt hoa/thường.
-- Không có hàm hay biểu thức, trừ `{{totp:key}}`.
+- Không có hàm hay biểu thức, trừ `{{totp:key}}` và các giá trị sinh tự động `{{runtime.*}}` (xem [Giá trị động](#giá-trị-động)).
 - Không render đệ quy: nếu giá trị chứa `{{other}}` thì được gửi nguyên văn. Dùng `STATIC` để gửi dấu ngoặc nguyên văn.
 - Placeholder rỗng, thiếu dấu đóng, dấu đóng dư hoặc lồng nhau bị từ chối khi lưu hoặc import.
 - Thiếu bất kỳ placeholder nào lúc chạy thì cả rule bị bỏ qua và target giữ giá trị đã capture (diagnostic nêu tên key). Các đường bắt buộc (flow của Auth Provider, Auto Trigger) thì dừng request.
@@ -156,6 +158,39 @@ Hành vi:
 - Mỗi lần rule được thực thi sẽ hỏi lại; hai rule không dùng chung câu trả lời. Câu trả lời không được lưu vào profile hay biến.
 - **Mask input** chỉ che ký tự khi gõ trong dialog. Giá trị là một phần của request và có thể xuất hiện trong Flow Log, evidence và history của Burp.
 - Dùng được ở mọi nơi chạy flow (login của Auth Provider, Session Handler, Access Testing, Auto Trigger), nhưng cần giao diện Burp. Flow keep-alive chạy theo lịch mà có rule interactive sẽ chờ bạn trả lời, nên chỉ đặt OTP trong flow login.
+
+## Transform group
+
+Một chuỗi transform dùng lặp lại ở nhiều rule (ví dụ `stripPrefix:Bearer ` → `base64Decode` → `replaceRegex:...`) có thể lưu một lần cho cả Burp project.
+
+1. Trong ô **Transforms:** của rule, viết các dòng như bình thường.
+2. Nhấn **Groups ▾ > Save these lines as group…** và đặt tên (chữ, số, `.`, `_`, `-`).
+3. Các dòng thành một group, rule hiện tại chỉ còn một dòng `group:NAME`.
+4. Ở rule khác dùng **Groups ▾ > Insert group**, hoặc gõ `group:NAME`. Dùng được cả trong ô transform của Session Handler và trong Manual Testing (`{{key|group:NAME}}`).
+
+Sửa group thì mọi rule dùng nó đổi theo. Quản lý ở **Groups ▾ > Manage groups…** hoặc **Project > Transform groups…**: chuột phải để New group, Edit (kèm tester), Duplicate, Copy reference và Delete.
+
+- Group có thể gọi group khác, tối đa 5 tầng; không cho vòng lặp.
+- Group không tồn tại làm rule lỗi, thông báo có tên group.
+- `totp` nằm trong group vẫn bị extract rule từ chối.
+- Group lưu trong Burp project và đi kèm **Export Project**, không đi kèm **Export Flow(s)**.
+- Rule tham chiếu group theo tên: đổi tên hoặc xóa group làm các tham chiếu đó lỗi (Corestra cảnh báo trước).
+
+## Giá trị động
+
+Placeholder `{{runtime.*}}` được sinh đúng lúc gửi request. Dùng được trong inject template của Flowise, request của Manual Testing, template Access Testing, và request Repeater gửi qua session ([Chọn session](VI-Choosing-a-Session#template-trong-repeater)).
+
+| Placeholder | Giá trị |
+| --- | --- |
+| `{{runtime.uuid}}` | UUID v4 ngẫu nhiên |
+| `{{runtime.timestamp}}` / `{{runtime.epoch}}` | Epoch mili giây / giây |
+| `{{runtime.isoTime}}` | Thời gian UTC dạng ISO-8601 |
+| `{{runtime.nonce}}` | 16 byte ngẫu nhiên, Base64URL |
+| `{{runtime.randomAlnum}}`, `{{runtime.randomAlnum.N}}` | N chữ/số ngẫu nhiên (mặc định 16) |
+| `{{runtime.randomHex.N}}`, `{{runtime.randomDigits.N}}` | N ký tự hex / chữ số (N tối đa 256) |
+| `{{runtime.randomInt.MIN.MAX}}` | Số nguyên từ MIN đến MAX |
+
+Cùng một placeholder lặp lại trong một request nhận cùng một giá trị, nên UUID ở header và body khớp nhau. Cần giá trị khác nhau thì thêm nhãn: `{{runtime.uuid.a}}`, `{{runtime.uuid.b}}`. Email đăng ký không trùng: `user+{{runtime.randomAlnum.6}}@example.test`. Trong request editor, **Ctrl+Alt+V** liệt kê sẵn các giá trị này.
 
 ## Mã TOTP
 
