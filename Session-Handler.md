@@ -150,6 +150,15 @@ Buttons:
 
 Scheduler behaviour: it checks every second, starting about 5 seconds after load; the interval counts from the end of the last successful run; one maintenance per actor at a time; at most 4 actors in parallel; queue of 64. Watch it in **Project > Scheduler Jobs** (see [Project settings and hotkeys](Project-Settings-and-Hotkeys)). Keep the interval safely below the server's idle timeout. Keep-alive flow and its rules are configured in [Authentication](Authentication).
 
+## Re-authentication before a JWT expires
+
+When the auth flow extracts a JWT (raw or `Bearer <jwt>`) into a variable that an enabled injection rule uses, Corestra treats the session as expired shortly before the token's `exp`: 30 s early, or 20% of the remaining lifetime for short tokens. `iat` corrects a server clock that runs ahead. The scheduler and on-demand login use this time, so the token is renewed before it stops working.
+
+- It only shortens the configured expiry, never extends it. A standalone **TTL (s)** of `0` lets the JWT set the expiry; a provider **State TTL** of `0` keeps meaning "authenticate every target".
+- JWTs that no injection rule uses (an id_token, a CSRF or MFA token) are ignored.
+- A token due in under 10 s (already expired, clock skew, a server returning a cached token) is ignored, so a JWT never causes a login loop.
+- Turn it off in **Project > Extension**: "Re-authenticate shortly before an extracted JWT expires".
+
 ## Live re-login when the session is lost
 
 TTL cannot notice a token revoked early. The Session Handler checks each live response of a profile against conditions you configure; with none, it does nothing.

@@ -80,7 +80,7 @@ Target retry policies (used by Access Testing, Race runs and live traffic of Ses
 | `LOGIN_AND_RETRY_ONCE` | Log in again, then send it once more. |
 | `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, fall back to login, then send it once more. |
 
-Expiry order: an extracted `expiresAt` (Unix epoch milliseconds) wins; otherwise `expiresIn` or `expires_in` (seconds from the end of the auth flow); otherwise **State TTL (s)**.
+Expiry order: an extracted `expiresAt` (Unix epoch milliseconds) wins; otherwise `expiresIn` or `expires_in` (seconds from the end of the auth flow); otherwise **State TTL (s)**. A JWT that an injection rule uses can then shorten this, never extend it (see [Session Handler](Session-Handler#re-authentication-before-a-jwt-expires)). Do not extract `jwtClaim:exp` into `expiresAt`: `exp` is in seconds, `expiresAt` in milliseconds.
 
 Right-click a provider for **Duplicate** or **Delete**. If a delete is refused, the reason is shown in **Cannot delete Auth Provider**; an Auth Profile whose provider no longer exists shows `Missing provider`.
 

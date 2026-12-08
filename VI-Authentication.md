@@ -80,7 +80,7 @@ Target retry policy (dùng cho Access Testing, Race run và live traffic của S
 | `LOGIN_AND_RETRY_ONCE` | Login lại, rồi gửi lại một lần. |
 | `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, thất bại thì login, rồi gửi lại một lần. |
 
-Thứ tự expiry: `expiresAt` extract được (Unix epoch milliseconds) được ưu tiên; nếu không có thì `expiresIn` hoặc `expires_in` (số giây tính từ lúc auth flow kết thúc); nếu vẫn không có thì dùng **State TTL (s)**.
+Thứ tự expiry: `expiresAt` extract được (Unix epoch milliseconds) được ưu tiên; nếu không có thì `expiresIn` hoặc `expires_in` (số giây tính từ lúc auth flow kết thúc); nếu vẫn không có thì dùng **State TTL (s)**. Sau đó JWT được injection rule dùng có thể rút ngắn thời hạn này, không kéo dài (xem [Session Handler](VI-Session-Handler#đăng-nhập-lại-trước-khi-jwt-hết-hạn)). Đừng extract `jwtClaim:exp` vào `expiresAt`: `exp` tính bằng giây, `expiresAt` bằng mili giây.
 
 Chuột phải một provider để **Duplicate** hoặc **Delete**. Nếu việc xóa bị từ chối, lý do hiện trong **Cannot delete Auth Provider**; Auth Profile có provider không còn tồn tại hiển thị `Missing provider`.
 

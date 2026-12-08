@@ -150,6 +150,15 @@ Nút:
 
 Hành vi scheduler: kiểm tra mỗi giây, bắt đầu khoảng 5 giây sau khi load; interval tính từ lúc lần chạy thành công gần nhất kết thúc; mỗi actor một lượt maintenance tại một thời điểm; tối đa 4 actor song song; hàng đợi 64. Theo dõi ở **Project > Scheduler Jobs** (xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys)). Giữ interval thấp hơn hẳn idle timeout của server. Keep-alive flow và các rule của nó được cấu hình trong [Authentication](VI-Authentication).
 
+## Đăng nhập lại trước khi JWT hết hạn
+
+Khi auth flow extract được JWT (giá trị thô hoặc `Bearer <jwt>`) vào một biến mà injection rule đang bật sử dụng, Corestra coi session hết hạn sớm hơn `exp` của token một chút: 30 giây, hoặc 20% thời gian còn lại với token ngắn. `iat` dùng để bù khi đồng hồ server chạy nhanh. Scheduler và đăng nhập khi cần dùng thời điểm này nên token được làm mới trước khi hết hiệu lực.
+
+- Chỉ rút ngắn thời hạn đã cấu hình, không kéo dài. **TTL (s)** standalone bằng `0` thì JWT tự quyết định thời hạn; **State TTL** của provider bằng `0` vẫn nghĩa là auth cho mọi target.
+- JWT không được injection rule nào dùng (id_token, CSRF, MFA token) bị bỏ qua.
+- Token còn dưới 10 giây (đã hết hạn, lệch giờ, server trả lại token cũ) bị bỏ qua, nên JWT không bao giờ gây vòng lặp login.
+- Tắt ở **Project > Extension**: "Re-authenticate shortly before an extracted JWT expires".
+
 ## Đăng nhập lại khi live traffic báo mất session
 
 TTL không phát hiện được token bị thu hồi sớm. Session Handler đối chiếu từng live response của profile với điều kiện bạn cấu hình; không có điều kiện thì không làm gì.
