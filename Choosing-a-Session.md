@@ -143,6 +143,35 @@ A session is offered only when:
 
 The popup never logs in. If no session is offered, check Enabled, **Run Auth Now**, State/TTL, tool filters on local rules, and write strategies.
 
+## Request templates in Repeater
+
+A request that goes through a session (a scope match, including `X-Corestra-User`, or the **Send with session…** popup) has its placeholders filled in just before it is sent, before the profile's injection rules run. Write them anywhere: request line, headers or body. Nothing else needs setting up.
+
+| Placeholder | Value from |
+| --- | --- |
+| `{{auth.<key>}}`, `{{auth.header.<name>}}`, `{{auth.cookie.<name>}}` | State of the linked Auth Profile |
+| `{{credentials.<key>}}` | Credentials of the linked Auth Profile (username, password, …) |
+| `{{session.<key>}}` | State of a standalone (unlinked) Session Profile |
+| `{{totp:<any key above>}}` | Current TOTP code of a stored secret, for example `{{totp:credentials.otp}}` |
+
+Example:
+
+```http
+POST /api/mfa/verify HTTP/1.1
+Host: app.example.com
+X-Corestra-User: Alice
+Content-Type: application/json
+
+{"user":"{{credentials.username}}","code":"{{totp:credentials.otp}}"}
+```
+
+To avoid typing names, press **Ctrl+Alt+V** in the request editor (or right-click **Corestra > Insert session variable**). The picker lists the variables of the session that already matches the request, with a value preview (secrets masked, TOTP with its live code); when no session matches yet it lists every profile's variables. The pick is inserted at the caret or replaces the selected text.
+
+- A placeholder the session does not have is sent unchanged and listed in **Extensions > Corestra > Errors**. Other `{{...}}` text (outside `auth`, `credentials`, `session`, `data`) is never touched.
+- Requests no session handles are not rendered.
+- Repeater keeps showing your template; the rendered request that was actually sent is in **Logger**.
+- `{{data.*}}` (Data Profiles) is not filled in here.
+
 ## Which profile wins
 
 For each live request the Session Handler decides in this order:
@@ -159,7 +188,7 @@ Other features choose sessions on their own: Access Testing uses each row's Targ
 
 ## Change the hotkeys
 
-**Project > Extension** has the fields **Add session header (editor)** (default `Ctrl+Alt+H`) and **Select session (editor)** (default `Ctrl+Alt+S`). Clear a field to disable it. Each Corestra hotkey must be different. If Burp refuses a combination (clash with another shortcut), the reason is logged in **Extensions > Corestra > Errors**; on some Windows layouts Ctrl+Alt behaves as AltGr, so pick other keys. See [Project settings and hotkeys](Project-Settings-and-Hotkeys).
+**Project > Extension** has the fields **Add session header (editor)** (default `Ctrl+Alt+H`), **Select session (editor)** (default `Ctrl+Alt+S`) and **Insert session variable (editor)** (default `Ctrl+Alt+V`). Clear a field to disable it. Each Corestra hotkey must be different. If Burp refuses a combination (clash with another shortcut), the reason is logged in **Extensions > Corestra > Errors**; on some Windows layouts Ctrl+Alt behaves as AltGr, so pick other keys. See [Project settings and hotkeys](Project-Settings-and-Hotkeys).
 
 ## Limits and gotchas
 

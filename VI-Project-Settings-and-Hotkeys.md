@@ -104,6 +104,8 @@ Phím tắt áp dụng cho toàn Burp và lưu trong user settings của Burp, n
 | **Send to Manual flow…** | `Ctrl+Alt+J` | Như trên | Hộp chọn tương tự cho flow Manual Testing, có **New manual flow…**. |
 | **Add session selection header (editor)** | `Ctrl+Alt+H` | Request editor sửa được, ví dụ Repeater | Chèn header chọn session (ví dụ `X-Corestra-User: Alice`) từ các lựa chọn đã cấu hình. |
 | **Select session (editor)** | `Ctrl+Alt+S` | Request editor sửa được | Liệt kê Session Handler profile và đặt các header scope để request khớp profile đã chọn. |
+| **TOTP codes (anywhere in Burp)** | `Ctrl+Alt+O` | Mọi cửa sổ Burp: tab bất kỳ, dialog, tab Corestra | Liệt kê mọi TOTP secret của Auth Profile kèm mã đang chạy và số giây còn lại; Enter copy mã hiện tại. Xem [Xác thực](VI-Authentication#lấy-mã-totp-từ-bất-kỳ-đâu). |
+| **Insert session variable (editor)** | `Ctrl+Alt+V` | Request editor sửa được | Liệt kê biến của session (`{{auth.*}}`, `{{credentials.*}}`, `{{session.*}}`, `{{totp:...}}`) và chèn biến được chọn tại con trỏ hoặc thay đoạn đang bôi đen. Xem [Chọn session](VI-Choosing-a-Session#template-trong-repeater). |
 
 Hai phím tắt về session được giải thích trong [Chọn session](VI-Choosing-a-Session). Các thao tác này cũng có trong menu chuột phải **Corestra**, mục menu hiển thị kèm phím tắt hiện tại.
 

@@ -179,6 +179,16 @@ Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Dup
 
 Dùng trong inject rule của login flow với giá trị TEMPLATE `{{totp:credentials.otp}}`, hoặc VARIABLE `credentials.otp` kèm transform `totp`. Mã được tính tại thời điểm gửi request. Chuột phải **Copy code** (Ctrl+C) copy mã hiện tại; **Copy placeholder** (Ctrl+Shift+C) copy `{{totp:credentials.otp}}`. Mặc định 6 chữ số, 30 giây, SHA1; hỗ trợ 6 đến 8 chữ số và SHA1/SHA256/SHA512; không hỗ trợ `otpauth://hotp`. Cú pháp đầy đủ: [Giá trị và transform](VI-Flowise-Values-and-Transforms).
 
+### Lấy mã TOTP từ bất kỳ đâu
+
+Khi test tay không cần mở profile. Nhấn **Ctrl+Alt+O** ở bất kỳ cửa sổ nào của Burp (Repeater, Proxy, dialog, tab Corestra), hoặc chuột phải vào request chọn **Corestra > Copy TOTP code**.
+
+1. Popup hiện tại con trỏ, liệt kê mọi TOTP secret dạng `Profile (role) · key`, kèm mã hiện tại và số giây còn lại, tự cập nhật mỗi giây.
+2. Gõ để lọc, dùng phím mũi tên, rồi nhấn **Enter** hoặc click.
+3. Mã được tính đúng lúc chọn và copy vào clipboard. Một thông báo nhỏ xác nhận; nếu chỉ còn 3 giây trở xuống thì vẫn copy, kèm cảnh báo.
+
+Submenu chuột phải hiển thị mã tại lúc mở menu (click vẫn tính lại) và có mục **Live picker…** ở cuối. Secret không bao giờ bị copy. Đổi hoặc xóa phím tắt ở **Project > Extension** (ô **TOTP codes**). Muốn gửi mã mà không copy, viết `{{totp:credentials.otp}}` trong request Repeater đi qua session: xem [Template trong Repeater](VI-Choosing-a-Session#template-trong-repeater).
+
 ## Giữ session sống (Keep-alive flow)
 
 TTL chỉ đánh dấu state đã cũ; nó không bao giờ tự gửi request. Để giữ một session đang rảnh còn sống, gán keep-alive flow cho provider và để scheduler của Session Handler chạy nó.

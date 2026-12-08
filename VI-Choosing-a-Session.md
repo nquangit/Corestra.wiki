@@ -143,6 +143,35 @@ Một session chỉ được đưa ra khi:
 
 Popup không bao giờ login. Nếu không có session nào được đưa ra, kiểm tra Enabled, **Run Auth Now**, State/TTL, bộ lọc tool của rule cục bộ và write strategy.
 
+## Template trong Repeater
+
+Request đi qua một session (scope khớp, kể cả `X-Corestra-User`, hoặc popup **Send with session…**) được điền placeholder ngay trước khi gửi, trước khi chạy injection rule của profile. Viết ở bất kỳ đâu: request line, header hoặc body. Không cần cấu hình thêm.
+
+| Placeholder | Lấy từ |
+| --- | --- |
+| `{{auth.<key>}}`, `{{auth.header.<tên>}}`, `{{auth.cookie.<tên>}}` | State của Auth Profile được link |
+| `{{credentials.<key>}}` | Credentials của Auth Profile được link (username, password, …) |
+| `{{session.<key>}}` | State của Session Profile độc lập (không link) |
+| `{{totp:<một key ở trên>}}` | Mã TOTP hiện tại từ secret, ví dụ `{{totp:credentials.otp}}` |
+
+Ví dụ:
+
+```http
+POST /api/mfa/verify HTTP/1.1
+Host: app.example.com
+X-Corestra-User: Alice
+Content-Type: application/json
+
+{"user":"{{credentials.username}}","code":"{{totp:credentials.otp}}"}
+```
+
+Không cần nhớ tên biến: nhấn **Ctrl+Alt+V** trong request editor (hoặc chuột phải **Corestra > Insert session variable**). Popup liệt kê biến của session đang khớp với request, có xem trước giá trị (secret bị che, TOTP hiện mã đang chạy); nếu chưa session nào khớp thì liệt kê biến của mọi profile. Biến được chọn sẽ chèn tại con trỏ hoặc thay đoạn đang bôi đen.
+
+- Placeholder mà session không có được gửi nguyên văn và liệt kê trong **Extensions > Corestra > Errors**. Các `{{...}}` khác (ngoài `auth`, `credentials`, `session`, `data`) không bao giờ bị đụng tới.
+- Request không đi qua session nào thì không được render.
+- Repeater vẫn hiển thị template bạn viết; request thực sự đã gửi (đã render) xem trong **Logger**.
+- `{{data.*}}` (Data Profile) không được điền ở đây.
+
 ## Profile nào thắng
 
 Với mỗi live request, Session Handler quyết định theo thứ tự:
@@ -159,7 +188,7 @@ Các tính năng khác tự chọn session riêng: Access Testing dùng Target A
 
 ## Đổi hotkey
 
-**Project > Extension** có các ô **Add session header (editor)** (mặc định `Ctrl+Alt+H`) và **Select session (editor)** (mặc định `Ctrl+Alt+S`). Xóa trống một ô để tắt hotkey đó. Mỗi hotkey của Corestra phải khác nhau. Nếu Burp từ chối một tổ hợp (trùng phím tắt khác), lý do được ghi trong **Extensions > Corestra > Errors**; trên một số layout bàn phím Windows, Ctrl+Alt hoạt động như AltGr, hãy chọn phím khác. Xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys).
+**Project > Extension** có các ô **Add session header (editor)** (mặc định `Ctrl+Alt+H`), **Select session (editor)** (mặc định `Ctrl+Alt+S`) và **Insert session variable (editor)** (mặc định `Ctrl+Alt+V`). Xóa trống một ô để tắt hotkey đó. Mỗi hotkey của Corestra phải khác nhau. Nếu Burp từ chối một tổ hợp (trùng phím tắt khác), lý do được ghi trong **Extensions > Corestra > Errors**; trên một số layout bàn phím Windows, Ctrl+Alt hoạt động như AltGr, hãy chọn phím khác. Xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys).
 
 ## Giới hạn và lưu ý
 

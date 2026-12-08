@@ -179,6 +179,16 @@ Creating a new Auth Profile (from the form, the Flowise credential editor, **Dup
 
 Use it in the login flow inject rule as a TEMPLATE value `{{totp:credentials.otp}}`, or as a VARIABLE `credentials.otp` with the `totp` transform. Codes are computed when the request is sent. Right-click **Copy code** (Ctrl+C) copies the current code; **Copy placeholder** (Ctrl+Shift+C) copies `{{totp:credentials.otp}}`. Defaults are 6 digits, 30 s, SHA1; 6 to 8 digits and SHA1/SHA256/SHA512 are supported; `otpauth://hotp` is not. Full syntax: [Values and transforms](Flowise-Values-and-Transforms).
 
+### Copy a TOTP code from anywhere
+
+During manual testing you do not need to open the profile. Press **Ctrl+Alt+O** in any Burp window (Repeater, Proxy, a dialog, the Corestra tab), or right-click a request and choose **Corestra > Copy TOTP code**.
+
+1. A picker opens at the pointer listing every TOTP secret as `Profile (role) · key`, with the current code and the seconds left. It refreshes every second.
+2. Type to filter, use the arrow keys, then press **Enter** or click.
+3. The code is computed at that moment and copied to the clipboard. A small toast confirms it; with 3 seconds or less left it is still copied, with a warning.
+
+The right-click submenu shows the codes as of opening the menu (a click still recomputes) and ends with **Live picker…**. The secret is never copied. Change or clear the key in **Project > Extension** (field **TOTP codes**). To send the code without copying it, write `{{totp:credentials.otp}}` in a Repeater request that goes through a session: see [Request templates in Repeater](Choosing-a-Session#request-templates-in-repeater).
+
 ## Keep the session alive (Keep-alive flow)
 
 TTL only marks state stale; it never sends anything. To keep an idle session alive, give the provider a keep-alive flow and let a Session Handler scheduler run it.
