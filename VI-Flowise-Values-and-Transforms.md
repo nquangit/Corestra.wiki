@@ -170,7 +170,7 @@ Hành vi:
 
 Ví dụ chữ ký API: rule 1 inject header `X-Timestamp` = `{{runtime.epoch}}`; rule 2 inject header `X-Signature` từ TEMPLATE `{{runtime.epoch}}GET/api/orders` với transform `hmac:sha256:{{credentials.api_secret}}`. Mọi rule trong một lần gửi nhận cùng `{{runtime.epoch}}`, nên header và chữ ký khớp nhau.
 
-PKCE: lưu một code_verifier (43–128 ký tự: chữ, số, `-._~`) làm credential, ví dụ `credentials.pkce_verifier`. Bước authorize inject `code_challenge` = `{{credentials.pkce_verifier}}` với transform `pkceS256` (kèm `code_challenge_method=S256`); bước token inject `code_verifier` = `{{credentials.pkce_verifier}}` nguyên văn. Server chấp nhận verifier cố định; chỉ mất phần bảo vệ của PKCE, không ảnh hưởng khi test.
+PKCE: Corestra sinh code_verifier mới cho mỗi **lần chạy flow**. Ở bước authorize inject `code_challenge` = `{{pkce.challenge}}` (kèm `code_challenge_method=S256`); ở bước token inject `code_verifier` = `{{pkce.verifier}}`. Mọi step trong cùng lần chạy nhận cùng một verifier 43 ký tự (256 bit); mỗi lần login, retry hay flow được trigger sau có verifier mới. Không lưu ở đâu cả. Dùng được trong flow Flowise, auth flow của Auth Provider và Session Handler, Auto Trigger và Manual Testing (chạy bước authorize và token trong cùng một lần **Run**); không dùng trong request Repeater. Hai key có trong danh sách chọn biến của inject rule. Cần verifier cố định thì lưu làm credential và dùng transform `pkceS256`.
 
 ## Transform group
 

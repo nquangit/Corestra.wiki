@@ -170,7 +170,7 @@ Transform arguments in **inject rules** are rendered before they run, so an HMAC
 
 API signature example: rule 1 injects header `X-Timestamp` = `{{runtime.epoch}}`; rule 2 injects header `X-Signature` from the TEMPLATE `{{runtime.epoch}}GET/api/orders` with transform `hmac:sha256:{{credentials.api_secret}}`. All rules of one send get the same `{{runtime.epoch}}`, so the header and the signature match.
 
-PKCE: store one code_verifier (43–128 characters: letters, digits, `-._~`) as a credential, for example `credentials.pkce_verifier`. The authorize step injects `code_challenge` = `{{credentials.pkce_verifier}}` with transform `pkceS256` (plus `code_challenge_method=S256`); the token step injects `code_verifier` = `{{credentials.pkce_verifier}}` as is. Servers accept a fixed verifier; it only gives up PKCE's protection, which does not matter for testing.
+PKCE: Corestra generates a fresh code_verifier for every **flow run**. In the authorize step inject `code_challenge` = `{{pkce.challenge}}` (and `code_challenge_method=S256`); in the token step inject `code_verifier` = `{{pkce.verifier}}`. Every step of the same run gets the same 43-character verifier (256 bits); each new login, retry or triggered flow gets a new one. Nothing is stored. Works in Flowise flows, Auth Provider and Session Handler auth flows, Auto Trigger and Manual Testing (run the authorize and token steps in one **Run**); not in Repeater requests. Both keys are listed in the inject rule variable picker. Need a fixed verifier instead? Store it as a credential and use the `pkceS256` transform on it.
 
 ## Transform groups
 
