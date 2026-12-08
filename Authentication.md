@@ -179,6 +179,12 @@ Creating a new Auth Profile (from the form, the Flowise credential editor, **Dup
 
 Use it in the login flow inject rule as a TEMPLATE value `{{totp:credentials.otp}}`, or as a VARIABLE `credentials.otp` with the `totp` transform. Codes are computed when the request is sent. Right-click **Copy code** (Ctrl+C) copies the current code; **Copy placeholder** (Ctrl+Shift+C) copies `{{totp:credentials.otp}}`. Defaults are 6 digits, 30 s, SHA1; 6 to 8 digits and SHA1/SHA256/SHA512 are supported; `otpauth://hotp` is not. Full syntax: [Values and transforms](Flowise-Values-and-Transforms).
 
+### Import a secret from a QR code
+
+Right-click the TOTP table → **Import QR image…** (PNG/JPEG/GIF/BMP), or select the table and press **Ctrl+V** with a screenshot on the clipboard. The decoded `otpauth://` URI goes into the selected row (or a new row named after the issuer). Text that is neither an `otpauth://totp` URI nor a Base32 secret (a payment QR, a link) is shown in a selectable box for copying and never stored.
+
+Below the table the selected row is inspected: issuer, account, digits, period and algorithm ("Base32 secret" for a bare secret, the error for an invalid one). The secret itself is never shown. In a flow, an MFA enrollment response that returns the QR as an image or Base64 field can be read with the `qrDecode` transform.
+
 ### Copy a TOTP code from anywhere
 
 During manual testing you do not need to open the profile. Press **Ctrl+Alt+O** in any Burp window (Repeater, Proxy, a dialog, the Corestra tab), or right-click a request and choose **Corestra > Copy TOTP code**.
@@ -221,7 +227,7 @@ When traffic finds the local TTL expired, the auth runtime also tries keep-alive
 - Auth flows run in required mode: a missing variable, failed transform or unmatched regex stops the flow instead of sending a half-rendered login. `CONTINUE_FLOW` does not override this, and a `200` success rule cannot turn an execution failure into success.
 - The keep-alive scheduler runs at most 4 actors in parallel, one maintenance per actor at a time; backoff is runtime-only and reset by reloading the extension.
 - Keep-alive keeps the session, not the application's form context. See [Session Handler](Session-Handler) for stale page/processor IDs.
-- TOTP: never put `totp` in an extract rule (the editor refuses it). The machine clock must be in sync with the server. TOTP secrets are not visible in `auth.*`.
+- TOTP: never put `totp` in an extract rule (the editor refuses it). Codes use the system clock; if the server's clock is off, set **Project > Extension > TOTP clock offset**. TOTP secrets are not visible in `auth.*`.
 - Sanitized project export redacts `otpauth://` values and keys such as `otp`, `totp`, `otpSecret`, `mfaSecret`. Do not share real credentials in unsanitized exports.
 
 ## See also

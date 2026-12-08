@@ -16,7 +16,7 @@ Tab **Project** chứa mọi thứ không thuộc riêng tính năng nào: thôn
 | **HTTP send mode** | **Standard** / **Proxy Pipeline**, **Proxy host:**, **Port:** | Burp project |
 | **Import / Export** | **Import Project**, **Export Project**, chế độ **Access export:**, **Import Flow(s)**, **Export Flow(s)** | file bạn chọn |
 | **Reusable transforms** | **Transform groups…**: chuỗi transform có tên, dùng trong rule bằng `group:NAME` (xem [Giá trị và transform](VI-Flowise-Values-and-Transforms#transform-group)) | dữ liệu project |
-| **Extension (saved in Burp, all projects)** | checkbox kiểm tra cập nhật, checkbox **TOTP: wait for a fresh code…** và **Re-authenticate shortly before an extracted JWT expires** (đều bật sẵn), các ô phím tắt, **Apply**, **Defaults** | user settings của Burp |
+| **Extension (saved in Burp, all projects)** | checkbox kiểm tra cập nhật, checkbox **TOTP: wait for a fresh code…** và **Re-authenticate shortly before an extracted JWT expires** (đều bật sẵn), **TOTP clock offset** (số giây cộng vào giờ hệ thống cho mọi mã TOTP, ±3600, mặc định 0), các ô phím tắt, **Apply**, **Defaults** | user settings của Burp |
 | **Scheduler Jobs** | theo dõi trực tiếp các job bảo trì của Session Handler | chỉ trong bộ nhớ |
 | **Danger Zone** | dung lượng dữ liệu Corestra hiện tại, **Refresh size**, **Clean Burp Project Data** | — |
 

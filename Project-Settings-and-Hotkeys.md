@@ -16,7 +16,7 @@ Read [Getting Started](Getting-Started) for the tab tour and vocabulary.
 | **HTTP send mode** | **Standard** / **Proxy Pipeline**, **Proxy host:**, **Port:** | Burp project |
 | **Import / Export** | **Import Project**, **Export Project**, **Access export:** mode, **Import Flow(s)**, **Export Flow(s)** | files you choose |
 | **Reusable transforms** | **Transform groups…**: named transform chains used in rules as `group:NAME` (see [Values and transforms](Flowise-Values-and-Transforms#transform-groups)) | project data |
-| **Extension (saved in Burp, all projects)** | update check checkbox, **TOTP: wait for a fresh code…** and **Re-authenticate shortly before an extracted JWT expires** checkboxes (both on by default), hotkey fields, **Apply**, **Defaults** | Burp user settings |
+| **Extension (saved in Burp, all projects)** | update check checkbox, **TOTP: wait for a fresh code…** and **Re-authenticate shortly before an extracted JWT expires** checkboxes (both on by default), **TOTP clock offset** (seconds added to system time for every TOTP code, ±3600, default 0), hotkey fields, **Apply**, **Defaults** | Burp user settings |
 | **Scheduler Jobs** | live monitor of Session Handler maintenance jobs | memory only |
 | **Danger Zone** | current Corestra data size, **Refresh size**, **Clean Burp Project Data** | — |
 

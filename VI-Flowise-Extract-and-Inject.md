@@ -122,6 +122,7 @@ Quy tắc giá trị: string được lưu không kèm dấu nháy, number và b
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Regex Java | Thay các match trong `request-line CRLF headers CRLF CRLF body`, nên sửa được một đoạn path, method, header bất kỳ hoặc body. Dòng trống phân cách phải còn nguyên, nếu không rule bị bỏ qua. |
 | `REQUEST_RAW_BODY_APPEND` | (không có) | Nối giá trị vào cuối body. |
 | `REQUEST_RAW_BODY_REPLACE` | (không có) | Thay toàn bộ body. |
+| `REQUEST_AWS_SIGV4` | (không có; dùng các ô AWS) | Ký request bằng AWS Signature V4: Access key, Secret key, Session token tùy chọn (dùng `{{credentials.*}}`), Region, Service, Signed headers (`all` hoặc danh sách `;`), Payload `signed`/`unsigned`, **Send X-Amz-Content-Sha256** (mặc định bật cho `s3`). Luôn chạy sau mọi inject rule khác của request; đặt `X-Amz-Date`, `X-Amz-Security-Token`, `Authorization`. Session Handler cũng dùng được. Chi tiết: [hướng dẫn AWS SigV4](https://github.com/nquangit/Corestra/blob/main/guides/AWS_SIGV4.md). |
 
 Với hai target regex, giá trị `STATIC` và `TEMPLATE` dùng cú pháp replacement của Java (`$1` là group); giá trị `VARIABLE` và `INTERACTIVE` được chèn nguyên văn, nên giá trị capture có `$` hoặc `\` vẫn an toàn.
 

@@ -152,6 +152,10 @@ Target: REQUEST_JSON_PATH   Selector: otp   Value source: TEMPLATE   Template: {
 
 The code is computed when the login request is sent. See [Authentication](Authentication).
 
+## 13. Login that needs an e-mail OTP (Mailpit / MailHog)
+
+In a lab where the app sends codes to Mailpit, the login flow can read the mail itself: clear the mailbox (`DELETE /api/v1/messages`), log in, search (`GET /api/v1/search?query=to:user@example.test`, regex `"ID":"([^"]+)"` → `mailId`), read `GET /api/v1/message/{{mailId}}` and extract the code with a regex such as `"Text":"[^"]*?\b(\d{6})\b`, then inject it into the verify step. Add a Sleep/Retry condition for mail that arrives late. Step-by-step: [Mail OTP guide](https://github.com/nquangit/Corestra/blob/main/guides/MAIL_OTP.md).
+
 ## What is not supported
 
 | Case | Workaround |

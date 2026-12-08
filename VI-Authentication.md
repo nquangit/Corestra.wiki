@@ -179,6 +179,12 @@ Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Dup
 
 Dùng trong inject rule của login flow với giá trị TEMPLATE `{{totp:credentials.otp}}`, hoặc VARIABLE `credentials.otp` kèm transform `totp`. Mã được tính tại thời điểm gửi request. Chuột phải **Copy code** (Ctrl+C) copy mã hiện tại; **Copy placeholder** (Ctrl+Shift+C) copy `{{totp:credentials.otp}}`. Mặc định 6 chữ số, 30 giây, SHA1; hỗ trợ 6 đến 8 chữ số và SHA1/SHA256/SHA512; không hỗ trợ `otpauth://hotp`. Cú pháp đầy đủ: [Giá trị và transform](VI-Flowise-Values-and-Transforms).
 
+### Nhập secret từ mã QR
+
+Chuột phải bảng TOTP → **Import QR image…** (PNG/JPEG/GIF/BMP), hoặc chọn bảng rồi nhấn **Ctrl+V** khi clipboard đang có ảnh chụp màn hình. URI `otpauth://` đọc được sẽ vào dòng đang chọn (hoặc dòng mới đặt tên theo issuer). Text không phải URI `otpauth://totp` hay Base32 secret (QR chuyển tiền, link) được hiện trong ô chọn được để copy và không bao giờ được lưu.
+
+Bên dưới bảng, dòng đang chọn được phân tích: issuer, account, digits, period, algorithm ("Base32 secret" nếu là secret trần, thông báo lỗi nếu không hợp lệ). Secret không bao giờ hiện ra. Trong flow, response đăng ký MFA trả QR dạng ảnh hoặc field Base64 có thể đọc bằng transform `qrDecode`.
+
 ### Lấy mã TOTP từ bất kỳ đâu
 
 Khi test tay không cần mở profile. Nhấn **Ctrl+Alt+O** ở bất kỳ cửa sổ nào của Burp (Repeater, Proxy, dialog, tab Corestra), hoặc chuột phải vào request chọn **Corestra > Copy TOTP code**.
@@ -221,7 +227,7 @@ Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-aliv
 - Auth flow chạy ở chế độ bắt buộc: thiếu biến, transform lỗi hay regex không khớp sẽ dừng flow thay vì gửi request login render dở. `CONTINUE_FLOW` không thay đổi điều này, và success rule `200` không biến lỗi thực thi thành thành công.
 - Scheduler keep-alive chạy song song tối đa 4 actor, mỗi actor một lượt maintenance tại một thời điểm; backoff chỉ là trạng thái runtime và bị xóa khi reload extension.
 - Keep-alive giữ session, không giữ form context của ứng dụng. Xem [Session Handler](VI-Session-Handler) cho trường hợp page/processor ID cũ.
-- TOTP: không bao giờ đặt `totp` trong extract rule (editor từ chối). Đồng hồ máy phải khớp với server. TOTP secret không hiện ra trong `auth.*`.
+- TOTP: không bao giờ đặt `totp` trong extract rule (editor từ chối). Mã tính theo giờ hệ thống; nếu đồng hồ server lệch, đặt **Project > Extension > TOTP clock offset**. TOTP secret không hiện ra trong `auth.*`.
 - Export project dạng sanitized che các giá trị `otpauth://` và key như `otp`, `totp`, `otpSecret`, `mfaSecret`. Không chia sẻ credentials thật trong bản export chưa sanitize.
 
 ## Xem thêm

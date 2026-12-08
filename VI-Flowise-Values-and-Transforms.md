@@ -44,6 +44,11 @@ Tên phép không phân biệt hoa/thường. Đối số là văn bản nguyên
 | `base64UrlEncode`, `base64UrlDecode` | Base64URL (encode không padding; decode nhận cả hai) | `?>` → `Pz4` |
 | `jwtHeader`, `jwtPayload` | Giải mã một phần JWT thành JSON; **không** kiểm tra chữ ký | `eyJhbGciOi…` → `{"sub":"alice",…}` |
 | `jwtClaim:PATH` | Một claim trong payload; object/array trả về JSON | `jwtClaim:sub`, `jwtClaim:realm_access.roles[0]` |
+| `htmlDecode`, `htmlEncode` | HTML entity: tên, thập phân và hex; entity lạ giữ nguyên | `&lt;b&gt;` → `<b>` |
+| `jsonEscape`, `jsonUnescape` | Phần thân của chuỗi JSON (không có dấu nháy); `\uXXXX` và surrogate pair | `a\"b` ↔ `a"b` |
+| `unicodeUnescape` | `\uXXXX` và `\xHH` trong text bất kỳ (chuỗi byte UTF-8 được ghép lại) | `café` → `café` |
+| `gunzip`, `inflate[:raw]` | Giải nén raw bytes (zlib, hoặc raw deflate với `:raw`); vào và ra đều là bytes, giới hạn 16 MiB | `base64Decode` → `gunzip` → `decodeText` |
+| `qrDecode`, `qrDecode:all` | Đọc QR từ bytes ảnh, URI `data:image/...;base64,` hoặc ảnh Base64; trả nguyên text trong QR (otpauth, QR chuyển tiền, link…). `:all` trả mọi QR, mỗi dòng một mã. Ảnh tối đa 10 MB / 4096×2048 px | `BODY_RAW` → `qrDecode` |
 | `group:NAME` | Chạy transform group `NAME` của project (xem [Transform group](#transform-group)) | `group:jwt-payload` |
 
 Quy tắc đối số:
@@ -232,7 +237,7 @@ Cấu hình 2FA thường gặp: đặt `{{totp:credentials.otp}}` trong flow lo
 
 - `totp` bị từ chối trong extract rule (mã lưu lại sẽ hết hạn). Rule cũ hoặc import có `totp` sẽ lỗi khi chạy.
 - Server chỉ chấp nhận mỗi mã TOTP một lần (RFC 6238 §5.2). Gửi cùng request `{{totp:...}}` nhiều lần trong 30 giây, hoặc sau khi session vừa login lại bằng mã đó, thì chỉ lần đầu thành công. Vì vậy khi mã hiện tại của secret đã được gửi (hoặc copy bằng **Ctrl+Alt+O**), Corestra chờ sang mã kế tiếp rồi mới gửi (Repeater có thể chờ tối đa ~30 giây) và ghi chú vào **Output** của extension. Race run của Access Testing và các màn preview không chờ. Muốn cố tình gửi lại một mã (test OTP replay), bỏ tick **TOTP: wait for a fresh code…** ở [Project > Extension](VI-Project-Settings-and-Hotkeys).
-- Mã TOTP phụ thuộc đồng hồ của máy chạy Burp; giữ giờ hệ thống đồng bộ.
+- Mã TOTP tính theo giờ hệ thống (Unix time nên múi giờ không ảnh hưởng). Nếu đồng hồ server lệch, đặt **Project > Extension > TOTP clock offset** (số giây server nhanh hơn, âm nếu chậm hơn).
 - Diagnostic chỉ nêu tên biến, không bao giờ in secret hay giá trị.
 - Chuỗi transform đúng cú pháp vẫn có thể lỗi với dữ liệu thực tế khác độ dài hoặc định dạng; hãy thử với mẫu sát thực tế.
 - Export project đã sanitize sẽ che giá trị `otpauth://` và các key giống OTP; xem [Project Settings và Hotkeys](VI-Project-Settings-and-Hotkeys).

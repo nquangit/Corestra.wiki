@@ -44,6 +44,11 @@ Operation names are case-insensitive. Arguments are literal text, without quotes
 | `base64UrlEncode`, `base64UrlDecode` | Base64URL (encode without padding; decode accepts both) | `?>` → `Pz4` |
 | `jwtHeader`, `jwtPayload` | Decode a JWT part to JSON; the signature is **not** checked | `eyJhbGciOi…` → `{"sub":"alice",…}` |
 | `jwtClaim:PATH` | One payload claim; objects/arrays come back as JSON | `jwtClaim:sub`, `jwtClaim:realm_access.roles[0]` |
+| `htmlDecode`, `htmlEncode` | HTML entities: named, decimal and hex; unknown entities stay unchanged | `&lt;b&gt;` → `<b>` |
+| `jsonEscape`, `jsonUnescape` | Body of a JSON string (without the quotes); `\uXXXX` and surrogate pairs | `a\"b` ↔ `a"b` |
+| `unicodeUnescape` | `\uXXXX` and `\xHH` in any text (UTF-8 byte runs are joined) | `café` → `café` |
+| `gunzip`, `inflate[:raw]` | Decompress raw bytes (zlib, or raw deflate with `:raw`); bytes in and out, 16 MiB output limit | `base64Decode` → `gunzip` → `decodeText` |
+| `qrDecode`, `qrDecode:all` | Read a QR code from image bytes, a `data:image/...;base64,` URI or Base64 image data; returns the text exactly as encoded (otpauth, a payment QR, a link…). `:all` returns every QR, one per line. Images up to 10 MB / 4096×2048 px | `BODY_RAW` → `qrDecode` |
 | `group:NAME` | Run the project transform group `NAME` (see [Transform groups](#transform-groups)) | `group:jwt-payload` |
 
 Argument rules:
@@ -232,7 +237,7 @@ Typical 2FA setup: put `{{totp:credentials.otp}}` in the login flow used by the 
 
 - `totp` is refused in extract rules (a stored code would expire). Older or imported rules that contain it fail at run time.
 - Servers accept each TOTP code once (RFC 6238 §5.2). Sending the same `{{totp:...}}` request several times in one 30 s window, or after a session re-login used that code, would get one success and then rejections. So when a secret's current code was already sent (or copied with **Ctrl+Alt+O**), Corestra waits for the next code before sending (Repeater may wait up to ~30 s) and logs the wait in the extension **Output**. Access Testing race runs and previews never wait. To resend a code on purpose (OTP replay testing), clear **TOTP: wait for a fresh code…** in [Project > Extension](Project-Settings-and-Hotkeys).
-- TOTP codes depend on the clock of the machine running Burp; keep it in sync.
+- TOTP codes use the system clock (Unix time, so time zones do not matter). If the target's clock is off, set **Project > Extension > TOTP clock offset** (seconds the target is ahead, negative if behind).
 - Diagnostics name the variable, never the secret or the value.
 - A transform chain that is valid can still fail on run-time data of a different length or format; test with realistic samples.
 - Sanitized project exports redact `otpauth://` values and OTP-like keys; see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).

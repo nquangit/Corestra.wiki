@@ -122,6 +122,7 @@ Candidates cover cookies, headers, JSON fields (nested and array values use `poi
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Java regex | Replaces matches in `request-line CRLF headers CRLF CRLF body`, so it can rewrite a path segment, method, any header or the body. The blank-line separator must survive, otherwise the rule is skipped. |
 | `REQUEST_RAW_BODY_APPEND` | (none) | Appends the value to the body. |
 | `REQUEST_RAW_BODY_REPLACE` | (none) | Replaces the whole body. |
+| `REQUEST_AWS_SIGV4` | (none; AWS fields instead) | Signs the request with AWS Signature V4: Access key, Secret key, optional Session token (use `{{credentials.*}}`), Region, Service, Signed headers (`all` or a `;` list), Payload `signed`/`unsigned`, **Send X-Amz-Content-Sha256** (default on for `s3`). Always runs after the other inject rules of the request; sets `X-Amz-Date`, `X-Amz-Security-Token`, `Authorization`. Also available in Session Handler. Details: [AWS SigV4 guide](https://github.com/nquangit/Corestra/blob/main/guides/AWS_SIGV4.md). |
 
 For both regex targets, `STATIC` and `TEMPLATE` values use Java replacement syntax (`$1` refers to a group); `VARIABLE` and `INTERACTIVE` values are inserted literally, so captured values containing `$` or `\` are safe.
 

@@ -152,6 +152,10 @@ Target: REQUEST_JSON_PATH   Selector: otp   Value source: TEMPLATE   Template: {
 
 Mã được tính khi request login được gửi. Xem [Authentication](VI-Authentication).
 
+## 13. Login cần OTP qua e-mail (Mailpit / MailHog)
+
+Trong lab mà app gửi mã về Mailpit, login flow tự đọc mail được: xóa hộp thư (`DELETE /api/v1/messages`), login, tìm mail (`GET /api/v1/search?query=to:user@example.test`, regex `"ID":"([^"]+)"` → `mailId`), đọc `GET /api/v1/message/{{mailId}}` rồi extract mã bằng regex như `"Text":"[^"]*?\b(\d{6})\b`, sau đó inject vào bước verify. Thêm điều kiện Sleep/Retry cho mail đến chậm. Từng bước: [hướng dẫn Mail OTP](https://github.com/nquangit/Corestra/blob/main/guides/MAIL_OTP.md).
+
 ## Những gì chưa hỗ trợ
 
 | Trường hợp | Cách xử lý |
