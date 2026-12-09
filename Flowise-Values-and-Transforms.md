@@ -227,6 +227,22 @@ Append transforms to any placeholder with `|`. They run in order after the value
 - A repeated placeholder shares one base value: `{{runtime.uuid}}` and `{{runtime.uuid|uppercase}}` in one request are the same UUID.
 - A failing or unknown transform is treated like a missing variable: Repeater leaves the placeholder and logs it as unresolved in **Extensions > Corestra > Output**; Flowise and Manual Testing stop with an error naming the variable; Access reports `TRANSFORM_FAILED`. Errors never contain the value.
 
+### JSON types: `number`, `bool`, `json`
+
+A placeholder that fills a whole JSON string and ends with one of these transforms is sent **without its quotes**. The template stays valid JSON, so Burp's Pretty view keeps working, and the request carries a typed value.
+
+| In the template | Sent |
+| --- | --- |
+| `"userId": "{{data.id\|number}}"` | `"userId": 1024` |
+| `"admin": "{{data.admin\|bool}}"` | `"admin": true` |
+| `"filter": "{{data.f\|json}}"` | `"filter": {"a":[1]}` |
+
+- The value is checked first: a JSON number, `true`/`false`, or valid JSON. An invalid value is an error and is never sent.
+- Anywhere else (query, header, inside a longer string) they only validate.
+- A JSON path inject rule whose chain ends with `number`/`bool`/`json` writes that type, even over a string or into a new field.
+- Copying a flow to Manual Testing picks the cast from the original field (`|number`, `|bool`, `|json`; strings keep `|jsonEscape`).
+- Flowise **Suggest** shows each proposal as *current value → `{{variable}}` = new value* and adds the cast when the field is typed.
+
 ## TOTP codes
 
 Corestra computes RFC 6238 codes at send time from a secret (Base32, or an `otpauth://totp/...` URI with optional `digits`, `period`, `algorithm`). Defaults: 6 digits, 30 seconds, SHA1; 6-8 digits and SHA1/SHA256/SHA512 are supported. `otpauth://hotp` is not.

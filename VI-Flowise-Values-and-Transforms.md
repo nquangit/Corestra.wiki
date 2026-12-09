@@ -227,6 +227,22 @@ Nối transform vào bất kỳ placeholder nào bằng dấu `|`. Các transfor
 - Placeholder lặp lại dùng chung một giá trị gốc: `{{runtime.uuid}}` và `{{runtime.uuid|uppercase}}` trong cùng request là cùng một UUID.
 - Transform sai tên hoặc lỗi được xử lý như biến thiếu: Repeater để nguyên placeholder và ghi "left unresolved" vào **Extensions > Corestra > Output**; Flowise và Manual Testing dừng, báo lỗi theo tên biến; Access báo `TRANSFORM_FAILED`. Thông báo lỗi không chứa giá trị.
 
+### Ép kiểu JSON: `number`, `bool`, `json`
+
+Placeholder chiếm trọn một chuỗi JSON và kết thúc bằng một trong ba transform này sẽ được gửi **không có nháy kép**. Template vẫn là JSON hợp lệ nên chế độ Pretty của Burp hiển thị bình thường, còn request mang đúng kiểu dữ liệu.
+
+| Trong template | Gửi đi |
+| --- | --- |
+| `"userId": "{{data.id\|number}}"` | `"userId": 1024` |
+| `"admin": "{{data.admin\|bool}}"` | `"admin": true` |
+| `"filter": "{{data.f\|json}}"` | `"filter": {"a":[1]}` |
+
+- Giá trị được kiểm tra trước: số JSON, `true`/`false`, hoặc JSON hợp lệ. Sai thì báo lỗi và không gửi.
+- Ở nơi khác (query, header, giữa chuỗi dài) chỉ kiểm tra.
+- Rule JSON path có chain kết thúc bằng `number`/`bool`/`json` ghi đúng kiểu đó, kể cả khi field đang là chuỗi hoặc chưa có.
+- Chuyển flow sang Manual Testing tự chọn ép kiểu theo field gốc (`|number`, `|bool`, `|json`; chuỗi vẫn `|jsonEscape`).
+- **Suggest** của Flowise hiện mỗi gợi ý dạng *giá trị hiện tại → `{{biến}}` = giá trị mới* và tự thêm ép kiểu khi field có kiểu.
+
 ## Mã TOTP
 
 Corestra tính mã RFC 6238 lúc gửi từ một secret (Base32, hoặc URI `otpauth://totp/...` có thể kèm `digits`, `period`, `algorithm`). Mặc định: 6 chữ số, 30 giây, SHA1; hỗ trợ 6-8 chữ số và SHA1/SHA256/SHA512. Không hỗ trợ `otpauth://hotp`.
