@@ -43,6 +43,7 @@ Optional flows:
 
 1. Open **Authentication > Auth Providers**.
 2. Right-click the table and choose **Add provider**. The **Add Auth Provider** dialog opens.
+   Shortcut: in **Flowise**, right-click the login flow's tab and choose **Create Auth Provider from Flow…**. The same dialog opens with that flow as **Login Flow** and its name as provider name (disabled while an Access plan runs).
 3. Fill the top fields:
 
 | Field | What to set |
@@ -57,7 +58,7 @@ Optional flows:
 | **Target retry** | What to do when a target or live response matches a Failure rule (table below). |
 | **State TTL (s)** | Reuse period when the flows do not extract an expiry. Default 300, range 0 to 86400. `0` means the state is stale immediately, so every target authenticates again. |
 
-4. Read the **Flow Contract** box. It lists **Required inputs** (for example `credentials.username`), **Produced Auth State** (each extracted key and its `{{auth.key}}` form, with the flow and step that produces it), the number of **Suggested target rules**, and `ERROR:` / `WARNING:` lines. Errors block saving. Click **Refresh analysis** after changing a flow in Flowise.
+4. Read the **Flow Contract** box. It lists **Required inputs** (for example `credentials.username`), **Produced Auth State** (each extracted key and its `{{auth.key}}` form, with the flow and step that produces it), the number of **Suggested target rules**, and `ERROR:` / `WARNING:` lines. Errors block saving. A lone `}}` in a nested JSON body (`{"user":{"meta":{}}}`) is plain text, not a malformed placeholder. Click **Refresh analysis** after changing a flow in Flowise.
 5. Open the **Injection** tab and add the rules that put auth state into target requests (see next section).
 6. Open **Success** and **Failure** and add outcome rules.
 7. Click OK. If there are blocking errors you get **Auth Provider has blocking errors** and the dialog stays open.

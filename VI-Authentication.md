@@ -43,6 +43,7 @@ Flow tùy chọn:
 
 1. Mở **Authentication > Auth Providers**.
 2. Chuột phải vào bảng, chọn **Add provider**. Hộp thoại **Add Auth Provider** mở ra.
+   Cách nhanh: trong **Flowise**, chuột phải tab của login flow, chọn **Create Auth Provider from Flow…**. Hộp thoại trên mở ra với flow đó là **Login Flow** và tên provider lấy theo tên flow (bị tắt khi một Access plan đang chạy).
 3. Điền các trường phía trên:
 
 | Trường | Cần đặt |
@@ -57,7 +58,7 @@ Flow tùy chọn:
 | **Target retry** | Làm gì khi response của target hoặc live traffic khớp Failure rule (bảng bên dưới). |
 | **State TTL (s)** | Thời gian tái sử dụng state khi flow không extract expiry. Mặc định 300, khoảng 0 đến 86400. `0` nghĩa là state cũ ngay lập tức, mọi target đều xác thực lại. |
 
-4. Đọc ô **Flow Contract**. Nó liệt kê **Required inputs** (ví dụ `credentials.username`), **Produced Auth State** (từng key extract và dạng `{{auth.key}}`, kèm flow và step sinh ra nó), số **Suggested target rules**, và các dòng `ERROR:` / `WARNING:`. Lỗi ERROR chặn lưu. Bấm **Refresh analysis** sau khi sửa flow trong Flowise.
+4. Đọc ô **Flow Contract**. Nó liệt kê **Required inputs** (ví dụ `credentials.username`), **Produced Auth State** (từng key extract và dạng `{{auth.key}}`, kèm flow và step sinh ra nó), số **Suggested target rules**, và các dòng `ERROR:` / `WARNING:`. Lỗi ERROR chặn lưu. `}}` đứng một mình trong body JSON lồng nhau (`{"user":{"meta":{}}}`) là chữ thường, không phải placeholder lỗi. Bấm **Refresh analysis** sau khi sửa flow trong Flowise.
 5. Mở tab **Injection** và thêm rule đưa auth state vào target request (xem mục kế tiếp).
 6. Mở **Success** và **Failure**, thêm outcome rule.
 7. Bấm OK. Nếu còn lỗi chặn, bạn nhận thông báo **Auth Provider has blocking errors** và hộp thoại vẫn mở.

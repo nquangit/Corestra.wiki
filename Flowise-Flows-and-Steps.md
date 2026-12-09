@@ -84,6 +84,7 @@ Right-click a flow tab:
 | **Disable** / **Enable** | A disabled flow is skipped by Burp session handling and Auto Trigger. You can still run it by hand. |
 | **Copy to Manual Testing** | Creates an editable copy in [Manual Testing](Manual-Testing). No traffic is sent. |
 | **Add Flow as Access Target**, **Add Flow Last Step as Matrix Target**, **Create Templates from Flow Steps** | Create disabled Access Testing objects; see [Access Testing Flow Targets](Access-Testing-Flow-Targets). |
+| **Create Auth Provider from Flow…** | Opens the Add Auth Provider dialog with this flow as Login Flow; see [Authentication](Authentication). |
 | **Change Color** | Tab colour. |
 | **Delete…** | Delete the flow (confirmation). |
 

@@ -84,6 +84,7 @@ Chuột phải một tab flow:
 | **Disable** / **Enable** | Flow tắt bị session handling của Burp và Auto Trigger bỏ qua. Vẫn chạy tay được. |
 | **Copy to Manual Testing** | Tạo bản sao chỉnh sửa được trong [Manual Testing](VI-Manual-Testing). Không gửi traffic. |
 | **Add Flow as Access Target**, **Add Flow Last Step as Matrix Target**, **Create Templates from Flow Steps** | Tạo các đối tượng Access Testing ở trạng thái tắt; xem [Flow Target trong Access Testing](VI-Access-Testing-Flow-Targets). |
+| **Create Auth Provider from Flow…** | Mở hộp thoại Add Auth Provider với flow này là Login Flow; xem [Authentication](VI-Authentication). |
 | **Change Color** | Màu tab. |
 | **Delete…** | Xoá flow (có xác nhận). |
 
