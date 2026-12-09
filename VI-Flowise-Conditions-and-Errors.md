@@ -36,7 +36,7 @@ Source:
 | `RESPONSE_STATUS` | (không có) | Status code; không tồn tại khi không có response |
 | `RESPONSE_HEADER` | Tên header | Giá trị header khớp đầu tiên |
 | `RESPONSE_BODY` | (không có) | Body response |
-| `RESPONSE_JSON_PATH` | Dot path, ví dụ `data.status` | Giá trị JSON (chỉ dot path, không đi vào mảng) |
+| `RESPONSE_JSON_PATH` | Dot path hoặc JSONPath, ví dụ `data.status`, `items.0.status`, `$.items[?(@.id==5)].status` | Giá trị JSON (match đầu tiên) |
 | `RESPONSE_FORM_FIELD` | Tên field | Field URL-encoded trong response |
 | `RESPONSE_FULL_MESSAGE` | (không có) | Status line, header, dòng trống, body; không tồn tại khi không có response |
 | `REQUEST_HEADER`, `REQUEST_BODY`, `REQUEST_JSON_PATH`, `REQUEST_FORM_FIELD`, `REQUEST_FULL_MESSAGE` | Như trên | Tương tự, trên request thực tế đã gửi |

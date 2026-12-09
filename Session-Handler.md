@@ -106,6 +106,7 @@ Each rule can also carry its own PORT, PROTOCOL, PATH or HEADER conditions. Righ
 | METHOD | HTTP method | `^(GET\|POST)$` |
 | HEADER | Value of the named header; the header must exist | `X-Corestra-User` / `^Alice$` |
 | BODY | Request body text | `operation=read` |
+| JSON_PATH | Values the JSON path in Selector picks from a JSON body (any value matching counts) | `$.user.role` / `^admin$` |
 
 - Patterns are Java regex searched anywhere (`find`). Anchor exact values with `^...$`, escape dots, add `(?i)` for case-insensitive.
 - A blank pattern means "any value" (HEADER still requires the header to exist).
@@ -164,7 +165,7 @@ When the auth flow extracts a JWT (raw or `Bearer <jwt>`) into a variable that a
 TTL cannot notice a token revoked early. The Session Handler checks each live response of a profile against conditions you configure; with none, it does nothing.
 
 - **Linked**: the provider's enabled **Failure** rules and its **Target retry**. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` re-authenticate and resend the failed request once with the new session; Burp receives the resent response. `NO_RETRY` leaves it alone.
-- **Standalone**: **Live re-login on failure match:** with `LOGIN_AND_RETRY_ONCE` (re-run the auth flow, then resend once) or `NO_RETRY`, plus its own Failure Rules table (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`).
+- **Standalone**: **Live re-login on failure match:** with `LOGIN_AND_RETRY_ONCE` (re-run the auth flow, then resend once) or `NO_RETRY`, plus its own Failure Rules table (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`, `JSON_PATH`).
 
 Safeguards:
 

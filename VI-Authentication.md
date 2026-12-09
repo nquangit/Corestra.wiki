@@ -222,7 +222,7 @@ Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-aliv
 ## Giới hạn và lưu ý
 
 - Provider injection chỉ hỗ trợ `HEADER`, `COOKIE` và `QUERY`. Tài liệu cũ có `BODY_JSON`, `BODY_FORM` hoặc `PATH` sinh cảnh báo và không thay đổi gì. Đặt giá trị auth trong body/path trực tiếp vào Access Template dạng `{{auth.key}}`, hoặc dùng Flow Target với inject rule của Flowise.
-- Outcome rule chỉ đánh giá `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`. `JSON_PATH` và `CUSTOM` từ tài liệu cũ hiển thị **Unsupported type** và không được đánh giá.
+- Outcome rule đánh giá `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` và `JSON_PATH` (Expression = JSON path trong body response, ví dụ `$.data.access_token` hoặc `$.errors[?(@.code=='TOKEN_EXPIRED')]`; Expected Value trống = path tồn tại, có giá trị thì một giá trị được chọn phải bằng nó). `CUSTOM` từ tài liệu cũ hiển thị **Unsupported type** và không được đánh giá.
 - Target của `COOKIE` là tên một cookie. Mỗi cookie một rule; không bao giờ dùng một rule target `Cookie` chứa cả header.
 - "Produced Auth State" trong Flow Contract là khai báo từ extractor, không chứng minh lần chạy gần nhất đã extract được. Login phải extract đúng key mà refresh dùng (`refresh_token` khác `refreshToken`).
 - Auth flow chạy ở chế độ bắt buộc: thiếu biến, transform lỗi hay regex không khớp sẽ dừng flow thay vì gửi request login render dở. `CONTINUE_FLOW` không thay đổi điều này, và success rule `200` không biến lỗi thực thi thành thành công.

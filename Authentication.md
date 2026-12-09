@@ -222,7 +222,7 @@ When traffic finds the local TTL expired, the auth runtime also tries keep-alive
 ## Limits and gotchas
 
 - Provider injection supports only `HEADER`, `COOKIE` and `QUERY`. Older documents with `BODY_JSON`, `BODY_FORM` or `PATH` produce a warning and change nothing. Put body/path auth values directly in an Access Template as `{{auth.key}}`, or use a Flow Target with Flowise inject rules.
-- Outcome rules only evaluate `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`. `JSON_PATH` and `CUSTOM` from older documents show **Unsupported type** and are not evaluated.
+- Outcome rules evaluate `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` and `JSON_PATH` (Expression = JSON path in the response body, e.g. `$.data.access_token` or `$.errors[?(@.code=='TOKEN_EXPIRED')]`; empty Expected Value = the path exists, otherwise a selected value must equal it). `CUSTOM` from older documents shows **Unsupported type** and is not evaluated.
 - `COOKIE` targets are single cookie names. One rule per cookie; never a rule with target `Cookie` holding the whole header.
 - Flow Contract "Produced Auth State" is a declaration from extractors, not proof that the last run extracted them. Login must extract the exact key refresh consumes (`refresh_token` is not `refreshToken`).
 - Auth flows run in required mode: a missing variable, failed transform or unmatched regex stops the flow instead of sending a half-rendered login. `CONTINUE_FLOW` does not override this, and a `200` success rule cannot turn an execution failure into success.

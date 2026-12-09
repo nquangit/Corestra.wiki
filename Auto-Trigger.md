@@ -53,6 +53,7 @@ Right-click the **Match rules:** table > **Add match rule** (double-click edits,
 | **Parameter (query or form)** | Value of **Parameter name:** | Query or URL-encoded form field. Same presence rule. |
 | **Content-Type** | `Content-Type` header | |
 | **Body** | Request body | |
+| **JSON body (JSONPath)** | Values **JSON path:** selects in a JSON body | e.g. `$.user.role`, `$..id`, `$.items[?(@.type=='admin')]`. The regex runs on each selected value; any match counts. Empty pattern = path exists; a non-JSON body never matches. |
 
 - **Pattern (regex):** is a Java regex searched anywhere in the value; anchor exact values with `^...$`. Invalid regexes are rejected in the editor.
 - **NOT (match when this does not match)** inverts the rule, for example `NOT Path ~ ^/logout`.

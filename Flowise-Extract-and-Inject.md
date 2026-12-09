@@ -73,7 +73,7 @@ The selector of a `JSON_PATH` extractor has three formats:
 
 | Format | Example | Use for |
 | --- | --- | --- |
-| Dot path, no `$` | `data.token` | Simple object fields (older rules). Cannot step into arrays. |
+| Dot path, no `$` | `data.token`, `items.0.id` | Simple paths (older rules). When the object-only reading finds nothing, array steps such as `items.0.id` are tried; exactly one value must match. |
 | JSON Pointer, prefix `pointer:` | `pointer:/data/items/0/id` | An exact position, including array elements and keys with dots. Escape `/` as `~1` and `~` as `~0`. |
 | JSONPath, starts with `$` | `$.data.token`, `$..id`, `$.items[?(@.id == 20)].name` | Filters, regex (`=~ /.../i`), wildcards, slices, recursive search (Jayway JsonPath syntax). |
 
@@ -86,6 +86,15 @@ For `$` queries choose **JSONPath results:**
 | **All matches (JSON array)** | Every match as a JSON array, even for a single match. |
 
 Value rules: strings are stored without quotes, numbers and booleans as text (`10`, `false`), objects and arrays as JSON text. No match is an extraction failure (also for All matches); a `null` match fails for Require one / First. `$.items` on `{"items":[1,2]}` is one match whose value is `[1,2]`; use `$.items[*]` for separate matches.
+
+### One JSON selector everywhere
+
+Every place that picks a value out of JSON uses the same selector: extract and inject rules (Flowise, Manual Testing, Session Handler), condition/action rules, Auth Provider and Session Handler outcome rules (`JSON_PATH`), Access Evaluation Profiles, Sensitive Fields, Masking Rules and post-checks, Global Retry, the `jsonPath` transform, Watch collections, Manual Testing ignore rules, Auto Trigger match rules and Session Handler scope.
+
+- Simple paths keep their old meaning: `data.token`, `$.data.token`, `items.0.id`, `items[1].id`, `items[*].id` (a field name on an array reads every element).
+- Anything else is standard JSONPath: `$..id`, `$.items[?(@.role=='admin')].id`, `$['a.b']`, `$.items[-1]`, `$.items[0,1]`, slices. A query written without `$` is rooted for you.
+- `pointer:/a/0` is JSON Pointer. `null` and missing values never count as present.
+- Injection with a JSONPath query writes **every existing match** and never creates fields; a simple path still creates missing objects. Conditions that compare one value use the first match.
 
 **Selector autocomplete**: in an Extract rule of type `JSON_PATH` (or an Inject rule with target `REQUEST_JSON_PATH`) type in **Selector:** or press **Ctrl+Space** to list real paths from the sample body with a value preview. Up/Down and Enter or click pick; Esc closes. Plain text gives a dot path, `$` gives JSONPath, `pointer:` gives a JSON Pointer.
 
@@ -117,7 +126,7 @@ Candidates cover cookies, headers, JSON fields (nested and array values use `poi
 | `REQUEST_COOKIE` | Cookie name | Edits the `Cookie` header. |
 | `REQUEST_QUERY_PARAMETER` | Parameter name | Encodes only the new value (and the name when adding); the rest of the query is kept byte for byte. |
 | `REQUEST_FORM_FIELD` | Field name | URL-encoded body. The body is rebuilt and re-encoded; duplicate field names collapse into one. |
-| `REQUEST_JSON_PATH` | `a.b`, `$.a.b`, `a[0].b` or `a.0.b` | Missing objects are created. A numeric or boolean field keeps its JSON type when the new value is a plain number or `true`/`false`; everything else is written as a string. |
+| `REQUEST_JSON_PATH` | `a.b`, `$.a.b`, `a[0].b`, `a.0.b`, or a JSONPath query such as `$..token` / `$.items[?(@.role=='admin')].id` | Simple paths create missing objects; a query writes every existing match and creates nothing. A numeric or boolean field keeps its JSON type when the new value is a plain number or `true`/`false`; everything else is written as a string. |
 | `REQUEST_REGEX_REPLACEMENT` | Java regex | Replaces matches in the body only. |
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Java regex | Replaces matches in `request-line CRLF headers CRLF CRLF body`, so it can rewrite a path segment, method, any header or the body. The blank-line separator must survive, otherwise the rule is skipped. |
 | `REQUEST_RAW_BODY_APPEND` | (none) | Appends the value to the body. |
@@ -191,7 +200,7 @@ Flow `Accounts - Read` on `app.example.com`: step 1 `POST /api/login` returns `{
 - An extract rule with **Enabled** unticked is skipped everywhere: Flowise runs, Auto Trigger, Access Testing and teardown.
 - A failed extraction does not fail the step; the variable is simply not set (or keeps its earlier value). Use a `VARIABLE NOT_EXISTS` condition if you need to stop.
 - An extractor cannot feed an inject rule of the same step.
-- Condition and injection JSON selectors are simpler than extraction: conditions accept only dot paths; injection accepts dot paths with `[n]` indexes.
+- Conditions and injection use the same JSON selector as extraction (see "One JSON selector everywhere"); the JSONPath results mode exists only for extraction.
 - `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT` and `REQUEST_RAW_BODY_APPEND` cannot be used as session-binding injections (see [Auto Trigger](Auto-Trigger)).
 - `totp` is refused in extract rules; use it only when injecting.
 

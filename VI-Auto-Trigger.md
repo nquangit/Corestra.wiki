@@ -53,6 +53,7 @@ Chuột phải bảng **Match rules:** > **Add match rule** (double-click để 
 | **Parameter (query or form)** | Giá trị của **Parameter name:** | Field query hoặc form URL-encoded. Quy tắc có mặt tương tự. |
 | **Content-Type** | Header `Content-Type` | |
 | **Body** | Body request | |
+| **JSON body (JSONPath)** | Các giá trị mà **JSON path:** chọn trong body JSON | Ví dụ `$.user.role`, `$..id`, `$.items[?(@.type=='admin')]`. Regex chạy trên từng giá trị được chọn, chỉ cần một giá trị khớp. Pattern rỗng = path tồn tại; body không phải JSON thì không khớp. |
 
 - **Pattern (regex):** là regex Java, tìm ở bất kỳ vị trí nào trong giá trị; neo giá trị chính xác bằng `^...$`. Regex sai bị từ chối ngay trong editor.
 - **NOT (match when this does not match)** đảo rule, ví dụ `NOT Path ~ ^/logout`.

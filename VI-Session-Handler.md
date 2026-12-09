@@ -106,6 +106,7 @@ Mỗi rule còn có thể có PORT, PROTOCOL, PATH hoặc HEADER riêng. Chuột
 | METHOD | HTTP method | `^(GET\|POST)$` |
 | HEADER | Giá trị của header có tên đã nêu; header phải tồn tại | `X-Corestra-User` / `^Alice$` |
 | BODY | Nội dung body dạng text | `operation=read` |
+| JSON_PATH | Các giá trị mà JSON path trong Selector chọn từ body JSON (chỉ cần một giá trị khớp) | `$.user.role` / `^admin$` |
 
 - Pattern là Java regex, tìm ở bất kỳ vị trí nào (`find`). Neo giá trị chính xác bằng `^...$`, escape dấu chấm, thêm `(?i)` nếu không phân biệt hoa thường.
 - Pattern trống nghĩa là "giá trị bất kỳ" (HEADER vẫn yêu cầu header tồn tại).
@@ -164,7 +165,7 @@ Khi auth flow extract được JWT (giá trị thô hoặc `Bearer <jwt>`) vào 
 TTL không phát hiện được token bị thu hồi sớm. Session Handler đối chiếu từng live response của profile với điều kiện bạn cấu hình; không có điều kiện thì không làm gì.
 
 - **Linked**: các **Failure** rule đang bật và **Target retry** của provider. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` xác thực lại và gửi lại request lỗi một lần bằng session mới; Burp nhận response của lần gửi lại. `NO_RETRY` giữ nguyên.
-- **Standalone**: **Live re-login on failure match:** với `LOGIN_AND_RETRY_ONCE` (chạy lại auth flow rồi gửi lại một lần) hoặc `NO_RETRY`, cùng bảng Failure Rules riêng (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`).
+- **Standalone**: **Live re-login on failure match:** với `LOGIN_AND_RETRY_ONCE` (chạy lại auth flow rồi gửi lại một lần) hoặc `NO_RETRY`, cùng bảng Failure Rules riêng (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`, `JSON_PATH`).
 
 Cơ chế bảo vệ:
 

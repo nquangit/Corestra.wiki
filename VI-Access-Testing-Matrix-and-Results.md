@@ -118,7 +118,7 @@ Status code không đủ khi ứng dụng trả `200 {"success":false,"error":"F
 | `JSON_PATH_EQUALS` | JSON path | Giá trị dạng text (`true`, `42`, `FORBIDDEN`) |
 | `JSON_PATH_EXISTS` / `JSON_PATH_NOT_EXISTS` | JSON path | trống |
 
-JSON path: dùng được `result.success`, `$.result.success`, `items[0].id`, `items[*].id` và `items.0.id`. Tên field áp lên mảng sẽ kiểm tra mọi phần tử. Không hỗ trợ filter và recursive descent (`$..`). `null` được coi là không tồn tại.
+JSON path: dùng được `result.success`, `$.result.success`, `items[0].id`, `items[*].id` và `items.0.id`. Tên field áp lên mảng sẽ kiểm tra mọi phần tử. JSONPath đầy đủ cũng dùng được: filter (`$.items[?(@.owner=='bob')].id`), recursive descent (`$..id`), `['a.b']`. `null` được coi là không tồn tại.
 
 Cách ra verdict khi có profile:
 

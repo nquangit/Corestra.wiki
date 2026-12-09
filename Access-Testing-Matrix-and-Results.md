@@ -118,7 +118,7 @@ Line format: `TYPE|selector|expected value|name`, one per line.
 | `JSON_PATH_EQUALS` | JSON path | Value as text (`true`, `42`, `FORBIDDEN`) |
 | `JSON_PATH_EXISTS` / `JSON_PATH_NOT_EXISTS` | JSON path | empty |
 
-JSON paths: `result.success`, `$.result.success`, `items[0].id`, `items[*].id` and `items.0.id` work. A field name applied to an array checks every element. Filters and recursive descent (`$..`) are not supported. `null` counts as missing.
+JSON paths: `result.success`, `$.result.success`, `items[0].id`, `items[*].id` and `items.0.id` work. A field name applied to an array checks every element. Full JSONPath also works: filters (`$.items[?(@.owner=='bob')].id`), recursive descent (`$..id`), `['a.b']`. `null` counts as missing.
 
 How a verdict is reached with a profile:
 

@@ -73,7 +73,7 @@ Selector của extractor `JSON_PATH` có ba dạng:
 
 | Dạng | Ví dụ | Dùng khi |
 | --- | --- | --- |
-| Dot path, không có `$` | `data.token` | Field object đơn giản (rule cũ). Không đi vào mảng được. |
+| Dot path, không có `$` | `data.token`, `items.0.id` | Path đơn giản (rule cũ). Khi cách đọc chỉ-object không thấy gì, thử thêm bước mảng như `items.0.id`; phải khớp đúng một giá trị. |
 | JSON Pointer, tiền tố `pointer:` | `pointer:/data/items/0/id` | Vị trí chính xác, gồm phần tử mảng và key có dấu chấm. Escape `/` thành `~1`, `~` thành `~0`. |
 | JSONPath, bắt đầu bằng `$` | `$.data.token`, `$..id`, `$.items[?(@.id == 20)].name` | Filter, regex (`=~ /.../i`), wildcard, slice, tìm đệ quy (cú pháp Jayway JsonPath). |
 
@@ -86,6 +86,15 @@ Với query `$`, chọn **JSONPath results:**
 | **All matches (JSON array)** | Mọi match dưới dạng JSON array, kể cả khi chỉ có một. |
 
 Quy tắc giá trị: string được lưu không kèm dấu nháy, number và boolean thành text (`10`, `false`), object và array giữ dạng JSON text. Không có match là extraction thất bại (kể cả All matches); match mang giá trị `null` thất bại ở Require one / First. `$.items` trên `{"items":[1,2]}` là một match có giá trị `[1,2]`; dùng `$.items[*]` để có các match riêng.
+
+### Một bộ chọn JSON dùng chung
+
+Mọi nơi chọn giá trị từ JSON đều dùng cùng một bộ chọn: extract và inject rule (Flowise, Manual Testing, Session Handler), condition/action rule, outcome rule `JSON_PATH` của Auth Provider và Session Handler, Evaluation Profile, Sensitive Fields, Masking Rules và post-check của Access Testing, Global Retry, transform `jsonPath`, Watch collection, ignore rule của Manual Testing, match rule của Auto Trigger và scope của Session Handler.
+
+- Path đơn giản giữ nghĩa cũ: `data.token`, `$.data.token`, `items.0.id`, `items[1].id`, `items[*].id` (tên field áp lên mảng đọc mọi phần tử).
+- Mọi path khác là JSONPath chuẩn: `$..id`, `$.items[?(@.role=='admin')].id`, `$['a.b']`, `$.items[-1]`, `$.items[0,1]`, slice. Query viết thiếu `$` được tự thêm root.
+- `pointer:/a/0` là JSON Pointer. `null` và giá trị không tồn tại không bao giờ được tính là có.
+- Inject bằng JSONPath query ghi vào **mọi node đang có** khớp và không tạo field mới; path đơn giản vẫn tạo object còn thiếu. Condition so sánh một giá trị dùng match đầu tiên.
 
 **Tự hoàn thành selector**: trong Extract rule type `JSON_PATH` (hoặc Inject rule target `REQUEST_JSON_PATH`), gõ vào **Selector:** hoặc nhấn **Ctrl+Space** để liệt kê các path thật trong body mẫu kèm preview giá trị. Up/Down rồi Enter hoặc click để chọn; Esc để đóng. Gõ chữ thường cho dot path, `$` cho JSONPath, `pointer:` cho JSON Pointer.
 
@@ -117,7 +126,7 @@ Quy tắc giá trị: string được lưu không kèm dấu nháy, number và b
 | `REQUEST_COOKIE` | Tên cookie | Sửa header `Cookie`. |
 | `REQUEST_QUERY_PARAMETER` | Tên parameter | Chỉ encode giá trị mới (và tên khi thêm mới); phần còn lại của query giữ nguyên từng byte. |
 | `REQUEST_FORM_FIELD` | Tên field | Body URL-encoded. Body được dựng và encode lại; các field trùng tên gộp thành một. |
-| `REQUEST_JSON_PATH` | `a.b`, `$.a.b`, `a[0].b` hoặc `a.0.b` | Object còn thiếu được tạo mới. Field kiểu number hoặc boolean giữ kiểu JSON nếu giá trị mới là số thuần hoặc `true`/`false`; còn lại ghi dạng string. |
+| `REQUEST_JSON_PATH` | `a.b`, `$.a.b`, `a[0].b`, `a.0.b`, hoặc JSONPath query như `$..token` / `$.items[?(@.role=='admin')].id` | Path đơn giản tạo object còn thiếu; query ghi vào mọi node đang có khớp, không tạo mới. Field kiểu number hoặc boolean giữ kiểu JSON nếu giá trị mới là số thuần hoặc `true`/`false`; còn lại ghi dạng string. |
 | `REQUEST_REGEX_REPLACEMENT` | Regex Java | Thay các match chỉ trong body. |
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Regex Java | Thay các match trong `request-line CRLF headers CRLF CRLF body`, nên sửa được một đoạn path, method, header bất kỳ hoặc body. Dòng trống phân cách phải còn nguyên, nếu không rule bị bỏ qua. |
 | `REQUEST_RAW_BODY_APPEND` | (không có) | Nối giá trị vào cuối body. |
@@ -191,7 +200,7 @@ Flow `Accounts - Read` trên `app.example.com`: step 1 `POST /api/login` trả v
 - Extract rule bỏ tick **Enabled** bị bỏ qua ở mọi nơi: Flowise, Auto Trigger, Access Testing và teardown.
 - Extract thất bại không làm step thất bại; biến đơn giản là không được gán (hoặc giữ giá trị cũ). Dùng condition `VARIABLE NOT_EXISTS` nếu cần dừng.
 - Extractor không thể cấp giá trị cho inject rule của chính step đó.
-- JSON selector của condition và injection đơn giản hơn extract: condition chỉ nhận dot path; injection nhận dot path có chỉ số `[n]`.
+- Condition và injection dùng cùng bộ chọn JSON với extract (xem "Một bộ chọn JSON dùng chung"); chế độ JSONPath results chỉ có ở extract.
 - `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT` và `REQUEST_RAW_BODY_APPEND` không dùng được làm injection khi ràng buộc session (xem [Auto Trigger](VI-Auto-Trigger)).
 - `totp` bị từ chối trong extract rule; chỉ dùng khi inject.
 

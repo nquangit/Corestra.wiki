@@ -36,7 +36,7 @@ Sources:
 | `RESPONSE_STATUS` | (none) | Status code; absent when there was no response |
 | `RESPONSE_HEADER` | Header name | First matching header value |
 | `RESPONSE_BODY` | (none) | Response body |
-| `RESPONSE_JSON_PATH` | Dot path, for example `data.status` | JSON value (dot path only, no arrays) |
+| `RESPONSE_JSON_PATH` | Dot path or JSONPath, for example `data.status`, `items.0.status`, `$.items[?(@.id==5)].status` | JSON value (first match) |
 | `RESPONSE_FORM_FIELD` | Field name | URL-encoded response field |
 | `RESPONSE_FULL_MESSAGE` | (none) | Status line, headers, blank line, body; absent without a response |
 | `REQUEST_HEADER`, `REQUEST_BODY`, `REQUEST_JSON_PATH`, `REQUEST_FORM_FIELD`, `REQUEST_FULL_MESSAGE` | As above | Same, from the request actually sent |
