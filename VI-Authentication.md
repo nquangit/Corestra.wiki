@@ -186,15 +186,17 @@ Chuột phải bảng TOTP → **Import QR image…** (PNG/JPEG/GIF/BMP), hoặc
 
 Bên dưới bảng, dòng đang chọn được phân tích: issuer, account, digits, period, algorithm ("Base32 secret" nếu là secret trần, thông báo lỗi nếu không hợp lệ). Secret không bao giờ hiện ra. Trong flow, response đăng ký MFA trả QR dạng ảnh hoặc field Base64 có thể đọc bằng transform `qrDecode`.
 
-### Lấy mã TOTP từ bất kỳ đâu
+### Copy credential hoặc mã TOTP từ bất kỳ đâu
 
-Khi test tay không cần mở profile. Nhấn **Ctrl+Alt+O** ở bất kỳ cửa sổ nào của Burp (Repeater, Proxy, dialog, tab Corestra), hoặc chuột phải vào request chọn **Corestra > Copy TOTP code**.
+Khi test tay (ví dụ đăng nhập web trên trình duyệt) không cần mở profile. Nhấn **Ctrl+Alt+O** ở bất kỳ cửa sổ nào của Burp (Repeater, Proxy, dialog, tab Corestra), hoặc chuột phải vào request chọn **Corestra > Copy credential**.
 
-1. Popup hiện tại con trỏ, liệt kê mọi TOTP secret dạng `Profile (role) · key`, kèm mã hiện tại và số giây còn lại, tự cập nhật mỗi giây.
-2. Gõ để lọc, dùng phím mũi tên, rồi nhấn **Enter** hoặc click.
-3. Mã được tính đúng lúc chọn và copy vào clipboard. Một thông báo nhỏ xác nhận; nếu chỉ còn 3 giây trở xuống thì vẫn copy, kèm cảnh báo.
+1. Popup hiện tại con trỏ, liệt kê mọi credential khác rỗng dạng `Profile (role) · key`. Giá trị thường (username, password…) hiện nguyên văn; TOTP secret hiện mã hiện tại và số giây còn lại, tự cập nhật mỗi giây.
+2. Gõ để lọc: mỗi từ phải khớp profile, key hoặc giá trị, nên `alice pass` tìm ra password của Alice. Dùng phím mũi tên, rồi nhấn **Enter** hoặc click.
+3. Giá trị thường được copy nguyên văn. Mã TOTP được tính đúng lúc chọn; nếu chỉ còn 3 giây trở xuống thì vẫn copy, kèm cảnh báo. Một thông báo nhỏ cho biết đã copy gì.
 
-Submenu chuột phải hiển thị mã tại lúc mở menu (click vẫn tính lại) và có mục **Live picker…** ở cuối. Secret không bao giờ bị copy. Đổi hoặc xóa phím tắt ở **Project > Extension** (ô **TOTP codes**). Muốn gửi mã mà không copy, viết `{{totp:credentials.otp}}` trong request Repeater đi qua session: xem [Template trong Repeater](VI-Choosing-a-Session#template-trong-repeater).
+Đăng nhập web điển hình: Ctrl+Alt+O → username, dán; Ctrl+Alt+O → password, dán; Ctrl+Alt+O → OTP, dán.
+
+Submenu chuột phải hiển thị giá trị tại lúc mở menu (mã TOTP khi click vẫn tính lại) và có mục **Live picker…** ở cuối. Bản thân TOTP secret không bao giờ bị copy. Đổi hoặc xóa phím tắt ở **Project > Extension** (ô **Copy credential / TOTP**). Muốn gửi mã mà không copy, viết `{{totp:credentials.otp}}` trong request Repeater đi qua session: xem [Template trong Repeater](VI-Choosing-a-Session#template-trong-repeater).
 
 ## Giữ session sống (Keep-alive flow)
 

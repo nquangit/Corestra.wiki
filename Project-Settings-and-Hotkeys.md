@@ -105,7 +105,7 @@ Hotkeys are Burp-wide and stored in Burp user settings, so they apply to every p
 | **Send to Manual flow…** | `Ctrl+Alt+J` | Same as above | The same chooser for Manual Testing flows, with **New manual flow…**. |
 | **Add session selection header (editor)** | `Ctrl+Alt+H` | An editable request editor, such as Repeater | Inserts a session-selection header (for example `X-Corestra-User: Alice`) chosen from the configured choices. |
 | **Select session (editor)** | `Ctrl+Alt+S` | An editable request editor | Lists Session Handler profiles and sets the scope headers so the request matches the chosen profile. |
-| **TOTP codes (anywhere in Burp)** | `Ctrl+Alt+O` | Every Burp window: any tab, dialog or the Corestra tab | Lists every Auth Profile TOTP secret with its live code and seconds left; Enter copies the current code. See [Authentication](Authentication#copy-a-totp-code-from-anywhere). |
+| **Copy credential / TOTP (anywhere in Burp)** | `Ctrl+Alt+O` | Every Burp window: any tab, dialog or the Corestra tab | Lists every Auth Profile credential (raw value) and TOTP secret (live code); Enter copies. See [Authentication](Authentication#copy-a-credential-or-totp-code-from-anywhere). |
 | **Insert session variable (editor)** | `Ctrl+Alt+V` | An editable request editor | Lists the session variables (`{{auth.*}}`, `{{credentials.*}}`, `{{session.*}}`, `{{totp:...}}`) and inserts the chosen one at the caret or over the selection. See [Choosing a Session](Choosing-a-Session#request-templates-in-repeater). |
 
 The two session hotkeys are explained in [Choosing a Session](Choosing-a-Session). The same actions are in the right-click **Corestra** menu, where the menu item shows the current hotkey.
