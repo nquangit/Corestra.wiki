@@ -165,7 +165,7 @@ Content-Type: application/json
 {"user":"{{credentials.username}}","code":"{{totp:credentials.otp}}"}
 ```
 
-Không cần nhớ tên biến: nhấn **Ctrl+Alt+V** trong request editor (hoặc chuột phải **Corestra > Insert session variable**). Popup liệt kê biến của session đang khớp với request, có xem trước giá trị (secret bị che, TOTP hiện mã đang chạy); nếu chưa session nào khớp thì liệt kê biến của mọi profile. Biến được chọn sẽ chèn tại con trỏ hoặc thay đoạn đang bôi đen.
+Không cần nhớ tên biến: nhấn **Ctrl+Alt+V** trong request editor (hoặc chuột phải **Corestra > Insert session variable**). Popup liệt kê biến của session đang khớp với request, có xem trước giá trị rút gọn (8 ký tự đầu, TOTP hiện mã đang chạy); nếu chưa session nào khớp thì liệt kê biến của mọi profile. Biến được chọn sẽ chèn tại con trỏ hoặc thay đoạn đang bôi đen.
 
 - Placeholder mà session không có được gửi nguyên văn và liệt kê trong **Extensions > Corestra > Errors**. Các `{{...}}` khác (ngoài `auth`, `credentials`, `session`, `data`) không bao giờ bị đụng tới.
 - Request không đi qua session nào thì không được render.
