@@ -210,6 +210,23 @@ Placeholder `{{runtime.*}}` được sinh đúng lúc gửi request. Dùng đư�
 
 Cùng một placeholder lặp lại trong một request nhận cùng một giá trị, nên UUID ở header và body khớp nhau. Cần giá trị khác nhau thì thêm nhãn: `{{runtime.uuid.a}}`, `{{runtime.uuid.b}}`. Email đăng ký không trùng: `user+{{runtime.randomAlnum.6}}@example.test`. Trong request editor, **Ctrl+Alt+V** liệt kê sẵn các giá trị này.
 
+## Pipe transform trong placeholder
+
+Nối transform vào bất kỳ placeholder nào bằng dấu `|`. Các transform chạy theo thứ tự, sau khi đã lấy giá trị.
+
+| Viết | Gửi đi |
+| --- | --- |
+| `{{runtime.randomHex.16\|uppercase}}` | `9F3A0C1BD27E4A55` |
+| `{{credentials.password\|urlEncode}}` | `P%40ss%21` |
+| `{{session.token\|prefix:Bearer }}` | `Bearer eyJ…` |
+| `{{runtime.uuid\|sha256\|substring:0:12}}` | 12 ký tự đầu của SHA-256 |
+| `{{credentials.user\|group:SignedUser}}` | chạy transform group của project |
+
+- Dùng được ở mọi nơi có placeholder: request Repeater gửi qua session, Manual Testing, Inject template của Flowise và template Access Testing. Mọi transform trong bảng cú pháp đều dùng được, kể cả `group:NAME`.
+- Khoảng trắng quanh tên transform được bỏ qua; tham số giữ nguyên khoảng trắng (`prefix:Bearer ` có dấu cách cuối). Cần ký tự `|` trong tham số thì viết `\|`.
+- Placeholder lặp lại dùng chung một giá trị gốc: `{{runtime.uuid}}` và `{{runtime.uuid|uppercase}}` trong cùng request là cùng một UUID.
+- Transform sai tên hoặc lỗi được xử lý như biến thiếu: Repeater để nguyên placeholder và ghi "left unresolved" vào **Extensions > Corestra > Output**; Flowise và Manual Testing dừng, báo lỗi theo tên biến; Access báo `TRANSFORM_FAILED`. Thông báo lỗi không chứa giá trị.
+
 ## Mã TOTP
 
 Corestra tính mã RFC 6238 lúc gửi từ một secret (Base32, hoặc URI `otpauth://totp/...` có thể kèm `digits`, `period`, `algorithm`). Mặc định: 6 chữ số, 30 giây, SHA1; hỗ trợ 6-8 chữ số và SHA1/SHA256/SHA512. Không hỗ trợ `otpauth://hotp`.

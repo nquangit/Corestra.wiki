@@ -190,13 +190,13 @@ Below the table the selected row is inspected: issuer, account, digits, period a
 
 During manual testing (for example logging in to the web UI in a browser) you do not need to open the profile. Press **Ctrl+Alt+O** in any Burp window (Repeater, Proxy, a dialog, the Corestra tab), or right-click a request and choose **Corestra > Copy credential**.
 
-1. A picker opens at the pointer listing every non-blank credential as `Profile (role) · key`. Plain values (username, password, …) are shown raw. TOTP secrets show the current code and the seconds left, refreshed every second.
-2. Type to filter: every word must match the profile, key or value, so `alice pass` finds Alice's password. Use the arrow keys, then press **Enter** or click.
+1. A picker opens at the pointer listing the users (Auth Profiles) in bold with their role and value count. Press **Enter** or **→** to open a user; its non-blank credentials are listed. **←** (or Backspace with an empty filter, or a click on the `‹` path) goes back. Plain values (username, password, …) are shown raw. TOTP secrets show the current code and the seconds left, refreshed every second.
+2. Typing at the user list searches every user's values: every word must match the user, key or value, so `alice pass` finds Alice's password directly. Use ↑↓ or PgUp/PgDn, then press **Enter** or click.
 3. A plain value is copied as is. A TOTP code is computed at that moment; with 3 seconds or less left it is still copied, with a warning. A small toast names what was copied.
 
-Typical browser login: Ctrl+Alt+O → username, paste; Ctrl+Alt+O → password, paste; Ctrl+Alt+O → OTP, paste.
+For 5 minutes after a copy, Ctrl+Alt+O opens straight into the same user, so a browser login is: Ctrl+Alt+O → pick the user → username, paste; Ctrl+Alt+O → password, paste; Ctrl+Alt+O → OTP, paste. With a single Auth Profile the picker opens inside it.
 
-The right-click submenu shows the values as of opening the menu (a TOTP click still recomputes) and ends with **Live picker…**. A TOTP secret itself is never copied. Change or clear the key in **Project > Extension** (field **Copy credential / TOTP**). To send the code without copying it, write `{{totp:credentials.otp}}` in a Repeater request that goes through a session: see [Request templates in Repeater](Choosing-a-Session#request-templates-in-repeater).
+The right-click menu has one submenu per user; it shows the values as of opening the menu (a TOTP click still recomputes) and ends with **Live picker…**. A TOTP secret itself is never copied. Change or clear the key in **Project > Extension** (field **Copy credential / TOTP**). To send the code without copying it, write `{{totp:credentials.otp}}` in a Repeater request that goes through a session: see [Request templates in Repeater](Choosing-a-Session#request-templates-in-repeater).
 
 ## Keep the session alive (Keep-alive flow)
 

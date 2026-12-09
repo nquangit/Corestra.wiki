@@ -210,6 +210,23 @@ Editing a group changes every rule that uses it. Manage groups from **Groups ▾
 
 The same placeholder repeated in one request gets one value, so a UUID in a header and in the body match. Add a label for different values: `{{runtime.uuid.a}}`, `{{runtime.uuid.b}}`. Unique sign-up e-mail: `user+{{runtime.randomAlnum.6}}@example.test`. In a request editor, **Ctrl+Alt+V** lists these values.
 
+## Pipe transforms in placeholders
+
+Append transforms to any placeholder with `|`. They run in order after the value is looked up.
+
+| Write | Sent |
+| --- | --- |
+| `{{runtime.randomHex.16\|uppercase}}` | `9F3A0C1BD27E4A55` |
+| `{{credentials.password\|urlEncode}}` | `P%40ss%21` |
+| `{{session.token\|prefix:Bearer }}` | `Bearer eyJ…` |
+| `{{runtime.uuid\|sha256\|substring:0:12}}` | first 12 characters of the SHA-256 |
+| `{{credentials.user\|group:SignedUser}}` | runs a project transform group |
+
+- Works wherever placeholders work: Repeater requests sent through a session, Manual Testing, Flowise inject templates and Access Testing templates. Every transform in the [reference](#transform-reference) works, including `group:NAME`.
+- Spaces around a transform name are ignored; an argument keeps its spaces (`prefix:Bearer ` ends with a space). Write `\|` for a literal pipe inside an argument.
+- A repeated placeholder shares one base value: `{{runtime.uuid}}` and `{{runtime.uuid|uppercase}}` in one request are the same UUID.
+- A failing or unknown transform is treated like a missing variable: Repeater leaves the placeholder and logs it as unresolved in **Extensions > Corestra > Output**; Flowise and Manual Testing stop with an error naming the variable; Access reports `TRANSFORM_FAILED`. Errors never contain the value.
+
 ## TOTP codes
 
 Corestra computes RFC 6238 codes at send time from a secret (Base32, or an `otpauth://totp/...` URI with optional `digits`, `period`, `algorithm`). Defaults: 6 digits, 30 seconds, SHA1; 6-8 digits and SHA1/SHA256/SHA512 are supported. `otpauth://hotp` is not.
