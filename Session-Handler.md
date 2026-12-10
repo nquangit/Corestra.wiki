@@ -206,7 +206,7 @@ Use this to test as another user without reconfiguring the always-on profile (fo
 
 1. Select **General**. Above the editor tabs, the **⇄ Session** strip shows **None — own session** (visible on every tab; right-click → **Bind to session…** opens it too).
 2. Pick another linked profile, e.g. **Alice** (the profile created for the Alice Auth Profile; it may be off). The strip turns highlighted.
-3. The list shows `General  → Alice` and `Alice  ← General` (note in an accent colour). To go back, pick **None** or press **↺**.
+3. The list shows `General  → Alice` (note in an accent colour); Alice itself gets no note, and other pickers show plain names. To go back, pick **None** or press **↺**.
 
 While bound, General still decides which requests it handles (its own scope), but each of them is processed exactly as Alice's: Alice's provider injection, `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}` values, on-demand login, live re-login and state updates. General's own state is not touched, so **None** returns to it at once, without **Run auth now**. Viewing a target, the strip reads **⇄ Used by …** with **Release**, which removes every bind pointing at it.
 

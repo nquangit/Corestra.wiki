@@ -14,29 +14,29 @@
 
 Pick one:
 
-- **From a Flowise flow:** in **Flowise**, right-click the flow's tab and choose **Copy to Manual Testing** (it copies the tab you right-clicked, even if another tab is selected). Or in **Manual Testing** click **Flow ▾ > Copy from Flowise…** and choose the source flow.
+- **From a Flowise flow:** in **Flowise**, right-click the flow's tab and choose **Copy to Manual Testing** (it copies the tab you right-clicked, even if another tab is selected). Or in **Manual Testing** right-click the **Flows** pane, choose **Copy from Flowise…** and pick the source flow.
 - **From Proxy, Repeater or Logger:** select one or more requests, right-click **Corestra > Send to Manual Testing**, then pick an existing manual flow or **New manual flow…** (asks for a name; default `METHOD /path`).
 - **Hotkey:** **Ctrl+Alt+J** opens the same chooser at the cursor (current manual flow first, **New manual flow…** last; arrow keys + Enter). Change it in **Project > Extension**, see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
-- **From scratch:** **Flow ▾ > New flow…**, then **+** to add a request.
+- **From scratch:** right-click the **Flows** pane (empty area too) → **New flow…**, then **+** to add a request.
 
-When you send several requests at once, each becomes a step and Corestra analyses them and applies safe extract/inject rules automatically (including values from an earlier request reused in a later one). Review them in **Extract / Inject Rules**. For requests added one by one, run **Flow ▾ > Analyze & apply rules…**; if new rules could overwrite or duplicate existing ones, Corestra lists them and asks first.
+When you send several requests at once, each becomes a step and Corestra analyses them and applies safe extract/inject rules automatically (including values from an earlier request reused in a later one). Review them in **Extract / Inject Rules**. For requests added one by one, right-click the flow in the **Flows** pane → **Analyze & apply rules…**; if new rules could overwrite or duplicate existing ones, Corestra lists them and asks first.
 
 Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FLOW** actions call, and points those actions at the new manual copies. A missing child flow is reported before anything is saved. One copy takes at most 64 flows, dependencies included. Copying sends no traffic and enables no trigger.
 
 ## The workspace
 
-- Toolbar: manual flow dropdown, **Flow ▾** (**New flow…**, **Copy from Flowise…**, **Rename…**, **Delete**, **Analyze & apply rules…**), run icons, **Session** dropdown with **Reload**, and **Options ▾** (**Rule tool**, **Extra origins**, **Keep variables when changing session**).
-- Left: request list with **Run progress** and **+**. Right-click a request for **Rename…**, **Duplicate**, **Enable/Disable**, **Send via** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
-- Right: **Target origin**, **Send via**, **Save**, request editor and response viewer; below them the tabs **Variables**, **Extract / Inject Rules**, **Conditions & Actions**.
-- **Editor / Flow Log** toggle above the right side switches between editing and the run log.
+- Toolbar: run icons (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**; applied on OK).
+- Left sidebar: the **Flows** pane on top (**Filter flows…**; **Ctrl+Alt+P** opens a quick flow switcher anywhere in the tab; right-click for **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; double-click or F2 renames; drag to reorder), and below it the request list with **Run progress** and **+**. Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
+- Right: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor; below them the tabs **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** and **Watch**.
+- **Editor / Flow Log** toggle above the right side switches between editing and the run log; **Send via** sits at the right end of that strip, as in Flowise.
 
 ## Edit a request
 
-1. Select a request. **Target origin** is where Corestra actually connects, e.g. `https://app.example.com:443`. Editing the `Host:` header does not change it. Exact `scheme://host:port`, no placeholders.
+1. Select a request. Click **Target…** (top right of the request editor; hover it to see the current value) to set the **Target origin**, where Corestra actually connects, e.g. `https://app.example.com:443`. Editing the `Host:` header does not change it. Exact `scheme://host:port`, no placeholders.
 2. Edit method, path, headers and body in the request editor. The response viewer on the right is read-only.
-3. Click **Save** to store method, path, headers, body and target in the manual flow without sending. Switching request or flow, or pressing a Run button, also saves. If the request or target is invalid, the switch is blocked so your edits are not lost.
+3. There is no Save button. Method, path, headers and body are saved into the manual flow when you leave the request editor, switch request or flow, or press Run; the target is saved when you click OK in **Target…**; **Ctrl+S** saves at once. Saving never sends. A template that cannot be parsed is reported in the status bar and not saved, and switching request or flow is blocked so your edits are not lost.
 
-The request text is a template: `{{name}}` placeholders are replaced only when you run. The request is the flow's HTTP/1.1 model, not a raw socket editor; the request-line version is normalized and `Content-Length` is recalculated. **Send via** (per request) overrides the project send mode.
+The request text is a template: `{{name}}` placeholders are replaced only when you run. The request is the flow's HTTP/1.1 model, not a raw socket editor; the request-line version is normalized and `Content-Length` is recalculated. **Send via** (per request: `default` = Project settings, or Standard / Proxy Pipeline) overrides the project send mode.
 
 ## Placeholders and transforms
 
@@ -84,19 +84,19 @@ Content-Type: application/json
 {"reason":"{{reason|jsonEscape}}"}
 ```
 
-1. **Session**: choose `Use: Alice`.
+1. Double-click the actor chip on the toolbar and set its session to `Alice`.
 2. **Variables** tab: right-click **Add variable**, key `reason`, value `test`.
 3. Select request 1 and click **Run the selected request**. The response appears, and `orderId` shows up in **Variables**.
 4. Select request 2 and run it. The row turns green with status `200`.
 5. To try another order, edit `orderId` in **Variables**, or replace `{{orderId}}` in the path with a literal id, and run request 2 again. No rule needs to change.
-6. Access check: open **Options ▾**, tick **Keep variables when changing session**, set **Session** to `Use: Bob`, select request 2 and run. Alice's `orderId` is now sent with Bob's session. A `200` here is worth investigating; a `403`/`404` is the expected denial.
+6. Access check: open **⚙ Options…**, tick **Keep variables when changing session**, double-click the actor chip and change its session to `Bob`, select request 2 and run. Alice's `orderId` is now sent with Bob's session. A `200` here is worth investigating; a `403`/`404` is the expected denial.
 
 ## Variables
 
 The **Variables** tab holds the runtime values for the current manual flow.
 
 - Right-click: **Add variable**, **Copy placeholder** (Ctrl+C copies `{{key}}`), **Copy value** (Ctrl+Shift+C), **Remove**, **Clear all…**. While a cell is being edited, Ctrl+C copies the selected text as usual.
-- **Auth profile** / **Data profile** (top of the tab): pick an enabled profile to load `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` and `data.*` values. This loads stored values; it does not log in. Data profiles are listed only if they have no owner or belong to the chosen Auth profile. Changing a profile replaces the keys the old one loaded and keeps rows you added. The choice is remembered per manual flow (only the profile ID is saved) and reloaded after **Reset runtime**; a deleted or disabled profile shows `(missing)` / `(disabled)`.
+- **Auth profile** / **Data profile** (double-click the actor chip; the first line of the tab describes the selected actor): pick an enabled profile to load `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` and `data.*` values. This loads stored values; it does not log in. Data profiles are listed only if they have no owner or belong to the chosen Auth profile. Changing a profile replaces the keys the old one loaded and keeps rows you added. The choice is remembered per actor of each manual flow (only profile and session IDs are saved) and reloaded after **Reset runtime**; a deleted or disabled profile shows `(missing)` / `(disabled)`.
 - **Earlier steps extract:** under the table lists variables that enabled earlier steps will extract but that have no row yet. Type `{{name}}` directly, or add a row with the same key to set a test value.
 
 Extractors update **Variables** after each run, and you can edit values before the next run. Each manual flow has its own runtime variables; to keep an independent variant, copy it into another manual flow.
@@ -105,15 +105,60 @@ Extractors update **Variables** after each run, and you can edit values before t
 
 The run buttons are icons on the toolbar (hover for tooltips):
 
-| Button (tooltip) | What it does |
+| Button | What it does |
 | --- | --- |
-| **Run the selected request** | Runs only the selected request, even if disabled. Its **Conditions & Actions** do **not** run, so no surprise retries or child flows. Extraction still updates variables. |
-| **Run from the selected request to the end** | Runs enabled steps from the selected one to the end with current variables. Conditions & Actions run. |
-| **Run all requests** | Runs all enabled steps from the start with the current variables. Conditions & Actions run. |
-| **Stop the run** (red) | Stops before the next send and closes a waiting prompt. A request already sent, or a login waiting on the network, cannot be recalled. |
-| **Reset runtime** | Clears variables, session binding and progress for this manual flow. Templates and rules are kept. |
+| ▶ **Run selected** | Runs only the selected request, even if disabled. Its **Conditions & Actions** do **not** run, so no surprise retries or child flows. Extraction still updates variables. |
+| \|▶ **Run from here** | Runs enabled steps from the selected one to the end with current variables. Conditions & Actions run. |
+| ▶\| **Run to here** | Runs enabled steps from the first request up to and including the selected one. Conditions & Actions run. |
+| ▶▶ **Run all** | Runs all enabled steps from the start with the current variables. Conditions & Actions run. |
+| ■ **Stop** (red) | Stops before the next send and closes a waiting prompt. A request already sent, or a login waiting on the network, cannot be recalled. |
+| **Render** | Sends the enabled requests before the selected one, then renders the selected one **without sending it** (see below). |
+| ↻ **Reset runtime** | Clears variables, session binding and progress for this manual flow. Templates and rules are kept. |
 
-**Run all requests** does not clear variables first: use **Reset runtime** if you want a clean start. Each run uses a snapshot of the manual flow taken when it starts; edits you make meanwhile apply to the next run. Only one manual run at a time. Child flows keep the engine's cycle and retry limits.
+**Run all** does not clear variables first: use **Reset runtime** if you want a clean start. Each run uses a snapshot of the manual flow taken when it starts; edits you make meanwhile apply to the next run. Only one manual run at a time. Child flows keep the engine's cycle and retry limits.
+
+While a run is in progress you can still click any request to see its Template / Rendered / Response, and switch actor with **Response of**. Dragging, enabling/disabling, adding, deleting or renaming requests, breakpoints, context menus and switching flow are locked until the run ends. The list does not jump to the running step.
+
+### Rendered requests
+
+Each side of the editor has a view dropdown at its top left:
+
+| Left | Right | Use it to |
+| --- | --- | --- |
+| Template | Response | Default: edit the template and read the response |
+| Template | Rendered | Compare the template with the rendered request (which variable became which value) |
+| Rendered | Response | See the real request ↔ response pair, like Repeater |
+
+Only one side can show Rendered: choosing it on one side switches the other back to Template/Response.
+
+**Rendered** is the latest request of the selected actor after every `{{variable}}`, inject rule and session injection was applied; read-only. The label next to the dropdown gives its source: `Sent 10:42:07 · 200` or `Rendered, not sent` (from **Render**). It is what Corestra hands to Burp: the `X-Corestra-User` marker header is removed afterwards, and with Proxy Pipeline Burp or other extensions may change it further, so the final bytes are in **Logger**. The choice is remembered across Burp restarts; **Ctrl+Alt+L** cycles the three layouts. Requests larger than the Flow Log limit are not kept.
+
+### Render without sending
+
+**Render** (**Ctrl+Alt+R**) really sends the enabled requests before the selected one (extracting variables as usual), then renders the selected request and stops; that request is not sent. If the selected request is the first, it is rendered at once. Variables and session binding are kept, so running that request right after continues normally. A login can still happen if the actor's session needs one.
+
+The result shows in **Rendered**: if neither side shows Rendered, the left side switches to it; a side already on Rendered is kept. If an earlier request fails, or you press Stop before the render step, the view does not change. The rendered step turns gray in the request list and the Flow Log reads `Rendered, not sent`. Send-time values (`{{totp:…}}`, `{{runtime.*}}`, timestamps) will differ when you really send it. Render never waits for a fresh TOTP code and does not use up the code's window. Breakpoints still apply; with several actors each actor renders its own copy (per run mode).
+
+### Hotkeys
+
+Active while focus is inside the Manual Testing tab:
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Enter | Run selected |
+| Ctrl+Shift+Enter | Run from the selected request to the end |
+| Ctrl+Alt+Shift+Enter | Run from the first request to the selected one |
+| Ctrl+Alt+Enter | Run all |
+| Ctrl+Alt+X | Stop |
+| Ctrl+Alt+R | Render: send the earlier requests, then render the selected one |
+| Ctrl+Alt+L | Cycle Template / Rendered / Response layouts |
+| F9 | Toggle a breakpoint on the selected request |
+| Ctrl+Alt+← / → | Previous / next actor |
+| Ctrl+S, Ctrl+Alt+P | Save, quick flow switcher |
+
+Burp's editor may keep keys it uses itself; click outside the editor (e.g. the request list) and press the key again.
+
+When a request waits for a fresh TOTP code, the status bar counts down the seconds and shows **Send now**, which sends immediately with the current code (the server may reject a reused code).
 
 ### Run progress
 
@@ -133,7 +178,7 @@ Click **Flow Log** in the **Editor / Flow Log** toggle to give the log the full 
 
 ## Choose the session
 
-The **Session** dropdown decides how Session Handler is applied. Session injection always runs last:
+Each actor's session (double-click its chip on the toolbar) decides how Session Handler is applied. Session injection always runs last:
 
 ```text
 template {{variables}} -> retained inject rules -> session injection -> send -> extract
@@ -141,16 +186,66 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 | Option | Behaviour |
 | --- | --- |
-| **Session Handler scope / selection** (default) | Each rendered request goes through Session Handler like live traffic: scope, login/refresh policy, provider and local injection, response extraction. If the project's **Send with session…** popup applies, you choose once and that session is kept for the rest of the runtime. Otherwise scope is checked per request: a selection header present only in request 1 is not copied to request 2. |
-| **Ask once for this runtime** | Asks at the first request which existing session to use (no selection header needed). Only enabled, unexpired sessions with complete injection rules for the **Rule tool** are offered; run **Run Auth Now** first if none exists. Kept until **Reset runtime** or a session option change. |
-| **Use:** *profile name* | Pins one enabled Session profile for every request in the runtime, child flows and later **Run the selected request** included. The destination is limited to the first request's origin; add others in **Options ▾ > Extra origins** (exact origins, comma-separated). |
-| **No session injection** | Session Handler is not applied. Variables and retained inject rules still apply, and any literal `Cookie`/`Authorization` in the template is still sent: delete it to test anonymously. |
+| **default**: Session Handler scope / selection | Each rendered request goes through Session Handler like live traffic: scope, login/refresh policy, provider and local injection, response extraction. If the project's **Send with session…** popup applies, you choose once and that session is kept for the rest of the runtime. Otherwise scope is checked per request: a selection header present only in request 1 is not copied to request 2. |
+| **ask once** | At the actor's first send, a chooser lists every enabled Session profile (no selection header needed). Profiles that are not ready carry a note (expired, not logged in, Auth Profile disabled, injection rule has no value…); an expired session that still has values can be picked and sends its last values, the others are shown but not pickable. Corestra does not log in for you: use **Run Auth Now**. Kept for that actor until **Reset** or a session change. |
+| *profile name* | Pins one enabled Session profile for every request in the runtime, child flows and later **Run selected** included. The destination is limited to the first request's origin; add others in **⚙ Options… > Extra origins** (exact origins, comma-separated). |
+| **no session** | Session Handler is not applied. Variables and retained inject rules still apply, and any literal `Cookie`/`Authorization` in the template is still sent: delete it to test anonymously. |
 
 - **Rule tool** (default `REPEATER`): the tool type Session Handler rule filters see for manual sends. It does not send anything to the Repeater tab. Choose `PROXY`, `SCANNER` or `INTRUDER` to match other filters.
-- Changing **Session** or **Rule tool** clears the runtime so you do not send one actor's values with another actor's session. To do that on purpose (IDOR testing), tick **Keep variables when changing session** first. The session binding is still cleared.
-- Pinned modes (**Ask once**, **Use:**) need injection rules that overwrite and can be reapplied safely: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex and Raw Body Append cannot be used for pinned session injection.
+- Changing an actor's session or the **Rule tool** clears the runtime so you do not send one actor's values with another actor's session. To do that on purpose (IDOR testing), tick **Keep variables when changing session** first. The session binding is still cleared.
+- Pinned modes (**ask once**, a profile name) need injection rules that overwrite and can be reapplied safely: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex and Raw Body Append cannot be used for pinned session injection.
 - A pinned runtime stops when the session expires, the profile/actor/provider is disabled, login/refresh changes the session, or the token/cookie changes. **Reset runtime** and rerun the steps that fetch per-session data. Keep-alive that only extends the TTL does not stop it.
 - Session Handler response extraction can update the profile's shared state like normal traffic. Manual flow variables are separate and are not synced from `auth.*` automatically: load the Auth profile or extract the key you need.
+
+## Multiple actors (lanes)
+
+The toolbar has one chip per actor, after the run buttons: a colour dot, the name and the session (**default**, **ask once**, **no session** or a Session profile name). Chips wrap when there are many. A flow with one actor runs exactly as before.
+
+1. Click **＋** to add an actor (up to 8). Corestra suggests an unused Auth Profile, names the actor after it (otherwise A1, A2…) and picks its linked Session profile if that profile is enabled.
+2. Double-click a chip (or Enter, or right-click → **Edit actor…**) to set name, Auth Profile, Data Profile and session. Each actor needs its own session: two actors cannot both use default/ask once, or the same Session profile (also counting [bound sessions](Session-Handler)). A new actor whose session would clash starts with **no session** until you choose.
+3. Right-click a chip: **Duplicate actor**, **Reset this actor** (clears only that actor's runtime). **×** on the chip or Delete removes the actor (after a confirmation). The toolbar **Reset runtime** clears every actor.
+4. With two or more actors a run-mode box appears: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Each actor runs the whole chosen range; Stop cancels all of them.
+5. Click a chip to see that actor's variables; **Response of** switches the response shown; each request and each flow in the Flows pane gets a row of dots, one per actor; the Flow Log has an actor filter.
+6. **Copy variables to ▾** copies data variables to another actor, never `credentials.*` / `auth.*`.
+
+Quick IDOR check: run actor Alice to create or fetch an `orderId`, **Copy variables to ▾ → Bob**, run the request that reads the order as Bob and compare the responses. Corestra never decides whether something is a vulnerability; you do.
+
+Two actors sharing one TOTP secret wait for each other's fresh code (about 30 s).
+
+### Breakpoints and swapping values between actors
+
+1. Click the small dot left of a request (or right-click → **Toggle breakpoint**, or **F9**) to pause **before** that request. Breakpoints live only while Burp runs; **Clear all breakpoints** removes them.
+2. Run as usual. At a breakpoint every actor pauses and a dialog shows the variables the next request uses (filters: used only, with/without `auth.*`), one column per actor (with three or more actors, pick the left/right pair in the header).
+3. **→** / **←** copies one value to the other actor, **⇄** swaps one value, **⇄ Swap all** swaps every value shown. You can also edit cells directly; changed cells are highlighted; **Undo changes** restores them.
+4. **Swap sessions**: the two actors use each other's session for the rest of the run (Bob holding Alice's session while keeping Bob's variables).
+5. **Continue** sends the next request, **Skip step** skips it for every actor, **Stop** ends the run.
+
+Example: Alice and Bob each create an order up to step 2; a breakpoint on `GET /orders/{{orderId}}`; in the dialog press **⇄** on the `orderId` row, then Continue; each actor reads the other's order and you compare the responses.
+
+With one actor, a breakpoint is just a chance to edit variables before sending. Retries and jumps do not cross a breakpoint. Confirmed swaps are remembered for **Promote to Access Testing**.
+
+### Compare actors and promote to Access Testing
+
+- The **Compare** tab shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
+- **⚑n**: n values of the Reference actor (its variables and identifiers from its own responses) appear in the other actor's response. Values that were also in the other actor's request (just echoed) are gray.
+- Click a cell for the Reference ↔ actor detail: summary (status, size, time, field count), JSON diff per field (Changed / Same / Ignored; arrays matched by `id`/`uuid` when present), headers, leaked values and where they are, and whether the two requests' Authorization / session cookie / token parameter **differ or match**, to catch an actor that still carries another actor's session (false positive).
+- **Ignore rules…** (per project): built-in volatile fields (`*At`, timestamps, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) plus your own (JSON key, JSON path, header, body regex), with match counts. Ignored fields are still shown (struck through), they just do not count for grouping.
+- Right-click a cell: compare with another actor, send every actor's response for that step to Burp Comparer, ignore a JSON path, promote.
+- **Your mark** (— / Vulnerable / OK / Note) and a note are your verdict, saved in the project. **Export summary…** writes Markdown (matrix, marks, notes, leaked values) with raw values. Corestra draws no conclusion.
+- To make a check repeatable, right-click the request (or a Compare cell) → **Promote to Access Testing…**:
+  1. Choose the expected result per actor (default REVIEW).
+  2. Map variables that exist only in Manual Testing (e.g. values you typed) to a Data Profile key or a static value; Create stays disabled until they are mapped.
+  3. **Create** adds a disabled Flow Target that renders the manual flow's `{{var}}` at send time, plus one disabled matrix row per actor with an Auth Profile. Actors without one are left out with the reason. Swaps confirmed at breakpoints become overrides; the request's mark and note are added to the row name. Nothing is sent.
+- `{{pkce.*}}` is not generated in Access runs, so it shows up as a variable to map. See [Access Testing Flow Targets](Access-Testing-Flow-Targets).
+
+### Watch on manual sends
+
+The **Watch** tab next to the response runs your [Watch](Watch) definitions around a manual request:
+
+- Tick **Run Watch on manual sends** (off by default, not saved). The first enabled Watch whose scope matches probes BEFORE, the request is sent, then it probes AFTER.
+- **Probe as**: the sending actor's own headers, or the headers of the latest request the owner actor sent to the same origin. So when Bob acts on Alice's data, the probe reads the state with Alice's rights.
+- Table Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL only comes from the expectation you wrote in the Watch. A probe error becomes a note and does not block the request.
+- AFTER waits for the Watch's settle time, so Stop takes effect after the probe finishes.
 
 ## Inject rules after copying
 
@@ -196,7 +291,8 @@ Do not convert a binary response with `bodyToString` before base64. See [Flowise
 ## Limits and gotchas
 
 - Saved in the Burp project (separately from Flowise flows) and in project export/import: manual flows, request templates, rules, step order, send-mode overrides and the inject-rule checkbox. Sanitized / exclude-secrets exports apply to manual flows too.
-- Runtime only (lost on reload): variables, session binding, run progress and Flow Log.
+- Also saved in the project: actors (name, Auth/Data profile and session IDs), Compare marks and notes, Compare ignore rules.
+- Runtime only (lost on reload): variables, session binding, run progress, rendered requests, breakpoints and Flow Log.
 - **Clean Burp Project Data** removes manual flows. Cleanup and import are blocked while a manual run is active.
 - A missing variable stops the request before sending, even with continue on error.
 - Changing the session clears variables unless **Keep variables when changing session** is ticked.

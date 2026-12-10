@@ -206,7 +206,7 @@ Dùng để test bằng user khác mà không cấu hình lại profile luôn b�
 
 1. Chọn **General**. Phía trên các tab của editor, dải **⇄ Session** hiện **None — own session** (thấy ở mọi tab; chuột phải → **Bind to session…** cũng mở ô này).
 2. Chọn một linked profile khác, vd. **Alice** (profile tạo cho Auth Profile Alice; có thể đang tắt). Dải được tô màu.
-3. Danh sách hiện `General  → Alice` và `Alice  ← General` (ghi chú màu nổi). Quay về: chọn **None** hoặc bấm **↺**.
+3. Danh sách hiện `General  → Alice` (ghi chú màu nổi); bản thân Alice không có ghi chú, các popup chọn khác chỉ hiện tên. Quay về: chọn **None** hoặc bấm **↺**.
 
 Khi đang bind, General vẫn quyết định request nào thuộc nó (scope của chính nó), nhưng mỗi request được xử lý y như của Alice: injection của provider theo Alice, giá trị `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}`, login khi cần, re-login khi mất session, cập nhật state. State của General không bị đụng, nên chọn **None** là quay về ngay, không cần **Run auth now**. Xem profile đích thì dải hiện **⇄ Used by …** kèm **Release**, tháo mọi bind trỏ vào nó.
 

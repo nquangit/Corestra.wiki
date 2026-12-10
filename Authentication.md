@@ -185,6 +185,7 @@ Creating a new Auth Profile (from the form, the Flowise credential editor, **Dup
 5. Click OK. The secret is stored in the profile's credentials as a normalised `otpauth://` URI, so flows read it as `credentials.otp`.
 
 Use it in the login flow inject rule as a TEMPLATE value `{{totp:credentials.otp}}`, or as a VARIABLE `credentials.otp` with the `totp` transform. Codes are computed when the request is sent. Right-click **Copy code** (Ctrl+C) copies the current code; **Copy placeholder** (Ctrl+Shift+C) copies `{{totp:credentials.otp}}`. Defaults are 6 digits, 30 s, SHA1; 6 to 8 digits and SHA1/SHA256/SHA512 are supported; `otpauth://hotp` is not. Full syntax: [Values and transforms](Flowise-Values-and-Transforms).
+**Code reuse** (TOTP tab) sets how this profile's secrets handle a code that was already sent in the current window: *Project default* (follows **TOTP: wait for a fresh code…** in Project > Extension), *Wait for a fresh code* (always wait, even if the project switch is off) or *Allow reuse* (never wait, for servers that accept the same code twice). It applies everywhere: Manual Testing, Flowise, Session Handler and Access Testing.
 
 ### Import a secret from a QR code
 

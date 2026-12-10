@@ -14,29 +14,29 @@
 
 Chọn một cách:
 
-- **Từ flow Flowise:** trong **Flowise**, chuột phải vào tab của flow, chọn **Copy to Manual Testing** (lấy đúng tab bạn chuột phải, kể cả khi đang chọn tab khác). Hoặc trong **Manual Testing** bấm **Flow ▾ > Copy from Flowise…** rồi chọn flow nguồn.
+- **Từ flow Flowise:** trong **Flowise**, chuột phải vào tab của flow, chọn **Copy to Manual Testing** (lấy đúng tab bạn chuột phải, kể cả khi đang chọn tab khác). Hoặc trong **Manual Testing** chuột phải ngăn **Flows**, chọn **Copy from Flowise…** rồi chọn flow nguồn.
 - **Từ Proxy, Repeater hoặc Logger:** chọn một hoặc nhiều request, chuột phải **Corestra > Send to Manual Testing**, rồi chọn manual flow có sẵn hoặc **New manual flow…** (hỏi tên; mặc định `METHOD /path`).
 - **Phím tắt:** **Ctrl+Alt+J** mở cùng danh sách chọn ngay tại con trỏ (manual flow đang mở đứng đầu, **New manual flow…** ở cuối; dùng phím mũi tên + Enter). Đổi phím ở **Project > Extension**, xem [Project Settings and Hotkeys](VI-Project-Settings-and-Hotkeys).
-- **Từ đầu:** **Flow ▾ > New flow…**, rồi **+** để thêm request.
+- **Từ đầu:** chuột phải ngăn **Flows** (cả vùng trống) → **New flow…**, rồi **+** để thêm request.
 
-Khi gửi nhiều request cùng lúc, mỗi request thành một step và Corestra tự phân tích, áp các extract/inject rule an toàn (kể cả giá trị từ request trước được dùng lại ở request sau). Xem lại trong **Extract / Inject Rules**. Với request thêm từng cái một, chạy **Flow ▾ > Analyze & apply rules…**; nếu rule mới có thể ghi đè hoặc trùng rule đang có, Corestra liệt kê và hỏi trước.
+Khi gửi nhiều request cùng lúc, mỗi request thành một step và Corestra tự phân tích, áp các extract/inject rule an toàn (kể cả giá trị từ request trước được dùng lại ở request sau). Xem lại trong **Extract / Inject Rules**. Với request thêm từng cái một, chuột phải flow trong ngăn **Flows** → **Analyze & apply rules…**; nếu rule mới có thể ghi đè hoặc trùng rule đang có, Corestra liệt kê và hỏi trước.
 
 Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW** đang bật của nó gọi tới, và trỏ các action đó sang bản manual mới. Child flow bị thiếu được báo lỗi trước khi lưu. Mỗi lần chép tối đa 64 flow, tính cả dependency. Việc chép không gửi traffic và không bật trigger nào.
 
 ## Bố cục workspace
 
-- Toolbar: dropdown manual flow, **Flow ▾** (**New flow…**, **Copy from Flowise…**, **Rename…**, **Delete**, **Analyze & apply rules…**), các icon chạy, dropdown **Session** kèm **Reload**, và **Options ▾** (**Rule tool**, **Extra origins**, **Keep variables when changing session**).
-- Bên trái: danh sách request với **Run progress** và **+**. Chuột phải một request để có **Rename…**, **Duplicate**, **Enable/Disable**, **Send via** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
-- Bên phải: **Target origin**, **Send via**, **Save**, editor request và vùng xem response; bên dưới là các tab **Variables**, **Extract / Inject Rules**, **Conditions & Actions**.
-- Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy.
+- Toolbar: các icon chạy (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**; áp dụng khi bấm OK).
+- Sidebar trái: ngăn **Flows** ở trên (**Filter flows…**; **Ctrl+Alt+P** mở bộ chuyển flow nhanh ở bất kỳ đâu trong tab; chuột phải có **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; nháy đúp hoặc F2 để đổi tên; kéo thả để sắp xếp), bên dưới là danh sách request với **Run progress** và **+**. Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
+- Bên phải: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request; bên dưới là các tab **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** và **Watch**.
+- Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy; **Send via** nằm ở đầu phải dải này, giống Flowise.
 
 ## Sửa request
 
-1. Chọn một request. **Target origin** là nơi Corestra thực sự kết nối, ví dụ `https://app.example.com:443`. Sửa header `Host:` không đổi target. Phải đúng dạng `scheme://host:port`, không có placeholder.
+1. Chọn một request. Bấm **Target…** (góc phải phía trên editor request; rê chuột để xem giá trị hiện tại) để đặt **Target origin**, nơi Corestra thực sự kết nối, ví dụ `https://app.example.com:443`. Sửa header `Host:` không đổi target. Phải đúng dạng `scheme://host:port`, không có placeholder.
 2. Sửa method, path, header và body trong editor request. Vùng response bên phải chỉ đọc.
-3. Bấm **Save** để lưu method, path, header, body và target vào manual flow mà không gửi. Chuyển request hoặc flow, hay bấm nút Run, cũng tự lưu. Nếu request hoặc target không hợp lệ, việc chuyển bị chặn để không mất nội dung đang sửa.
+3. Không có nút Save. Method, path, header và body được tự lưu vào manual flow khi bạn rời editor request, chuyển request hoặc flow, hay bấm Run; target được lưu khi bấm OK ở hộp **Target…**; **Ctrl+S** lưu ngay. Lưu không bao giờ gửi request. Template không parse được thì báo ở status bar và không lưu; việc chuyển request/flow bị chặn để không mất nội dung đang sửa.
 
-Nội dung request là một template: placeholder `{{name}}` chỉ được thay khi chạy. Request dùng mô hình HTTP/1.1 của flow, không phải editor raw socket; phiên bản trong request line được chuẩn hoá và `Content-Length` được tính lại. **Send via** (theo từng request) ghi đè send mode của project.
+Nội dung request là một template: placeholder `{{name}}` chỉ được thay khi chạy. Request dùng mô hình HTTP/1.1 của flow, không phải editor raw socket; phiên bản trong request line được chuẩn hoá và `Content-Length` được tính lại. **Send via** (theo từng request: `default` = theo Project settings, hoặc Standard / Proxy Pipeline) ghi đè send mode của project.
 
 ## Placeholder và transform
 
@@ -84,19 +84,19 @@ Content-Type: application/json
 {"reason":"{{reason|jsonEscape}}"}
 ```
 
-1. **Session**: chọn `Use: Alice`.
+1. Nháy đúp chip actor trên toolbar, đặt session là `Alice`.
 2. Tab **Variables**: chuột phải **Add variable**, key `reason`, value `test`.
 3. Chọn request 1, bấm **Run the selected request**. Response hiện ra và `orderId` xuất hiện trong **Variables**.
 4. Chọn request 2 và chạy. Dòng chuyển xanh lá với status `200`.
 5. Muốn thử đơn khác, sửa `orderId` trong **Variables**, hoặc thay `{{orderId}}` trong path bằng một id cố định, rồi chạy lại request 2. Không cần sửa rule nào.
-6. Kiểm tra phân quyền: mở **Options ▾**, tick **Keep variables when changing session**, đặt **Session** thành `Use: Bob`, chọn request 2 rồi chạy. `orderId` của Alice giờ được gửi bằng session của Bob. `200` ở đây đáng điều tra; `403`/`404` là từ chối như mong đợi.
+6. Kiểm tra phân quyền: mở **⚙ Options…**, tick **Keep variables when changing session**, nháy đúp chip actor và đổi session thành `Bob`, chọn request 2 rồi chạy. `orderId` của Alice giờ được gửi bằng session của Bob. `200` ở đây đáng điều tra; `403`/`404` là từ chối như mong đợi.
 
 ## Variables
 
 Tab **Variables** chứa giá trị runtime của manual flow hiện tại.
 
 - Chuột phải: **Add variable**, **Copy placeholder** (Ctrl+C copy `{{key}}`), **Copy value** (Ctrl+Shift+C), **Remove**, **Clear all…**. Khi đang sửa một ô, Ctrl+C copy phần chữ đang bôi đen như bình thường.
-- **Auth profile** / **Data profile** (đầu tab): chọn profile đang bật để nạp các giá trị `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` và `data.*`. Đây là nạp giá trị đã lưu, không tự đăng nhập. Data profile chỉ hiện nếu không có owner hoặc thuộc Auth profile đang chọn. Đổi profile sẽ thay các key do profile cũ nạp và giữ các dòng bạn tự thêm. Lựa chọn được nhớ theo từng manual flow (chỉ lưu ID profile) và nạp lại sau **Reset runtime**; profile đã xoá hoặc tắt hiện `(missing)` / `(disabled)`.
+- **Auth profile** / **Data profile** (nháy đúp chip actor; dòng đầu tab mô tả actor đang chọn): chọn profile đang bật để nạp các giá trị `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` và `data.*`. Đây là nạp giá trị đã lưu, không tự đăng nhập. Data profile chỉ hiện nếu không có owner hoặc thuộc Auth profile đang chọn. Đổi profile sẽ thay các key do profile cũ nạp và giữ các dòng bạn tự thêm. Lựa chọn được nhớ theo từng actor của từng manual flow (chỉ lưu ID profile và session) và nạp lại sau **Reset runtime**; profile đã xoá hoặc tắt hiện `(missing)` / `(disabled)`.
 - **Earlier steps extract:** dưới bảng liệt kê các biến mà step trước đang bật sẽ extract nhưng chưa có dòng. Gõ thẳng `{{name}}`, hoặc thêm dòng cùng key để đặt giá trị thử.
 
 Extractor cập nhật **Variables** sau mỗi lần chạy, và bạn có thể sửa giá trị trước lần chạy tiếp theo. Mỗi manual flow có biến runtime riêng; muốn giữ một biến thể độc lập, hãy chép sang manual flow khác.
@@ -105,15 +105,60 @@ Extractor cập nhật **Variables** sau mỗi lần chạy, và bạn có thể
 
 Các nút chạy là icon trên toolbar (rê chuột để xem tooltip):
 
-| Nút (tooltip) | Hành vi |
+| Nút | Hành vi |
 | --- | --- |
-| **Run the selected request** | Chỉ chạy request đang chọn, kể cả khi nó đang tắt. **Conditions & Actions** của nó **không** chạy, nên không có retry hay child flow bất ngờ. Extract vẫn cập nhật biến. |
-| **Run from the selected request to the end** | Chạy các step đang bật từ step đang chọn tới cuối, dùng biến hiện có. Conditions & Actions có chạy. |
-| **Run all requests** | Chạy mọi step đang bật từ đầu, dùng biến hiện có. Conditions & Actions có chạy. |
-| **Stop the run** (đỏ) | Dừng trước lần gửi tiếp theo và đóng prompt đang chờ. Request đã gửi hoặc login đang chờ network thì không thu hồi được. |
-| **Reset runtime** | Xoá biến, session binding và tiến trình của manual flow này. Template và rule được giữ. |
+| ▶ **Run selected** | Chỉ chạy request đang chọn, kể cả khi nó đang tắt. **Conditions & Actions** của nó **không** chạy, nên không có retry hay child flow bất ngờ. Extract vẫn cập nhật biến. |
+| \|▶ **Run from here** | Chạy các step đang bật từ step đang chọn tới cuối, dùng biến hiện có. Conditions & Actions có chạy. |
+| ▶\| **Run to here** | Chạy các step đang bật từ request đầu tới request đang chọn, gửi cả request đang chọn. Conditions & Actions có chạy. |
+| ▶▶ **Run all** | Chạy mọi step đang bật từ đầu, dùng biến hiện có. Conditions & Actions có chạy. |
+| ■ **Stop** (đỏ) | Dừng trước lần gửi tiếp theo và đóng prompt đang chờ. Request đã gửi hoặc login đang chờ network thì không thu hồi được. |
+| **Render** | Gửi các request đang bật trước request đang chọn, rồi render request đang chọn **mà không gửi** (xem bên dưới). |
+| ↻ **Reset runtime** | Xoá biến, session binding và tiến trình của manual flow này. Template và rule được giữ. |
 
-**Run all requests** không tự xoá biến trước: dùng **Reset runtime** nếu muốn bắt đầu sạch. Mỗi lượt chạy dùng snapshot của manual flow lúc bắt đầu; chỉnh sửa trong lúc chạy có hiệu lực ở lượt sau. Mỗi lúc chỉ có một lượt chạy manual. Child flow vẫn tuân theo giới hạn cycle và retry của engine.
+**Run all** không tự xoá biến trước: dùng **Reset runtime** nếu muốn bắt đầu sạch. Mỗi lượt chạy dùng snapshot của manual flow lúc bắt đầu; chỉnh sửa trong lúc chạy có hiệu lực ở lượt sau. Mỗi lúc chỉ có một lượt chạy manual. Child flow vẫn tuân theo giới hạn cycle và retry của engine.
+
+Trong lúc chạy vẫn bấm chọn được request bất kỳ để xem Template / Rendered / Response, và đổi actor ở ô **Response of**. Kéo thả, bật/tắt, thêm/xoá/đổi tên request, breakpoint, menu chuột phải và đổi flow bị khoá tới khi chạy xong. Danh sách không tự nhảy theo bước đang chạy.
+
+### Request đã render
+
+Mỗi bên editor có dropdown ở góc trên trái chọn nội dung hiển thị:
+
+| Bên trái | Bên phải | Dùng khi |
+| --- | --- | --- |
+| Template | Response | Mặc định: sửa template và xem response |
+| Template | Rendered | So template với request đã render (biến nào ra giá trị nào) |
+| Rendered | Response | Xem cặp request thật ↔ response như Repeater |
+
+Rendered chỉ hiện ở một bên: chọn Rendered ở bên này thì bên kia tự trở về Template/Response.
+
+**Rendered** là request gần nhất của actor đang chọn sau khi đã thay mọi `{{biến}}`, chạy inject rule và session injection; chỉ đọc. Nhãn cạnh dropdown cho biết nguồn: `Sent 10:42:07 · 200` (đã gửi) hoặc `Rendered, not sent` (từ **Render**). Đây là bản Corestra đưa cho Burp: header marker `X-Corestra-User` bị bỏ sau đó, và với Proxy Pipeline thì Burp/extension khác có thể sửa thêm, nên bytes cuối cùng xem ở **Logger**. Lựa chọn được nhớ giữa các lần mở Burp; **Ctrl+Alt+L** xoay vòng 3 bố cục trên. Request lớn hơn giới hạn của Flow Log thì không được giữ lại.
+
+### Render mà không gửi
+
+**Render** (**Ctrl+Alt+R**) gửi thật các request đang bật trước request đang chọn (lấy biến từ response như chạy thường), rồi render request đang chọn và dừng; request đó không được gửi. Request đang chọn là request đầu tiên thì render luôn. Biến và session binding được giữ, nên Run request đó ngay sau là chạy tiếp bình thường. Nếu session của actor cần đăng nhập thì việc đăng nhập vẫn có thể xảy ra.
+
+Kết quả hiện ở **Rendered**: nếu chưa bên nào đang hiện Rendered thì ô bên trái tự chuyển sang Rendered; bên nào đã là Rendered thì giữ nguyên. Nếu một request trước đó lỗi hoặc bạn bấm Stop trước khi tới bước render thì view không đổi. Trong danh sách request, bước được render có màu xám, Flow Log ghi `Rendered, not sent`. Giá trị tính lúc gửi (`{{totp:…}}`, `{{runtime.*}}`, timestamp) sẽ khác khi gửi thật sau đó. Render không bao giờ chờ mã TOTP mới và không tiêu cửa sổ mã. Breakpoint vẫn áp dụng; nhiều actor thì mỗi actor render một bản (theo chế độ chạy).
+
+### Phím tắt
+
+Có hiệu lực khi focus đang ở trong tab Manual Testing:
+
+| Phím | Việc |
+| --- | --- |
+| Ctrl+Enter | Run request đang chọn |
+| Ctrl+Shift+Enter | Run từ request đang chọn tới hết |
+| Ctrl+Alt+Shift+Enter | Run từ request đầu tới request đang chọn |
+| Ctrl+Alt+Enter | Run all |
+| Ctrl+Alt+X | Stop |
+| Ctrl+Alt+R | Render: gửi các request trước rồi render request đang chọn |
+| Ctrl+Alt+L | Đổi bố cục Template / Rendered / Response |
+| F9 | Bật/tắt breakpoint ở request đang chọn |
+| Ctrl+Alt+← / → | Actor trước / sau |
+| Ctrl+S, Ctrl+Alt+P | Lưu, chuyển flow nhanh |
+
+Editor của Burp có thể giữ lại phím mà chính nó dùng; khi đó bấm ra ngoài editor (ví dụ danh sách request) rồi bấm phím.
+
+Khi một request đang chờ mã TOTP mới, status bar đếm ngược số giây và hiện nút **Send now**: bấm để gửi ngay bằng mã hiện tại (server có thể từ chối mã đã dùng).
 
 ### Run progress
 
@@ -133,7 +178,7 @@ Bấm **Flow Log** ở nút chuyển **Editor / Flow Log** để log chiếm to�
 
 ## Chọn session
 
-Dropdown **Session** quyết định cách áp dụng Session Handler. Session injection luôn chạy cuối cùng:
+Session của từng actor (nháy đúp chip trên toolbar) quyết định cách áp dụng Session Handler. Session injection luôn chạy cuối cùng:
 
 ```text
 template {{variables}} -> retained inject rules -> session injection -> send -> extract
@@ -141,16 +186,66 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 | Tuỳ chọn | Hành vi |
 | --- | --- |
-| **Session Handler scope / selection** (mặc định) | Mỗi request sau khi render đi qua Session Handler như live traffic: scope, policy login/refresh, provider và local injection, response extraction. Nếu popup **Send with session…** của project áp dụng, bạn chọn một lần và session đó được giữ cho phần còn lại của runtime. Nếu không, scope được xét theo từng request: header chọn session chỉ có ở request 1 không được chép sang request 2. |
-| **Ask once for this runtime** | Hỏi ở request đầu tiên nên dùng session nào đang có (không cần header chọn session). Chỉ liệt kê session đang bật, chưa hết hạn và có đủ injection rule cho **Rule tool**; chạy **Run Auth Now** trước nếu chưa có session. Giữ tới khi **Reset runtime** hoặc đổi tuỳ chọn session. |
-| **Use:** *tên profile* | Ghim một Session profile đang bật cho mọi request trong runtime, kể cả child flow và các lần **Run the selected request** sau đó. Đích được giới hạn ở origin của request đầu tiên; thêm origin khác ở **Options ▾ > Extra origins** (origin chính xác, cách nhau dấu phẩy). |
-| **No session injection** | Không áp dụng Session Handler. Biến và retained inject rule vẫn áp dụng, và `Cookie`/`Authorization` viết sẵn trong template vẫn được gửi: hãy xoá chúng khi test ẩn danh. |
+| **default**: Session Handler scope / selection | Mỗi request sau khi render đi qua Session Handler như live traffic: scope, policy login/refresh, provider và local injection, response extraction. Nếu popup **Send with session…** của project áp dụng, bạn chọn một lần và session đó được giữ cho phần còn lại của runtime. Nếu không, scope được xét theo từng request: header chọn session chỉ có ở request 1 không được chép sang request 2. |
+| **ask once** | Ở lần gửi đầu của actor, hộp chọn liệt kê mọi Session profile đang bật (không cần header chọn session). Profile chưa sẵn sàng có ghi chú (expired, not logged in, Auth Profile disabled, injection rule has no value…); session hết hạn nhưng còn giá trị vẫn chọn được và gửi bằng giá trị cuối, các mục còn lại hiện nhưng không chọn được. Corestra không tự login: dùng **Run Auth Now**. Giữ cho actor đó tới khi **Reset** hoặc đổi session. |
+| *tên profile* | Ghim một Session profile đang bật cho mọi request trong runtime, kể cả child flow và các lần **Run selected** sau đó. Đích được giới hạn ở origin của request đầu tiên; thêm origin khác ở **⚙ Options… > Extra origins** (origin chính xác, cách nhau dấu phẩy). |
+| **no session** | Không áp dụng Session Handler. Biến và retained inject rule vẫn áp dụng, và `Cookie`/`Authorization` viết sẵn trong template vẫn được gửi: hãy xoá chúng khi test ẩn danh. |
 
 - **Rule tool** (mặc định `REPEATER`): loại tool mà filter của rule Session Handler nhìn thấy cho các lần gửi manual. Nó không gửi gì sang tab Repeater. Chọn `PROXY`, `SCANNER` hoặc `INTRUDER` để khớp filter khác.
-- Đổi **Session** hoặc **Rule tool** sẽ xoá runtime để bạn không gửi giá trị của actor này bằng session của actor khác. Muốn làm vậy có chủ ý (test IDOR), tick **Keep variables when changing session** trước. Session binding vẫn bị xoá.
-- Các chế độ ghim (**Ask once**, **Use:**) cần injection rule kiểu ghi đè và áp dụng lặp lại an toàn: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex và Raw Body Append không dùng được cho session injection khi ghim.
+- Đổi session của actor hoặc **Rule tool** sẽ xoá runtime để bạn không gửi giá trị của actor này bằng session của actor khác. Muốn làm vậy có chủ ý (test IDOR), tick **Keep variables when changing session** trước. Session binding vẫn bị xoá.
+- Các chế độ ghim (**ask once**, tên profile) cần injection rule kiểu ghi đè và áp dụng lặp lại an toàn: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex và Raw Body Append không dùng được cho session injection khi ghim.
 - Runtime đã ghim sẽ dừng khi session hết hạn, profile/actor/provider bị tắt, login/refresh đổi session, hoặc token/cookie thay đổi. **Reset runtime** rồi chạy lại các step lấy dữ liệu theo session. Keep-alive chỉ kéo dài TTL thì không làm dừng.
 - Response extraction của Session Handler có thể cập nhật state chung của profile như traffic thường. Biến của manual flow là riêng, không tự đồng bộ từ `auth.*`: hãy nạp Auth profile hoặc extract đúng key cần dùng.
+
+## Nhiều actor (lanes)
+
+Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên và session (**default**, **ask once**, **no session** hoặc tên Session profile). Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
+
+1. Bấm **＋** để thêm actor (tối đa 8). Corestra gợi ý Auth Profile chưa dùng, đặt tên actor theo profile đó (không có thì A1, A2…) và chọn Session profile liên kết nếu profile đó đang bật.
+2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile và session. Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** cho tới khi bạn chọn.
+3. Chuột phải chip: **Duplicate actor**, **Reset this actor** (chỉ xoá runtime của actor đó). Bấm **×** trên chip hoặc phím Delete để xoá actor (có hỏi xác nhận). **Reset runtime** trên toolbar xoá runtime của mọi actor.
+4. Từ hai actor trở lên có ô chọn chế độ chạy: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Mỗi actor chạy trọn đoạn đã chọn; Stop huỷ mọi actor.
+5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dưới mỗi request và mỗi flow ở ngăn Flows có một dòng chấm, mỗi actor một chấm; Flow Log có bộ lọc actor.
+6. **Copy variables to ▾** chép biến dữ liệu sang actor khác, không chép `credentials.*` / `auth.*`.
+
+Ví dụ IDOR nhanh: actor Alice chạy để tạo hoặc lấy `orderId`, **Copy variables to ▾ → Bob**, rồi chạy request đọc order bằng Bob và so sánh response. Corestra không tự kết luận lỗ hổng; bạn tự đánh giá.
+
+Hai actor dùng chung một TOTP secret sẽ chờ mã mới của nhau (khoảng 30 giây).
+
+### Breakpoint và đổi giá trị giữa các actor
+
+1. Bấm chấm nhỏ bên trái request (hoặc chuột phải → **Toggle breakpoint**, hoặc **F9**) để dừng **trước** request đó. Breakpoint chỉ tồn tại khi Burp đang chạy; **Clear all breakpoints** xoá hết.
+2. Chạy như bình thường. Tới breakpoint, mọi actor dừng và hộp thoại hiện các biến request kế tiếp dùng (lọc: chỉ biến được dùng, có/không `auth.*`), mỗi actor một cột (từ 3 actor trở lên thì chọn cặp trái/phải ở header).
+3. **→** / **←** chép một giá trị sang actor kia, **⇄** đổi chỗ một giá trị, **⇄ Swap all** đổi tất cả giá trị đang hiện. Có thể sửa trực tiếp; ô đã đổi được tô màu; **Undo changes** trả lại như cũ.
+4. **Swap sessions**: hai actor dùng session của nhau cho phần còn lại của lần chạy (Bob cầm session của Alice mà giữ biến của Bob).
+5. **Continue** gửi request kế tiếp, **Skip step** bỏ qua request đó cho mọi actor, **Stop** dừng, không gửi thêm.
+
+Ví dụ: Alice và Bob cùng tạo order tới bước 2; đặt breakpoint ở `GET /orders/{{orderId}}`; trong hộp thoại bấm **⇄** ở hàng `orderId`, rồi Continue; mỗi actor đọc order của người kia và bạn so sánh response.
+
+Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/jump không vượt qua breakpoint. Các lần swap đã xác nhận được nhớ cho **Promote to Access Testing**.
+
+### So sánh actor và đưa sang Access Testing
+
+- Tab **Compare** hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
+- **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị cũng có trong request của actor kia (chỉ là echo) hiện màu xám.
+- Bấm một ô để xem chi tiết cặp Reference ↔ actor đó: tóm tắt (status, kích thước, thời gian, số field), diff JSON theo field (Changed / Same / Ignored; mảng ghép theo `id`/`uuid` nếu có), header, các giá trị bị lộ và vị trí, và Authorization / cookie session / token param của hai request **khác nhau hay giống nhau**, để bắt trường hợp actor vẫn mang session của actor khác (dương tính giả).
+- **Ignore rules…** (theo project): các field hay thay đổi có sẵn (`*At`, timestamp, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) và rule của bạn (JSON key, JSON path, header, regex body), kèm số lần khớp. Field bị bỏ qua vẫn hiện (gạch ngang), chỉ không tính khi xếp nhóm.
+- Chuột phải ô: so với actor khác, gửi response của mọi actor ở step đó sang Burp Comparer, bỏ qua một JSON path, promote.
+- **Your mark** (— / Vulnerable / OK / Note) và ghi chú là đánh giá của bạn, lưu trong project. **Export summary…** xuất Markdown (ma trận, mark, ghi chú, giá trị bị lộ) chứa giá trị raw. Corestra không tự kết luận.
+- Muốn kiểm thử lặp lại, chuột phải request (hoặc ô trong Compare) → **Promote to Access Testing…**:
+  1. Chọn kết quả mong đợi cho từng actor (mặc định REVIEW).
+  2. Map các biến chỉ có ở Manual (ví dụ giá trị bạn tự gõ) sang key của Data Profile hoặc giá trị tĩnh; chưa map thì không Create được.
+  3. **Create** tạo một Flow Target (đang tắt) render `{{var}}` của manual flow khi gửi, cùng mỗi actor có Auth Profile một matrix row (đang tắt). Actor không có Auth Profile bị loại kèm lý do. Các swap đã xác nhận ở breakpoint thành override; mark/ghi chú của request được thêm vào tên row. Không có request nào được gửi.
+- `{{pkce.*}}` không được sinh khi chạy trong Access, nên hiện ra như một biến cần map. Xem [Access Testing Flow Targets](VI-Access-Testing-Flow-Targets).
+
+### Watch khi gửi request Manual
+
+Tab **Watch** cạnh response chạy các [Watch](VI-Watch) đã định nghĩa quanh request Manual:
+
+- Tick **Run Watch on manual sends** (mặc định tắt, không lưu). Watch bật đầu tiên có scope khớp sẽ probe BEFORE, gửi request, rồi probe AFTER.
+- **Probe as**: dùng header của chính actor đang gửi, hoặc header của request gần nhất mà actor chủ (owner) đã gửi tới cùng origin. Nhờ vậy khi Bob thao tác trên dữ liệu của Alice, probe đọc trạng thái bằng quyền của Alice.
+- Bảng Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL chỉ đến từ expectation bạn viết trong Watch. Lỗi probe thành ghi chú, không chặn request.
+- AFTER chờ thời gian settle của Watch, nên Stop có hiệu lực sau khi probe xong.
 
 ## Inject rule sau khi chép
 
@@ -196,7 +291,8 @@ Không chuyển response binary qua `bodyToString` trước khi base64. Xem [Flo
 ## Giới hạn và lưu ý
 
 - Được lưu trong Burp project (tách khỏi flow Flowise) và trong export/import project: manual flow, template request, rule, thứ tự step, override send mode và checkbox inject rule. Export sanitized / exclude-secrets cũng áp dụng cho manual flow.
-- Chỉ trong RAM (mất khi reload): biến, session binding, tiến trình chạy và Flow Log.
+- Cũng lưu trong project: actor (tên, ID Auth/Data profile và session), mark và ghi chú ở Compare, ignore rules của Compare.
+- Chỉ trong RAM (mất khi reload): biến, session binding, tiến trình chạy, request đã render, breakpoint và Flow Log.
 - **Clean Burp Project Data** xoá cả manual flow. Dọn dẹp và import bị chặn khi đang có lượt chạy manual.
 - Thiếu biến sẽ dừng request trước khi gửi, kể cả khi có continue on error.
 - Đổi session sẽ xoá biến trừ khi tick **Keep variables when changing session**.

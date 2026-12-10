@@ -185,6 +185,7 @@ Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Dup
 5. Bấm OK. Secret được lưu trong credentials của profile dưới dạng URI `otpauth://` đã chuẩn hóa, nên flow đọc nó là `credentials.otp`.
 
 Dùng trong inject rule của login flow với giá trị TEMPLATE `{{totp:credentials.otp}}`, hoặc VARIABLE `credentials.otp` kèm transform `totp`. Mã được tính tại thời điểm gửi request. Chuột phải **Copy code** (Ctrl+C) copy mã hiện tại; **Copy placeholder** (Ctrl+Shift+C) copy `{{totp:credentials.otp}}`. Mặc định 6 chữ số, 30 giây, SHA1; hỗ trợ 6 đến 8 chữ số và SHA1/SHA256/SHA512; không hỗ trợ `otpauth://hotp`. Cú pháp đầy đủ: [Giá trị và transform](VI-Flowise-Values-and-Transforms).
+**Code reuse** (tab TOTP) quyết định secret của profile này xử lý thế nào khi mã của cửa sổ hiện tại đã được gửi: *Project default* (theo **TOTP: wait for a fresh code…** ở Project > Extension), *Wait for a fresh code* (luôn chờ mã mới, kể cả khi công tắc project tắt) hoặc *Allow reuse* (không bao giờ chờ, cho server chấp nhận dùng lại mã). Áp dụng ở mọi nơi: Manual Testing, Flowise, Session Handler và Access Testing.
 
 ### Nhập secret từ mã QR
 
