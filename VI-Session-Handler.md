@@ -202,15 +202,17 @@ Corestra cũng đăng ký session-handling action của Burp tên **Corestra: ru
 
 ## Bind profile sang session của user khác
 
-Dùng để test bằng user khác mà không cấu hình lại profile luôn bật (vd. **General**, linked `admin`):
+Dùng để test bằng user khác mà không cấu hình lại profile luôn bật (vd. **General**, linked `admin`, hoặc linked với **Auth Profile = None — no user**):
 
-1. Chuột phải **General** trong danh sách profile → **Bind to session…**.
-2. Chọn một linked profile khác, vd. **Alice** (profile tạo cho Auth Profile Alice; có thể đang tắt).
-3. Danh sách hiện `General  → Alice` và `Alice  ← General`; banner phía trên editor ghi rõ đang bind, kèm nút **Unbind**.
+1. Chọn **General**. Phía trên các tab của editor, dải **⇄ Session** hiện **None — own session** (thấy ở mọi tab; chuột phải → **Bind to session…** cũng mở ô này).
+2. Chọn một linked profile khác, vd. **Alice** (profile tạo cho Auth Profile Alice; có thể đang tắt). Dải được tô màu.
+3. Danh sách hiện `General  → Alice` và `Alice  ← General` (ghi chú màu nổi). Quay về: chọn **None** hoặc bấm **↺**.
 
-Khi đang bind, General vẫn quyết định request nào thuộc nó (scope của chính nó), nhưng mỗi request được xử lý y như của Alice: injection của provider theo Alice, giá trị `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}`, login khi cần, re-login khi mất session, cập nhật state. State của General không bị đụng, nên **Unbind** (chuột phải hoặc nút trên banner) quay về ngay, không cần **Run auth now**. Trên profile đích, nút là **Release**, tháo mọi bind trỏ vào nó.
+Khi đang bind, General vẫn quyết định request nào thuộc nó (scope của chính nó), nhưng mỗi request được xử lý y như của Alice: injection của provider theo Alice, giá trị `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}`, login khi cần, re-login khi mất session, cập nhật state. State của General không bị đụng, nên chọn **None** là quay về ngay, không cần **Run auth now**. Xem profile đích thì dải hiện **⇄ Used by …** kèm **Release**, tháo mọi bind trỏ vào nó.
 
-- Chỉ profile linked Auth Profile; một bước (đích không được bind tiếp, profile đang bind không làm đích được); nhiều profile có thể cùng một đích. Danh sách chọn làm mờ profile không hợp lệ và ghi lý do.
+- **Auth Profile = None — no user** (chế độ Linked): profile khớp scope nhưng không làm gì (không login, inject, extract, scheduler; request đi qua nguyên vẹn) cho tới khi bind. Hiện `General  (no user)`. Làm nguồn bind được, không làm đích được.
+- **Thứ tự = ưu tiên:** profile bật đầu tiên có scope khớp sẽ thắng; General luôn ở đầu làm fallback. Kéo thả để sắp xếp, hoặc **Alt+↑/↓** / chuột phải **Move up/down**.
+- Nguồn phải ở chế độ Linked, đích phải có Auth Profile; một bước (đích không được bind tiếp, profile đang bind không làm đích được); nhiều profile có thể cùng một đích. Danh sách chọn làm mờ profile không hợp lệ và ghi lý do.
 - Đích đang tắt vẫn dùng được (kể cả scheduler/keep-alive) khi có profile đang bật bind vào nó.
 - Chỉ giữ lúc Burp chạy: không lưu vào project, mất khi unload/restart. Xoá profile hoặc chuyển sang standalone thì bind tự tháo.
 - Ghi chú bind hiện cạnh tên ở mọi nơi: danh sách và banner này, **Ctrl+Alt+S**, lựa chọn **Send with session…**, **Ctrl+Alt+H**, **Ctrl+Alt+V**, chip actor và lựa chọn session của Manual Testing.

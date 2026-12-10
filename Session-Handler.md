@@ -202,15 +202,17 @@ Corestra also registers the Burp session-handling action **Corestra: run prerequ
 
 ## Bind a profile to another user's session
 
-Use this to test as another user without reconfiguring the always-on profile (for example **General**, linked to `admin`):
+Use this to test as another user without reconfiguring the always-on profile (for example **General**, linked to `admin`, or linked with **Auth Profile = None — no user**):
 
-1. Right-click **General** in the profile list → **Bind to session…**.
-2. Pick another linked profile, e.g. **Alice** (the profile created for the Alice Auth Profile; it may be off).
-3. The list shows `General  → Alice` and `Alice  ← General`; a banner above the editor says what is bound, with **Unbind**.
+1. Select **General**. Above the editor tabs, the **⇄ Session** strip shows **None — own session** (visible on every tab; right-click → **Bind to session…** opens it too).
+2. Pick another linked profile, e.g. **Alice** (the profile created for the Alice Auth Profile; it may be off). The strip turns highlighted.
+3. The list shows `General  → Alice` and `Alice  ← General` (note in an accent colour). To go back, pick **None** or press **↺**.
 
-While bound, General still decides which requests it handles (its own scope), but each of them is processed exactly as Alice's: Alice's provider injection, `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}` values, on-demand login, live re-login and state updates. General's own state is not touched, so **Unbind** (right-click or the banner button) returns to it at once, without **Run auth now**. On a target, the button reads **Release** and removes every bind pointing at it.
+While bound, General still decides which requests it handles (its own scope), but each of them is processed exactly as Alice's: Alice's provider injection, `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}` values, on-demand login, live re-login and state updates. General's own state is not touched, so **None** returns to it at once, without **Run auth now**. Viewing a target, the strip reads **⇄ Used by …** with **Release**, which removes every bind pointing at it.
 
-- Only profiles linked to an Auth Profile; one hop (a target cannot be bound, a bound profile cannot be a target); several profiles may share one target. The picker greys out profiles that are not allowed and says why.
+- **Auth Profile = None — no user** (Linked mode): the profile matches its scope but does nothing (no login, injection, extraction or scheduler; requests pass through unchanged) until bound. Shown as `General  (no user)`. It can be a bind source, never a target.
+- **Order = priority:** the first enabled profile whose scope matches wins; General stays on top as the fallback. Drag profiles to reorder, or **Alt+↑/↓** / right-click **Move up/down**.
+- The source must be in Linked mode and the target must have an Auth Profile; one hop (a target cannot be bound, a bound profile cannot be a target); several profiles may share one target. The picker greys out profiles that are not allowed and says why.
 - A disabled target works (scheduler and keep-alive included) while an enabled profile is bound to it.
 - Runtime only: not saved in the project, gone after unload or a Burp restart. Deleting a profile or switching it to standalone removes its binds.
 - The bind shows next to the name everywhere: this list and banner, **Ctrl+Alt+S**, **Send with session…** choices, **Ctrl+Alt+H**, **Ctrl+Alt+V**, Manual Testing actor chips and session choices.
