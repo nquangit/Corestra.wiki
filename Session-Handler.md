@@ -222,7 +222,7 @@ While bound, General still decides which requests it handles (its own scope), bu
 
 - **Add profile** creates `New Profile` already **enabled**, scoped to `BURP_TARGET_SCOPE` and linked to the first enabled Auth Profile. It can start injecting into in-scope traffic immediately; untick **Enabled** while configuring.
 - For linked profiles, provider injection applies to every tool; there is no tool filter on provider rules.
-- Linked profiles never keep local Injection/Extraction rules, so per-actor AWS SigV4 signing is not available in Session Handler.
+- Linked profiles never keep local Injection/Extraction rules. Per-user AWS SigV4 signing and live extraction (rotating cookie/token) are configured on the Auth Provider: an `AWS_SIGV4` Injection row and the **Live extract** tab (see [Authentication](Authentication)).
 - The **General** profile (Burp target scope) is used only when no other enabled profile matches; check it when you see unexpected injection.
 - Only `X-Corestra-User` is stripped before sending. Other selector headers you put in scope (for example `X-User`) reach the server.
 - Traffic from other extensions is ignored unless an Auto Trigger session binding captures it; Corestra's own traffic is never processed.

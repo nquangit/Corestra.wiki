@@ -222,7 +222,7 @@ Khi đang bind, General vẫn quyết định request nào thuộc nó (scope c�
 
 - **Add profile** tạo `New Profile` ở trạng thái **đang bật**, scope `BURP_TARGET_SCOPE` và liên kết với Auth Profile đang bật đầu tiên. Nó có thể inject vào traffic trong scope ngay lập tức; bỏ tick **Enabled** trong lúc cấu hình.
 - Với profile linked, provider injection áp cho mọi tool; rule của provider không có bộ lọc tool.
-- Profile linked không giữ Injection/Extraction rule cục bộ, nên Session Handler chưa ký AWS SigV4 theo từng actor.
+- Profile linked không giữ Injection/Extraction rule cục bộ. Ký AWS SigV4 theo từng user và live extraction (cookie/token xoay vòng) cấu hình trên Auth Provider: dòng Injection `AWS_SIGV4` và tab **Live extract** (xem [Authentication](VI-Authentication)).
 - Profile **General** (Burp target scope) chỉ được dùng khi không có profile đang bật nào khác khớp; kiểm tra nó khi thấy injection ngoài dự kiến.
 - Chỉ `X-Corestra-User` bị bỏ trước khi gửi. Các header chọn session khác bạn đưa vào scope (ví dụ `X-User`) sẽ đến server.
 - Traffic từ extension khác bị bỏ qua trừ khi session binding của Auto Trigger bắt nó; traffic của chính Corestra không bao giờ được xử lý.

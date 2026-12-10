@@ -91,7 +91,7 @@ Các cột: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
 
 | Cột | Giá trị |
 | --- | --- |
-| Location | `HEADER`, `COOKIE`, `QUERY` |
+| Location | `HEADER`, `COOKIE`, `QUERY`, `AWS_SIGV4` |
 | Target | Tên header, tên một cookie, hoặc tên query parameter |
 | Value Template | Văn bản bất kỳ có placeholder, ví dụ `Bearer {{auth.accessToken}}`. Dropdown cho phép sửa, gợi ý `{{auth.key}}` cho mọi key được sinh ra, và `Bearer {{auth.key}}` cho key có tên giống token. |
 | Mode | `OVERRIDE` thay giá trị đang có, `APPEND` thêm một giá trị nữa, `SKIP_IF_PRESENT` giữ giá trị của chính request. |
@@ -99,6 +99,12 @@ Các cột: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
 Chuột phải vào bảng để dùng preset: **Add Bearer header** (`Authorization: Bearer {{auth.accessToken}}`), **Add session cookie** (`SESSION={{auth.sessionId}}`), **Add CSRF header** (`X-CSRF-Token: {{auth.csrfToken}}`) và **Generate from flow**, thêm các gợi ý Bearer/Cookie/CSRF suy ra từ flow đã chọn mà không thay rule đang có. Luôn kiểm tra lại tên được sinh.
 
 Với ví dụ: một rule `HEADER / Authorization / Bearer {{auth.accessToken}} / OVERRIDE`.
+
+**AWS SigV4 theo từng user.** Chuột phải → **Add AWS SigV4 signing…** thêm dòng `AWS_SIGV4`; form mở sẵn `accessKey={{credentials.accessKey}}` và `secretKey={{credentials.secretKey}}` (thêm Session token như `{{auth.sessionToken}}` nếu login flow extract được). Sửa lại bằng **Edit AWS SigV4 signing…**; cột Target và Mode không dùng. Mỗi Auth Profile khai báo credential `accessKey`/`secretKey` của riêng mình, nên Alice ký bằng key của Alice. Dòng này ký traffic Session Handler của profile linked (profile đang bind ký bằng key của user đích) và Access Testing run, luôn là thay đổi cuối cùng của request. Placeholder không resolve được thì dòng bị bỏ: Session Handler báo session không dùng được, Access Testing cảnh báo và gửi không ký.
+
+### Live extract
+
+Dùng tab **Live extract** khi server xoay vòng cookie/token trong response bình thường. Mỗi dòng gồm **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** và **Save to auth.** (tên key). Rule chạy trên mọi response Session Handler xử lý cho user linked của provider này, sau Failure rule, và ghi giá trị khớp vào `auth.<key>` của đúng user đó, nên injection `{{auth.<key>}}` gửi giá trị mới ở request kế tiếp. Không khớp hoặc rỗng thì giữ giá trị cũ; response của request gửi trước lần login lại bị bỏ qua. Access Testing run không dùng Live extract. Chuột phải để **Add rule**, **Add header rule**, **Add JSON path rule**.
 
 Injection rule của provider chỉ áp vào target và live traffic. Chúng **không** áp vào các step của chính login, refresh, validate hay keep-alive flow của provider; các step đó cần inject rule Flowise riêng.
 

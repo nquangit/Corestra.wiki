@@ -91,7 +91,7 @@ Columns: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
 
 | Column | Values |
 | --- | --- |
-| Location | `HEADER`, `COOKIE`, `QUERY` |
+| Location | `HEADER`, `COOKIE`, `QUERY`, `AWS_SIGV4` |
 | Target | Header name, single cookie name, or query parameter name |
 | Value Template | Any text with placeholders, for example `Bearer {{auth.accessToken}}`. The editable dropdown suggests `{{auth.key}}` for every produced key, and `Bearer {{auth.key}}` for keys named like a token. |
 | Mode | `OVERRIDE` replaces an existing value, `APPEND` adds another, `SKIP_IF_PRESENT` keeps the request's own value. |
@@ -99,6 +99,12 @@ Columns: **Enabled**, **Location**, **Target**, **Value Template**, **Mode**.
 Right-click the table for presets: **Add Bearer header** (`Authorization: Bearer {{auth.accessToken}}`), **Add session cookie** (`SESSION={{auth.sessionId}}`), **Add CSRF header** (`X-CSRF-Token: {{auth.csrfToken}}`) and **Generate from flow**, which adds the Bearer/Cookie/CSRF suggestions derived from the selected flows without replacing existing rules. Always review the generated names.
 
 For the example: one rule `HEADER / Authorization / Bearer {{auth.accessToken}} / OVERRIDE`.
+
+**Per-user AWS SigV4.** Right-click → **Add AWS SigV4 signing…** adds an `AWS_SIGV4` row; the form starts with `accessKey={{credentials.accessKey}}` and `secretKey={{credentials.secretKey}}` (add a Session token such as `{{auth.sessionToken}}` if the login flow extracts one). Change it later with **Edit AWS SigV4 signing…**; Target and Mode are unused. Each Auth Profile supplies its own `accessKey`/`secretKey` credentials, so Alice signs with Alice's keys. It signs linked Session Handler traffic (a bound profile signs as the bound user) and Access Testing runs, always as the last change to the request. A row whose placeholders do not resolve is skipped: Session Handler reports the session as unavailable, Access Testing warns and sends unsigned.
+
+### Live extract
+
+Use the **Live extract** tab when the server rotates a cookie or token in ordinary responses. Each row is **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** and **Save to auth.** (the key). The rules run on every response the Session Handler handles for a linked user of this provider, after the Failure rules, and store a match as `auth.<key>` of that user, so `{{auth.<key>}}` injection sends the new value on the next request. No match or an empty value keeps the old value; a response to a request sent before a re-login is ignored. Access Testing runs do not use Live extract. Right-click for **Add rule**, **Add header rule**, **Add JSON path rule**.
 
 Provider injection rules apply to target and live traffic only. They are **not** applied to the steps of the provider's own login, refresh, validate or keep-alive flows; those steps need their own Flowise inject rules.
 
