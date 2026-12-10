@@ -25,7 +25,7 @@ Mọi chỉnh sửa được lưu ngay. Theo dõi dòng trạng thái: `Not save
 | Login | Policy của provider (login/refresh/validate) | **Auth flow:** một flow Flowise |
 | Hết hạn | Expiry / State TTL của provider | **TTL (s):** ở tab General (`0` = không hết hạn) |
 | Injection | Injection rule của provider + Headers/Cookies của profile, tự động | **Injection** rule cục bộ dùng `{{session.key}}` |
-| Extract từ live traffic | Không cấu hình được (tab bị ẩn) | **Extraction** rule cục bộ ghi vào session state |
+| Extract từ live traffic | Không có (tab ẩn, không có rule cục bộ) | **Extraction** rule cục bộ ghi vào session state |
 | Login lại khi mất session | **Failure** rule + **Target retry** của provider | **Live re-login on failure match:** policy + Failure Rules ở tab General |
 | Keep-alive | **Keep-alive flow** của provider | Scheduler chạy lại auth flow |
 
@@ -51,7 +51,7 @@ X-Corestra-User: Alice
 
 Corestra chọn profile Alice, inject `Authorization`/cookie của cô ấy theo rule của provider, và bỏ `X-Corestra-User` trước khi gửi.
 
-Bạn không cần injection rule trên Session Profile: rule của provider chạy tự động. Profile linked còn rule cục bộ từ phiên bản cũ sẽ hiển thị chúng ở chế độ chỉ đọc kèm ghi chú; chúng vẫn chạy sau rule của provider, và **Remove local rules** sẽ xóa chúng.
+Bạn không cần injection rule trên Session Profile: rule của provider chạy tự động. Profile linked không giữ rule cục bộ: chuyển profile sang **Linked Auth Profile** sẽ xoá rule Injection/Extraction cục bộ (có hỏi xác nhận), rule cục bộ do bản cũ lưu trên profile linked bị bỏ khi mở project. Muốn inject gì cho từng user thì cấu hình trong Auth Provider / Auth Profile.
 
 **Clear state** trên profile linked xóa auth state dùng chung của actor (giữ credentials). Xóa Auth Profile vẫn giữ Session Profile; ô Auth Profile khi đó hiển thị `Missing Auth Profile`.
 
@@ -200,11 +200,29 @@ Cách sửa:
 
 Corestra cũng đăng ký session-handling action của Burp tên **Corestra: run prerequisite flows**. Trong session handling rules của Burp, thêm action "Invoke a Burp extension" và chọn nó; mọi flow đang bật có tick **Register as session-handling prerequisite** sẽ chạy trước request (lỗi không chặn request). Request gốc không bị sửa; flow tác động qua các request của chính nó. Đa số cấu hình không cần cách này; Session Profile đơn giản hơn.
 
+## Bind profile sang session của user khác
+
+Dùng để test bằng user khác mà không cấu hình lại profile luôn bật (vd. **General**, linked `admin`):
+
+1. Chuột phải **General** trong danh sách profile → **Bind to session…**.
+2. Chọn một linked profile khác, vd. **Alice** (profile tạo cho Auth Profile Alice; có thể đang tắt).
+3. Danh sách hiện `General  → Alice` và `Alice  ← General`; banner phía trên editor ghi rõ đang bind, kèm nút **Unbind**.
+
+Khi đang bind, General vẫn quyết định request nào thuộc nó (scope của chính nó), nhưng mỗi request được xử lý y như của Alice: injection của provider theo Alice, giá trị `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}`, login khi cần, re-login khi mất session, cập nhật state. State của General không bị đụng, nên **Unbind** (chuột phải hoặc nút trên banner) quay về ngay, không cần **Run auth now**. Trên profile đích, nút là **Release**, tháo mọi bind trỏ vào nó.
+
+- Chỉ profile linked Auth Profile; một bước (đích không được bind tiếp, profile đang bind không làm đích được); nhiều profile có thể cùng một đích. Danh sách chọn làm mờ profile không hợp lệ và ghi lý do.
+- Đích đang tắt vẫn dùng được (kể cả scheduler/keep-alive) khi có profile đang bật bind vào nó.
+- Chỉ giữ lúc Burp chạy: không lưu vào project, mất khi unload/restart. Xoá profile hoặc chuyển sang standalone thì bind tự tháo.
+- Ghi chú bind hiện cạnh tên ở mọi nơi: danh sách và banner này, **Ctrl+Alt+S**, lựa chọn **Send with session…**, **Ctrl+Alt+H**, **Ctrl+Alt+V**, chip actor và lựa chọn session của Manual Testing.
+- Request đã chuẩn bị xong lúc bind/tháo bind vẫn gửi bằng session cũ.
+- Session dùng chung: re-login do traffic qua General làm mới state Auth Profile Alice cho cả Access Testing và Manual Testing.
+- Manual Testing không cho chạy hai actor rơi vào cùng một session (actor scoped khi General → Alice cùng actor cố định Alice). Access Testing không đi qua Session Handler nên không bị ảnh hưởng.
+
 ## Giới hạn và lưu ý
 
 - **Add profile** tạo `New Profile` ở trạng thái **đang bật**, scope `BURP_TARGET_SCOPE` và liên kết với Auth Profile đang bật đầu tiên. Nó có thể inject vào traffic trong scope ngay lập tức; bỏ tick **Enabled** trong lúc cấu hình.
 - Với profile linked, provider injection áp cho mọi tool; rule của provider không có bộ lọc tool.
-- Profile linked không thêm được Injection/Extraction rule cục bộ mới trên UI; chỉ còn rule cũ (chỉ đọc).
+- Profile linked không giữ Injection/Extraction rule cục bộ, nên Session Handler chưa ký AWS SigV4 theo từng actor.
 - Profile **General** (Burp target scope) chỉ được dùng khi không có profile đang bật nào khác khớp; kiểm tra nó khi thấy injection ngoài dự kiến.
 - Chỉ `X-Corestra-User` bị bỏ trước khi gửi. Các header chọn session khác bạn đưa vào scope (ví dụ `X-User`) sẽ đến server.
 - Traffic từ extension khác bị bỏ qua trừ khi session binding của Auto Trigger bắt nó; traffic của chính Corestra không bao giờ được xử lý.

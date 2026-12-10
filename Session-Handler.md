@@ -25,7 +25,7 @@ Every edit saves immediately. Watch the status text: `Not saved: ...` means the 
 | Login | Provider policy (login/refresh/validate) | **Auth flow:** one Flowise flow |
 | Expiry | Provider expiry / State TTL | **TTL (s):** on the General tab (`0` = never expires) |
 | Injection | Provider injection rules + profile Headers/Cookies, automatically | Local **Injection** rules using `{{session.key}}` |
-| Live extraction | Not configurable (tab hidden) | Local **Extraction** rules into session state |
+| Live extraction | None (tab hidden; no local rules) | Local **Extraction** rules into session state |
 | Live re-login | Provider **Failure** rules + **Target retry** | **Live re-login on failure match:** policy + Failure Rules on General |
 | Keep-alive | Provider **Keep-alive flow** | Scheduler re-runs the auth flow |
 
@@ -51,7 +51,7 @@ X-Corestra-User: Alice
 
 Corestra selects the Alice profile, injects her `Authorization`/cookies from the provider rules, and removes `X-Corestra-User` before sending.
 
-You do not need injection rules on the Session Profile: the provider's rules run automatically. A linked profile that still has local rules from an older version shows them read-only with a note; they still run after the provider rules, and **Remove local rules** deletes them.
+You do not need injection rules on the Session Profile: the provider's rules run automatically. Linked profiles keep no local rules: switching a profile to **Linked Auth Profile** deletes its local Injection/Extraction rules after a confirmation, and local rules saved on linked profiles by older versions are dropped when the project loads. Put per-user injection in the Auth Provider / Auth Profile.
 
 **Clear state** on a linked profile clears the actor's shared auth state (credentials are kept). Deleting the Auth Profile keeps the Session Profile; its Auth Profile field then shows `Missing Auth Profile`.
 
@@ -200,11 +200,29 @@ Also make the provider's success rule depend on a logged-in marker, not just `20
 
 Corestra also registers the Burp session-handling action **Corestra: run prerequisite flows**. In Burp's session handling rules, add the action "Invoke a Burp extension" and pick it; every enabled flow with **Register as session-handling prerequisite** ticked runs before the request (failures do not block the request). The base request is not modified; flows act through their own sends. Most setups do not need this; Session Profiles are simpler.
 
+## Bind a profile to another user's session
+
+Use this to test as another user without reconfiguring the always-on profile (for example **General**, linked to `admin`):
+
+1. Right-click **General** in the profile list → **Bind to session…**.
+2. Pick another linked profile, e.g. **Alice** (the profile created for the Alice Auth Profile; it may be off).
+3. The list shows `General  → Alice` and `Alice  ← General`; a banner above the editor says what is bound, with **Unbind**.
+
+While bound, General still decides which requests it handles (its own scope), but each of them is processed exactly as Alice's: Alice's provider injection, `{{auth.*}}`/`{{credentials.*}}`/`{{session.*}}` values, on-demand login, live re-login and state updates. General's own state is not touched, so **Unbind** (right-click or the banner button) returns to it at once, without **Run auth now**. On a target, the button reads **Release** and removes every bind pointing at it.
+
+- Only profiles linked to an Auth Profile; one hop (a target cannot be bound, a bound profile cannot be a target); several profiles may share one target. The picker greys out profiles that are not allowed and says why.
+- A disabled target works (scheduler and keep-alive included) while an enabled profile is bound to it.
+- Runtime only: not saved in the project, gone after unload or a Burp restart. Deleting a profile or switching it to standalone removes its binds.
+- The bind shows next to the name everywhere: this list and banner, **Ctrl+Alt+S**, **Send with session…** choices, **Ctrl+Alt+H**, **Ctrl+Alt+V**, Manual Testing actor chips and session choices.
+- Requests already prepared when you bind or unbind finish with the session they were prepared with.
+- The session is shared: a re-login caused by traffic through General refreshes Alice's Auth Profile state for Access Testing and Manual Testing too.
+- Manual Testing refuses to run two actors that end up on one session (a scoped actor while General → Alice plus an actor fixed on Alice). Access Testing never goes through Session Handler and is unaffected.
+
 ## Limits and gotchas
 
 - **Add profile** creates `New Profile` already **enabled**, scoped to `BURP_TARGET_SCOPE` and linked to the first enabled Auth Profile. It can start injecting into in-scope traffic immediately; untick **Enabled** while configuring.
 - For linked profiles, provider injection applies to every tool; there is no tool filter on provider rules.
-- Linked profiles cannot get new local Injection/Extraction rules in the UI; only legacy rules remain (read-only).
+- Linked profiles never keep local Injection/Extraction rules, so per-actor AWS SigV4 signing is not available in Session Handler.
 - The **General** profile (Burp target scope) is used only when no other enabled profile matches; check it when you see unexpected injection.
 - Only `X-Corestra-User` is stripped before sending. Other selector headers you put in scope (for example `X-User`) reach the server.
 - Traffic from other extensions is ignored unless an Auto Trigger session binding captures it; Corestra's own traffic is never processed.
