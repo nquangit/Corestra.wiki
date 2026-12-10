@@ -73,7 +73,7 @@ Editor kiểm tra các lỗi nhập hay gặp trên rule đang bật: `RESPONSE_
 | `RETRY_CURRENT_STEP` | Số lần thử thêm, 0-10 (mặc định 1) | Gửi lại step này từ template đã lưu, với biến như trước khi chạy step. |
 | `RETRY_FLOW_FROM_START` | Số lần thử thêm, 0-10 (mặc định 1) | Chạy lại flow từ step đầu tiên đang bật, với biến ban đầu của lần chạy. |
 | `BREAK_FLOW` | (không có) | Dừng flow và báo thành công. |
-| `TRIGGER_FLOW` | Một flow (dropdown) | Chạy flow đó với bản sao biến hiện tại. Thành công thì biến của nó được gộp lại; thất bại thì flow cha thất bại. |
+| `TRIGGER_FLOW` | Một flow (dropdown) | Chạy flow đó với bản sao biến hiện tại. Thành công thì biến của nó được gộp lại; thất bại thì flow cha thất bại với thông báo `Triggered flow 'tên' failed: lý do`, trong đó lý do là lỗi của chính flow con (kèm tên step bị lỗi). Lần chạy của flow con có entry riêng trong Flow Log. |
 
 Giới hạn: mỗi action retry đếm số lần riêng trong một lần chạy; `0` nghĩa là "không gửi lại". Hết lượt thì flow thất bại với `Retry ... limit reached (N); last response status: ...` hoặc loại lỗi cuối cùng. Flow được trigger lồng nhau tối đa 5 cấp; flow đang chạy trong chuỗi không thể bị trigger lại (phát hiện vòng lặp). Flow đích đã bị xoá hiện `(missing flow)`.
 

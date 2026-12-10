@@ -53,6 +53,7 @@ Các tab xuất hiện theo thứ tự sau:
 | **Parameters** | Thu thập wordlist theo nhóm từ traffic, export, quét lại Proxy history đã lưu. | [Parameters và wordlist](VI-Parameters-and-Wordlists) |
 | **Watch** | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
 | **Global Retry** | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
+| **Errors** | Lỗi runtime của mọi tính năng trong một danh sách, chỉ giữ trong bộ nhớ. | [Errors](VI-Errors) |
 | **Project** | Thông tin project, HTTP send mode, import/export, cài đặt extension và phím tắt, theo dõi scheduler, dọn dữ liệu. | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
 
 Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.

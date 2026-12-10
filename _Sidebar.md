@@ -4,6 +4,7 @@
 - [Getting Started](Getting-Started) · [VI](VI-Getting-Started)
 - [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) · [VI](VI-Project-Settings-and-Hotkeys)
 - [Troubleshooting](Troubleshooting) · [VI](VI-Troubleshooting)
+- [Errors](Errors) · [VI](VI-Errors)
 
 **Flowise**
 - [Flows and Steps](Flowise-Flows-and-Steps) · [VI](VI-Flowise-Flows-and-Steps)

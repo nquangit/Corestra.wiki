@@ -73,7 +73,7 @@ The editor checks common mistakes on enabled rules: `RESPONSE_STATUS EQUALS 403,
 | `RETRY_CURRENT_STEP` | Additional attempts, 0-10 (default 1) | Re-sends this step from its stored template with the variables from before the step. |
 | `RETRY_FLOW_FROM_START` | Additional attempts, 0-10 (default 1) | Restarts the flow at the first enabled step with the run's initial variables. |
 | `BREAK_FLOW` | (none) | Stops the flow and reports success. |
-| `TRIGGER_FLOW` | A flow (dropdown) | Runs that flow with a copy of the current variables. On success its variables are merged back; on failure the parent flow fails. |
+| `TRIGGER_FLOW` | A flow (dropdown) | Runs that flow with a copy of the current variables. On success its variables are merged back; on failure the parent flow fails with `Triggered flow 'name' failed: reason`, where the reason is the child's own error (including the failing step's name). The child run has its own Flow Log entries. |
 
 Limits: each retry action counts its own attempts during one run; `0` means "do not resend". When attempts are exhausted the flow fails with `Retry ... limit reached (N); last response status: ...` or the last failure type. Triggered flows can nest up to 5 flows deep; a flow that is already running in the chain cannot be triggered again (cycle detection). A deleted target flow shows `(missing flow)`.
 

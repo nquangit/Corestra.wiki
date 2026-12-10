@@ -167,7 +167,7 @@ Content-Type: application/json
 
 To avoid typing names, press **Ctrl+Alt+V** in the request editor (or right-click **Corestra > Insert session variable**). The picker lists the variables of the session that already matches the request, with a short value preview (first 8 characters, TOTP with its live code; the `{{runtime.*}}` templates sit in a **Runtime values ›** sub-list); when no session matches yet it lists every profile's variables. The pick is inserted at the caret or replaces the selected text.
 
-- A placeholder the session does not have is sent unchanged and listed in **Extensions > Corestra > Errors**. Other `{{...}}` text (outside `auth`, `credentials`, `session`, `data`) is never touched.
+- A placeholder the session does not have is sent unchanged and listed in the Corestra [Errors](Errors) tab and in **Extensions > Corestra > Errors**. Other `{{...}}` text (outside `auth`, `credentials`, `session`, `data`) is never touched.
 - Requests no session handles are not rendered.
 - Repeater keeps showing your template; the rendered request that was actually sent is in **Logger**.
 - `{{data.*}}` (Data Profiles) is not filled in here.

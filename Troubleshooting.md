@@ -2,14 +2,20 @@
 
 # Troubleshooting
 
-Symptom-to-fix tables for every Corestra feature. Start with the extension log, find your symptom in the section for the feature, then follow the link for the full setup.
+Symptom-to-fix tables for every Corestra feature. Start with the Corestra **Errors** tab (or Burp's extension log), find your symptom in the section for the feature, then follow the link for the full setup.
+
+## Start with the Errors tab
+
+Open **Corestra > Errors**. It collects runtime errors from every feature in one table: failed Flowise, Manual Testing and auth/setup runs, stopped Auto Trigger requests, Session Handler problems, Global Retry resend failures, Watch probe errors, refused hotkeys and saved data that could not be read. Filter by **Area** or **Search**, then select a row to read the full message. Messages name flows, steps, profiles and providers, never internal IDs. See [Errors](Errors).
+
+The same messages still go to Burp's extension log, which also holds load failures.
 
 ## Read the extension log
 
 1. In Burp open **Extensions > Installed** and select **Corestra**.
 2. The lower pane has two tabs:
    - **Output**: the version line printed on load (`Corestra 0.3.3`, or `Corestra dev` for a local build) and the update notice.
-   - **Errors**: everything Corestra reports while it works on live traffic, plus load failures (Java stack traces).
+   - **Errors**: everything Corestra reports while it works on live traffic, plus load failures (Java stack traces). This is Burp's error output, not the Corestra **Errors** tab.
 3. Messages to look for in **Errors**:
 
 | Message starts with | Source | Meaning |
@@ -21,7 +27,7 @@ Symptom-to-fix tables for every Corestra feature. Start with the extension log, 
 | `Corestra retry [profile]:` | Global Retry | What a retry rule did: which rule matched, whether the response was replaced. |
 | `Corestra: Burp did not register hotkey ...` / `Corestra: could not register hotkey ...` | Hotkeys | Burp refused a hotkey, usually a clash with another shortcut. |
 
-Flow runs started from the UI report their result in the Flowise **Execution** sub-tab and **Flow Log**, not in the extension log. A long error summary is truncated in the panel; hover over it to see the complete text.
+Flow runs started from the UI report their result in the Flowise **Execution** sub-tab and **Flow Log**, not in the extension log; a failed run is also listed in the Corestra **Errors** tab. Use **Last run** above the response editor to see the last response of a step without leaving the editor. A long error summary is truncated in the panel; hover over it to see the complete text.
 
 ## Install, hotkeys and UI
 
@@ -143,12 +149,14 @@ Details: [Access Testing Overview](Access-Testing-Overview), [Access Testing: Fl
 
 ## Limits and gotchas
 
-- Only messages from live-traffic handlers and hotkey registration go to **Errors**; UI-started runs report in their own panels.
+- Burp's extension **Errors** output only gets messages from live-traffic handlers and hotkey registration; UI-started runs report in their own panels and in the Corestra **Errors** tab.
+- The Corestra **Errors** tab keeps the newest 2,000 rows in memory only. It is empty after the extension reloads; copy what you need before that.
 - Corestra never retries or replays a request on its own unless a rule you configured says so (flow conditions, Session Handler re-login resend, Global Retry).
 - When a problem involves several features at once, disable Auto Trigger, Global Retry and extra Session Handler profiles, reproduce with one feature, then turn them back on one by one.
 
 ## See also
 
+- [Errors](Errors)
 - [Getting Started](Getting-Started)
 - [Project Settings and Hotkeys](Project-Settings-and-Hotkeys)
 - [Flowise: Conditions and Errors](Flowise-Conditions-and-Errors)

@@ -53,6 +53,7 @@ The tabs appear in this order:
 | **Parameters** | Collect categorized wordlists from traffic, export them, rescan saved Proxy history. | [Parameters and Wordlists](Parameters-and-Wordlists) |
 | **Watch** | Before/after state checks around Repeater requests (for example the balance after a transfer). | [Watch](Watch) |
 | **Global Retry** | Retry rate-limited or WAF-blocked responses on live Proxy, Repeater, Intruder and Scanner traffic. | [Global Retry](Global-Retry) |
+| **Errors** | Runtime errors from every feature in one list, kept in memory. | [Errors](Errors) |
 | **Project** | Project details, HTTP send mode, import/export, extension settings and hotkeys, scheduler monitor, data cleanup. | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
 
 Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, and, in an editable request editor, **Add session selection header** and **Select session**.

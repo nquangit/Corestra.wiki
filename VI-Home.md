@@ -12,6 +12,7 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | --- | --- |
 | Cài Corestra và làm quen các tab | [Bắt đầu nhanh](VI-Getting-Started) |
 | Nối các request: login → lấy token → gọi API | [Flow và step](VI-Flowise-Flows-and-Steps), rồi [Extract và Inject](VI-Flowise-Extract-and-Inject) |
+| Thêm header hoặc rule cho mọi step, đặt biến mặc định | [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định) |
 | Hash, encode hoặc biến đổi giá trị trước khi gửi | [Giá trị và Transform](VI-Flowise-Values-and-Transforms) |
 | Retry, sleep, dừng hoặc rẽ nhánh khi step lỗi | [Điều kiện và lỗi](VI-Flowise-Conditions-and-Errors) |
 | Tự chạy flow khi Repeater/Scanner gửi request | [Auto Trigger](VI-Auto-Trigger) |
@@ -24,6 +25,7 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Tạo wordlist từ chính traffic của target | [Parameters và Wordlist](VI-Parameters-and-Wordlists) |
 | Kiểm tra request Repeater đã thay đổi gì (số dư, tồn kho) bằng probe trước/sau | [Watch](VI-Watch) |
 | Đổi send mode, phím tắt, export project | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
+| Xem mọi lỗi runtime ở một chỗ | [Errors](VI-Errors) |
 | Xử lý khi có gì đó không chạy | [Xử lý sự cố](VI-Troubleshooting) |
 
 ## Tải về

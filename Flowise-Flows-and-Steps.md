@@ -15,9 +15,9 @@ Open **Corestra > Flowise**.
 
 | Area | What it holds |
 | --- | --- |
-| Flow tabs (top) | One tab per flow. **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
-| Step list (left) | The flow's requests in execution order, with enable checkbox, badges and live run state. |
-| **Editor / Flow Log** toggle | **Editor** shows the selected step's request and stored response; **Flow Log** shows what was actually sent and received. **Send via** sits at the right of this strip. |
+| Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
+| Step list (left) | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then the flow's requests in execution order, with enable checkbox, badges and live run state. |
+| **Editor / Flow Log** toggle | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Flow Log** shows everything that was actually sent and received. **Send via** sits at the right of this strip. |
 | Detail sub-tabs (bottom) | **Rules**, **Conditions & Actions**, **Execution**, **Auto Trigger Flow**, **Aggregation**, **Notes**, all for the selected step (or flow). |
 
 ## Create a flow
@@ -85,8 +85,40 @@ Right-click a flow tab:
 | **Copy to Manual Testing** | Creates an editable copy in [Manual Testing](Manual-Testing). No traffic is sent. |
 | **Add Flow as Access Target**, **Add Flow Last Step as Matrix Target**, **Create Templates from Flow Steps** | Create disabled Access Testing objects; see [Access Testing Flow Targets](Access-Testing-Flow-Targets). |
 | **Create Auth Provider from Flow…** | Opens the Add Auth Provider dialog with this flow as Login Flow; see [Authentication](Authentication). |
+| **Add to group ▸** / **Remove from group** | Put the flow in a new or existing flow group, or take it out (next section). |
 | **Change Color** | Tab colour. |
 | **Delete…** | Delete the flow (confirmation). |
+
+## Group flows on the tab strip
+
+Group related flows the way Burp Repeater groups its tabs:
+
+1. Right-click a flow tab > **Add to group ▸ New group…** and type a name, or pick an existing group from the same submenu.
+2. The group shows as a coloured label before its tabs, and its flows take the group's colour.
+3. Click the label to collapse or expand the group. A collapsed group still shows the flow you are working on.
+4. Right-click the label for **Rename…**, **Expand/Collapse**, **Change Color** and **Ungroup** (the flows stay, only the group goes).
+
+A flow belongs to one group at most; **Remove from group** takes it out. **Duplicate** keeps the copy in the same group, and a group disappears when its last flow is removed. Groups are saved in the Burp project and in **Export Project**, not in a single-flow export. They only arrange tabs: there is no "run group".
+
+## Flow settings: shared rules and default variables
+
+The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Select it and the step editor area is replaced by two tabs. The row cannot be dragged or deleted. Manual Testing flows have the same row.
+
+**Header & rules** tab:
+
+- **Shared inject rules** run on every step, *before* the step's own inject rules. When a step has its own enabled rule with the same target and selector (header names ignore case), the step's rule wins and the shared one is skipped on that step. Example: `User-Agent: MyApp/5.2` for the whole flow, or `Authorization: Bearer {{auth.accessToken}}` on every step except the login.
+- **Shared extract rules** run on every step's response, *after* the step's own extractors. A step extractor that writes the same variable wins. Example: pick up the latest CSRF token from the `XSRF-TOKEN` cookie after every request.
+- Right-click the table for **Add** / **Edit** (also double-click or Enter), **Exclude steps…** (a checklist of steps; untick the steps that should skip the rule, listed in the **Skips steps** column), **Copy rule(s) to clipboard** / **Paste rules** (the same rule clipboard as the step tables, see [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard)), **Duplicate**, **Remove** and **Clear all**. The **On** checkbox enables or disables a rule.
+- A step's **Rules** sub-tab shows a read-only line "From Flow settings: …" with the shared rules that apply to that step.
+- [`REQUEST_REMOVE_HEADER`](Flowise-Extract-and-Inject#inject-targets) is handy here, for example to drop `If-None-Match` or `Accept-Encoding` from every request.
+
+**Default variables** tab: a `key = value` table, edited in the cells. These are the starting values of every run, usable in rules (`{{device}}`) and Manual Testing templates. Priority, lowest first:
+
+`default variable < Run Context or Manual Testing lane value (non-blank) < value extracted during the run`
+
+Blank keys are ignored; with duplicate keys the first one counts.
+
+Flow settings apply on every path that runs the flow: **Run Flow** / **Run Step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
 
 ## Change a stored request
 
@@ -128,12 +160,22 @@ Results:
 
 **Run Step** does not run earlier steps, so variables those steps would extract must be supplied in **Run Context…**. Use **Run Flow** when steps depend on each other. **Run Step** also runs a disabled step, which is handy for testing it before enabling it.
 
+## See the last sent request and last run response
+
+The editors show the stored **Template** request and **Saved** response by default. To see what a run actually did with the selected step, without leaving the editor:
+
+1. Above the request editor, switch **Template** to **Last sent**: the newest request of this step kept in the Flow Log, after injection and session handling.
+2. Above the response editor, switch **Saved** to **Last run**: the response to that request.
+3. A label shows when it was sent, for example `Sent 12:41:08 · 200 · 184 ms` (with `· failed: …` when the step failed). `No run of this step yet` means the Flow Log has no entry for it; `Not retained (over the Flow Log size limit)` means the exchange was too large to keep.
+
+These views are read-only: nothing is rendered, sent or saved, and the stored request and response are not changed. The choice stays while you switch steps or flows, and the view refreshes when a new Flow Log entry arrives. Because they read the Flow Log, they are empty after **Clear log** or a reload.
+
 ## Inspect traffic in the Flow Log
 
 Click **Flow Log** on the **Editor / Flow Log** strip.
 
 - The table lists exchanges: **Time**, **Flow**, **Request**, **Step**, **Status**, **Code**. Select one to see **Actual request sent** and **Response received**, side by side or stacked.
-- **Filter:** searches the log. **All flows (incl. child flows)** includes flows started by Trigger flow actions.
+- **Filter:** searches the log. **All flows (incl. child flows)** includes flows started by Trigger flow actions: every triggered child run gets its own entries, so you can open the child's steps when it fails.
 - **Clear log** empties it; this does not reset variables.
 - The log keeps up to 1,000 exchanges and 32 MiB of raw HTTP; older entries are evicted. An oversized exchange keeps its metadata with a "payload omitted" marker. The log lives in memory only.
 
@@ -167,7 +209,8 @@ Alice's account page on `app.example.com` needs a login token.
 ## Limits and gotchas
 
 - Steps can only be created by capturing requests; the Flowise editors are read-only.
-- The stored response is the one captured with the request. Running the flow does not replace it; actual responses are in the Execution table and Flow Log.
+- The stored response is the one captured with the request. Running the flow does not replace it; actual responses are in the Execution table, the Flow Log and the **Last run** view.
+- Error messages name steps, not internal IDs. Two steps with the same name are told apart by position, for example `Login (#2)`. Failed runs are also listed in the [Errors](Errors) tab.
 - A step "succeeds" when any HTTP response arrives. HTTP 403 or 500 is still `OK`; use condition/action rules to react to status codes.
 - Flowise sends pass through the Session Handler like Proxy traffic: an enabled Session Profile whose scope matches the request can inject its session. See [Session Handler](Session-Handler).
 - `Content-Length` is recalculated for every generated request after injection; an explicitly framed body that becomes empty is sent with `Content-Length: 0`.

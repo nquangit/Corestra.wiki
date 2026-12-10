@@ -173,7 +173,7 @@ Cơ chế bảo vệ:
 - Sau một lần xác thực lại thất bại, các lần thử mới chờ 30 giây, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản.
 - Trang lỗi không bao giờ được dùng làm nguồn cho extraction rule.
 - Lần gửi lại đi thẳng (không qua Proxy Pipeline) và là traffic của Corestra, nên Session Handler và Auto Trigger không xử lý lại. History hiển thị request gốc; công cụ nhận response của lần gửi lại.
-- Kết quả ghi vào **Extensions > Corestra > Errors**.
+- Kết quả ghi vào tab [Errors](VI-Errors) của Corestra (area **Session**) và vào **Extensions > Corestra > Errors**.
 
 Global Retry chạy trước Session Handler, nên response báo mất session sau khi retry vẫn kích hoạt login lại. Xem [Global Retry](VI-Global-Retry).
 

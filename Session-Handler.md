@@ -173,7 +173,7 @@ Safeguards:
 - After a failed re-authentication, new attempts wait 30 seconds, so Intruder or Scanner cannot hammer the login endpoint or lock the account.
 - A failure page is never used as a source for extraction rules.
 - The resend goes directly (not through Proxy Pipeline) and is Corestra traffic, so Session Handler and Auto Trigger do not process it again. History shows the original request; the tool gets the resent response.
-- Results go to **Extensions > Corestra > Errors**.
+- Results go to the Corestra [Errors](Errors) tab (area **Session**) and to **Extensions > Corestra > Errors**.
 
 Global Retry runs before the Session Handler, so a session-lost response after retries still triggers re-login. See [Global Retry](Global-Retry).
 

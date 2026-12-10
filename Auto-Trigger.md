@@ -154,7 +154,7 @@ Output `token` from step 1 is usable as `token` or `auth.token` in later steps (
 - When a prerequisite has a retry action, prerequisite runs of that flow are serialised: other payloads wait during Sleep and retry. This slows scans but avoids hammering a rate-limited endpoint.
 - A failure before the live request drops it (Burp may show an aborted or empty response). Prerequisites already sent are not undone. After the live request, a failure stops only downstream steps.
 - Downstream steps wait for the live response for at most 5 minutes; after that the pending run is discarded.
-- Errors appear in **Extensions > Corestra > Errors** as `Auto-trigger stopped [flow / step] [messageId=N]: reason`, naming the missing keys and the producing step. Injection errors describe the body shape (method, Content-Type, size), never its content.
+- Errors appear in the Corestra [Errors](Errors) tab (area **Auto Trigger**) and in **Extensions > Corestra > Errors** as `Auto-trigger stopped [flow / step] [messageId=N]: reason`, naming the missing keys and the producing step. Injection errors describe the body shape (method, Content-Type, size), never its content.
 - Profile selections store only IDs. A flow exported alone does not carry profiles; reselect them after import. Projects without bindings open with **None**.
 
 ## See also

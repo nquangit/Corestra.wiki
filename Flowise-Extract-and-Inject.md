@@ -131,6 +131,7 @@ Candidates cover cookies, headers, JSON fields (nested and array values use `poi
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Java regex | Replaces matches in `request-line CRLF headers CRLF CRLF body`, so it can rewrite a path segment, method, any header or the body. The blank-line separator must survive, otherwise the rule is skipped. |
 | `REQUEST_RAW_BODY_APPEND` | (none) | Appends the value to the body. |
 | `REQUEST_RAW_BODY_REPLACE` | (none) | Replaces the whole body. |
+| `REQUEST_REMOVE_HEADER` | Header name | Removes every request header with that name (case-insensitive). Takes no value, so the value fields are hidden. Typical as a shared [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) rule, for example to drop `If-None-Match` or `Accept-Encoding`. |
 | `REQUEST_AWS_SIGV4` | (none; AWS fields instead) | Signs the request with AWS Signature V4: Access key, Secret key, optional Session token (use `{{credentials.*}}`), Region, Service, Signed headers (`all` or a `;` list), Payload `signed`/`unsigned`, **Send X-Amz-Content-Sha256** (default on for `s3`). Always runs after the other inject rules of the request; sets `X-Amz-Date`, `X-Amz-Security-Token`, `Authorization`. Also available in standalone Session Handler profiles. Details: [AWS SigV4 guide](https://github.com/nquangit/Corestra/blob/main/guides/AWS_SIGV4.md). |
 
 For both regex targets, `STATIC` and `TEMPLATE` values use Java replacement syntax (`$1` refers to a group); `VARIABLE` and `INTERACTIVE` values are inserted literally, so captured values containing `$` or `\` are safe.
@@ -157,6 +158,30 @@ Template syntax, `{{totp:key}}` and transforms are covered in [Values and Transf
 | `SKIP_IF_PRESENT` | Leaves an existing header, adds if missing | Same idea | Same idea | Skips if the field already has a non-null value |
 
 Use `OVERWRITE` whenever the request must carry the fresh value.
+
+## Copy rules to other steps or through the clipboard
+
+Works in both rule tables: Flowise **Rules** and Manual Testing **Extract / Inject Rules**. Select several rules with Ctrl+click or Shift+click; **Edit** still opens one rule, **Delete** removes every selected rule.
+
+**Copy to other steps of the flow**
+
+1. Right-click the selected rules > **Copy rule(s) to steps…**.
+2. The dialog lists the rules being copied, **All steps (except source)** and a checklist of the flow's other steps. Tick the targets.
+3. Choose what happens when a target step already has a rule with the same target + selector (inject; header names ignore case) or the same target variable (extract): **Skip that rule** (default), **Replace the existing rule**, or **Add anyway as "(copy)"**.
+4. A preview line such as `Adds to 3 steps, skips 1 on 1 step (Get orders)` follows your choices. **OK** applies everything at once.
+
+Copies get new IDs and keep the source rule's Enabled flag; a name already used in the target step gets `(copy)`. This is also the way to add one rule to every step. For a rule that should always apply to the whole flow, a shared rule in [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) is simpler to maintain.
+
+**Copy and paste through the clipboard**
+
+- **Copy rule(s) to clipboard** (**Ctrl+Alt+C**) writes the selected rules as readable JSON, `{"corestra": "rules", "version": 1, "extract": […], "inject": […]}`, without IDs and with non-ASCII text kept as is. Keep it in your notes or send it to a teammate.
+- **Paste rules** (**Ctrl+V**, also on an empty table) adds them to the selected step. The Extract table takes only `extract`, the Inject table only `inject` (the rest is reported), and the step list takes both.
+- On the step list, right-click a request > **Copy all rules of step** / **Paste rules**; the same keys work while the list has focus.
+- Paste accepts a leading BOM or a ```` ```json ```` block and ignores unknown fields. Every valid rule is added; invalid ones are listed by name with the reason. Text that is not valid JSON (for example curly quotes “ ” added by Word or Slack) is rejected with its line and column, and nothing is added.
+- Values are copied as they are. When an inject rule holds a `STATIC` literal or an AWS SigV4 block, Corestra asks before putting it on the clipboard.
+- The keys work only while a rule table or the step list has focus, so Burp's own editors keep their Ctrl+V.
+
+**Right-click menus** are grouped by kind, with separators and a thin coloured bar on the left: Create (blue: Add…, Duplicate), Edit (plain text: Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste (purple), Run/Send (green: Run, breakpoints), Suggest/convert (amber: Suggest…, Auto-extract…, Analyze & apply, Convert/Promote to Access) and Delete (red text on a light red background: Remove, Delete…, Clear all…). The colours have light and dark variants; if a Burp theme ignores menu text colours, the bars and separators still show the groups.
 
 ## Variables and where they come from
 
@@ -201,7 +226,7 @@ Flow `Accounts - Read` on `app.example.com`: step 1 `POST /api/login` returns `{
 - A failed extraction does not fail the step; the variable is simply not set (or keeps its earlier value). Use a `VARIABLE NOT_EXISTS` condition if you need to stop.
 - An extractor cannot feed an inject rule of the same step.
 - Conditions and injection use the same JSON selector as extraction (see "One JSON selector everywhere"); the JSONPath results mode exists only for extraction.
-- `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT` and `REQUEST_RAW_BODY_APPEND` cannot be used as session-binding injections (see [Auto Trigger](Auto-Trigger)).
+- `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT`, `REQUEST_RAW_BODY_APPEND` and `REQUEST_REMOVE_HEADER` cannot be used as session-binding injections (see [Auto Trigger](Auto-Trigger)).
 - `totp` is refused in extract rules; use it only when injecting.
 
 ## See also

@@ -12,6 +12,7 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | --- | --- |
 | Install Corestra and learn the tabs | [Getting Started](Getting-Started) |
 | Chain requests: login → get token → call API | [Flows and Steps](Flowise-Flows-and-Steps), then [Extract and Inject](Flowise-Extract-and-Inject) |
+| Add a header or rule to every step, set default variables | [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) |
 | Hash, encode or reshape a value before sending it | [Values and Transforms](Flowise-Values-and-Transforms) |
 | Retry, sleep, break or branch when a step fails | [Conditions and Errors](Flowise-Conditions-and-Errors) |
 | Run a flow automatically when Repeater/Scanner sends a request | [Auto Trigger](Auto-Trigger) |
@@ -24,6 +25,7 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Build wordlists from the target's own traffic | [Parameters and Wordlists](Parameters-and-Wordlists) |
 | Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |
 | Change send mode, hotkeys, export the project | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
+| See every runtime error in one place | [Errors](Errors) |
 | Fix something that does not work | [Troubleshooting](Troubleshooting) |
 
 ## Download

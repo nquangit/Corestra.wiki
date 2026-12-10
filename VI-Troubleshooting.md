@@ -2,14 +2,20 @@
 
 # Xử lý sự cố
 
-Bảng tra từ hiện tượng tới cách sửa cho mọi tính năng của Corestra. Bắt đầu từ log của extension, tìm hiện tượng trong phần của tính năng tương ứng, rồi theo link để xem cách cấu hình đầy đủ.
+Bảng tra từ hiện tượng tới cách sửa cho mọi tính năng của Corestra. Bắt đầu từ tab **Errors** của Corestra (hoặc log của extension trong Burp), tìm hiện tượng trong phần của tính năng tương ứng, rồi theo link để xem cách cấu hình đầy đủ.
+
+## Bắt đầu từ tab Errors
+
+Mở **Corestra > Errors**. Tab này gom lỗi runtime của mọi tính năng vào một bảng: lần chạy Flowise, Manual Testing và flow auth/setup thất bại, request Auto Trigger bị dừng, sự cố của Session Handler, lỗi gửi lại của Global Retry, lỗi probe của Watch, phím tắt bị Burp từ chối và dữ liệu đã lưu không đọc được. Lọc theo **Area** hoặc ô **Search**, rồi chọn một dòng để đọc toàn văn thông báo. Thông báo gọi flow, step, profile và provider bằng tên, không bao giờ hiện ID nội bộ. Xem [Errors](VI-Errors).
+
+Các thông báo này vẫn được ghi vào log extension của Burp như trước; log đó còn chứa cả lỗi khi load.
 
 ## Đọc log của extension
 
 1. Trong Burp mở **Extensions > Installed** và chọn **Corestra**.
 2. Khung bên dưới có hai tab:
    - **Output**: dòng phiên bản in ra khi load (`Corestra 0.3.3`, hoặc `Corestra dev` với bản build local) và thông báo cập nhật.
-   - **Errors**: mọi thứ Corestra báo khi xử lý traffic thật, cùng lỗi khi load (stack trace Java).
+   - **Errors**: mọi thứ Corestra báo khi xử lý traffic thật, cùng lỗi khi load (stack trace Java). Đây là output lỗi của Burp, không phải tab **Errors** của Corestra.
 3. Các thông báo cần chú ý trong **Errors**:
 
 | Thông báo bắt đầu bằng | Nguồn | Ý nghĩa |
@@ -21,7 +27,7 @@ Bảng tra từ hiện tượng tới cách sửa cho mọi tính năng của Co
 | `Corestra retry [profile]:` | Global Retry | Retry rule đã làm gì: rule nào khớp, response có được thay hay không. |
 | `Corestra: Burp did not register hotkey ...` / `Corestra: could not register hotkey ...` | Phím tắt | Burp từ chối một phím tắt, thường do trùng phím tắt khác. |
 
-Lần chạy flow khởi động từ UI báo kết quả trong tab con **Execution** và **Flow Log** của Flowise, không ghi vào log của extension. Tóm tắt lỗi dài bị cắt trong panel; rê chuột lên để xem toàn bộ.
+Lần chạy flow khởi động từ UI báo kết quả trong tab con **Execution** và **Flow Log** của Flowise, không ghi vào log của extension; lần chạy thất bại cũng được liệt kê trong tab **Errors** của Corestra. Muốn xem response gần nhất của một step mà không rời editor, chọn **Last run** phía trên response editor. Tóm tắt lỗi dài bị cắt trong panel; rê chuột lên để xem toàn bộ.
 
 ## Cài đặt, phím tắt và UI
 
@@ -143,12 +149,14 @@ Chi tiết: [Tổng quan Access Testing](VI-Access-Testing-Overview), [Access Te
 
 ## Giới hạn và lưu ý
 
-- Chỉ thông báo từ các handler xử lý traffic thật và từ việc đăng ký phím tắt mới vào **Errors**; lần chạy khởi động từ UI báo kết quả trong panel riêng.
+- Output **Errors** của Burp chỉ nhận thông báo từ các handler xử lý traffic thật và từ việc đăng ký phím tắt; lần chạy khởi động từ UI báo kết quả trong panel riêng và trong tab **Errors** của Corestra.
+- Tab **Errors** của Corestra chỉ giữ 2.000 dòng mới nhất trong bộ nhớ và trống lại sau khi extension được load lại; hãy copy những gì cần giữ trước đó.
 - Corestra không tự retry hay gửi lại request trừ khi một rule bạn cấu hình yêu cầu (condition của flow, gửi lại sau khi Session Handler login lại, Global Retry).
 - Khi sự cố liên quan nhiều tính năng cùng lúc, tắt Auto Trigger, Global Retry và các Session Handler profile thừa, tái hiện với một tính năng, rồi bật lại từng cái.
 
 ## Xem thêm
 
+- [Errors](VI-Errors)
 - [Bắt đầu](VI-Getting-Started)
 - [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys)
 - [Flowise: Condition và lỗi](VI-Flowise-Conditions-and-Errors)

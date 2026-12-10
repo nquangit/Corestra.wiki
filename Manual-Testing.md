@@ -26,7 +26,7 @@ Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FL
 ## The workspace
 
 - Toolbar: run icons (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**; applied on OK).
-- Left sidebar: the **Flows** pane on top (**Filter flows…**; **Ctrl+Alt+P** opens a quick flow switcher anywhere in the tab; right-click for **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; double-click or F2 renames; drag to reorder), and below it the request list with **Run progress** and **+**. Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
+- Left sidebar: the **Flows** pane on top (**Filter flows…**; **Ctrl+Alt+P** opens a quick flow switcher anywhere in the tab; right-click for **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; double-click or F2 renames; drag to reorder), and below it the request list with **Run progress** and **+**. The pinned **⚙ Flow settings** row at the top of the request list holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
 - Right: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor; below them the tabs **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** and **Watch**.
 - **Editor / Flow Log** toggle above the right side switches between editing and the run log; **Send via** sits at the right end of that strip, as in Flowise.
 
@@ -98,6 +98,7 @@ The **Variables** tab holds the runtime values for the current manual flow.
 - Right-click: **Add variable**, **Copy placeholder** (Ctrl+C copies `{{key}}`), **Copy value** (Ctrl+Shift+C), **Remove**, **Clear all…**. While a cell is being edited, Ctrl+C copies the selected text as usual.
 - **Auth profile** / **Data profile** (double-click the actor chip; the first line of the tab describes the selected actor): pick an enabled profile to load `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` and `data.*` values. This loads stored values; it does not log in. Data profiles are listed only if they have no owner or belong to the chosen Auth profile. Changing a profile replaces the keys the old one loaded and keeps rows you added. The choice is remembered per actor of each manual flow (only profile and session IDs are saved) and reloaded after **Reset runtime**; a deleted or disabled profile shows `(missing)` / `(disabled)`.
 - **Earlier steps extract:** under the table lists variables that enabled earlier steps will extract but that have no row yet. Type `{{name}}` directly, or add a row with the same key to set a test value.
+- Default variables from **⚙ Flow settings** are the starting values of every run. A non-blank lane value wins over a default, and a value extracted during the run wins over both.
 
 Extractors update **Variables** after each run, and you can edit values before the next run. Each manual flow has its own runtime variables; to keep an independent variant, copy it into another manual flow.
 
@@ -264,7 +265,15 @@ Transforms on VARIABLE values are kept in the placeholder when they can be expre
 
 Regex replacements, interactive input, templates with complex transforms and other mutations that cannot be converted safely stay as **retained** rules in **Extract / Inject Rules**; so do the rules after them, to keep the order. A dialog lists them after the copy. Retained rules run **after** the template and can overwrite what you typed.
 
-To pause retained rules, untick **Apply inject rules for this request** in **Extract / Inject Rules**; tick it again to run the rules whose **Enabled** is on. The checkbox does not change individual Enabled flags, does not stop inline templates, extractors or session injection, is saved per request in the manual flow (duplicate, export/import and reopen included), and is locked during a run. New requests and older projects default to applying inject rules.
+To pause retained rules, untick **Apply inject rules for this request** in **Extract / Inject Rules**; tick it again to run the rules whose **Enabled** is on. The checkbox does not change individual Enabled flags, does not stop inline templates, extractors or session injection, is saved per request in the manual flow (duplicate, export/import and reopen included), and is locked during a run. New requests and older projects default to applying inject rules. An unticked request also skips the flow's shared inject rules.
+
+## Shared rules and default variables
+
+Select the pinned **⚙ Flow settings** row at the top of the request list to set, for the whole manual flow, inject and extract rules that apply to every request and default variables for every run. It works exactly as in Flowise; see [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables). A request's own rule with the same target and selector (or extractor of the same variable) wins over the shared one.
+
+## Copy rules between requests
+
+In **Extract / Inject Rules**, select one or more rules and right-click > **Copy rule(s) to steps…** to copy them to other requests of the flow, or use **Ctrl+Alt+C** / **Ctrl+V** to copy and paste them as JSON through the clipboard (also on the request list: **Copy all rules of step** / **Paste rules**). The request editor is saved first. Details: [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard).
 
 ## Suggest extractors from a response
 
@@ -290,7 +299,7 @@ Do not convert a binary response with `bodyToString` before base64. See [Flowise
 
 ## Limits and gotchas
 
-- Saved in the Burp project (separately from Flowise flows) and in project export/import: manual flows, request templates, rules, step order, send-mode overrides and the inject-rule checkbox. Sanitized / exclude-secrets exports apply to manual flows too.
+- Saved in the Burp project (separately from Flowise flows) and in project export/import: manual flows, request templates, rules, step order, send-mode overrides, the inject-rule checkbox and **⚙ Flow settings** (shared rules, excluded steps, default variables). Sanitized / exclude-secrets exports apply to manual flows too.
 - Also saved in the project: actors (name, Auth/Data profile and session IDs), Compare marks and notes, Compare ignore rules.
 - Runtime only (lost on reload): variables, session binding, run progress, rendered requests, breakpoints and Flow Log.
 - **Clean Burp Project Data** removes manual flows. Cleanup and import are blocked while a manual run is active.

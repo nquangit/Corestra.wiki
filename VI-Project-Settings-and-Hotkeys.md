@@ -123,7 +123,18 @@ Các quy tắc được kiểm tra khi bấm **Apply**:
 - Sau đó đúng một phím: chữ cái, chữ số, hoặc `F1` tới `F24`. Không phân biệt hoa thường; `ctrl+alt+f` được lưu thành `Ctrl+Alt+F`.
 - Bốn phím tắt phải khác nhau.
 
-Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab **Errors** của extension. Hãy chọn tổ hợp khác.
+Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab [Errors](VI-Errors) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
+
+### Phím copy và paste rule
+
+Hai phím cố định dùng trên bảng rule (**Rules** của Flowise, **Extract / Inject Rules** của Manual Testing, tab **Header & rules** của Flow settings) và trên danh sách step, chỉ khi một trong các vùng đó đang được focus:
+
+| Phím | Tác dụng |
+|---|---|
+| `Ctrl+Alt+C` | **Copy rule(s) to clipboard**: copy các rule đang chọn (ở danh sách step là mọi rule của step đang chọn) dưới dạng JSON. |
+| `Ctrl+V` | **Paste rules** từ clipboard vào step đang chọn (hoặc vào Flow settings). |
+
+Hai phím này không chỉnh được trên tab Project, và editor của Burp vẫn giữ Ctrl+V của nó. Chi tiết: [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard).
 
 ## Theo dõi scheduler job
 

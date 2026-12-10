@@ -123,7 +123,18 @@ Rules checked on **Apply**:
 - Then exactly one key: a letter, a digit, or `F1` to `F24`. Case does not matter; `ctrl+alt+f` is saved as `Ctrl+Alt+F`.
 - All four hotkeys must be different.
 
-If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the extension **Errors** tab. Pick another combination.
+If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Errors](Errors) tab (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
+
+### Rule copy and paste keys
+
+Two fixed keys work on rule tables (Flowise **Rules**, Manual Testing **Extract / Inject Rules**, the **Header & rules** tab of Flow settings) and on the step list, only while one of them has focus:
+
+| Key | What it does |
+|---|---|
+| `Ctrl+Alt+C` | **Copy rule(s) to clipboard**: the selected rules (on the step list, all rules of the selected step) as JSON. |
+| `Ctrl+V` | **Paste rules** from the clipboard into the selected step (or into Flow settings). |
+
+They are not configurable on the Project tab, and Burp's own editors keep their Ctrl+V. Details: [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard).
 
 ## Monitor scheduler jobs
 

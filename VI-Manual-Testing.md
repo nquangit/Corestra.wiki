@@ -26,7 +26,7 @@ Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW**
 ## Bố cục workspace
 
 - Toolbar: các icon chạy (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**; áp dụng khi bấm OK).
-- Sidebar trái: ngăn **Flows** ở trên (**Filter flows…**; **Ctrl+Alt+P** mở bộ chuyển flow nhanh ở bất kỳ đâu trong tab; chuột phải có **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; nháy đúp hoặc F2 để đổi tên; kéo thả để sắp xếp), bên dưới là danh sách request với **Run progress** và **+**. Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
+- Sidebar trái: ngăn **Flows** ở trên (**Filter flows…**; **Ctrl+Alt+P** mở bộ chuyển flow nhanh ở bất kỳ đâu trong tab; chuột phải có **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; nháy đúp hoặc F2 để đổi tên; kéo thả để sắp xếp), bên dưới là danh sách request với **Run progress** và **+**. Dòng **⚙ Flow settings** ghim ở đầu danh sách request chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
 - Bên phải: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request; bên dưới là các tab **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** và **Watch**.
 - Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy; **Send via** nằm ở đầu phải dải này, giống Flowise.
 
@@ -98,6 +98,7 @@ Tab **Variables** chứa giá trị runtime của manual flow hiện tại.
 - Chuột phải: **Add variable**, **Copy placeholder** (Ctrl+C copy `{{key}}`), **Copy value** (Ctrl+Shift+C), **Remove**, **Clear all…**. Khi đang sửa một ô, Ctrl+C copy phần chữ đang bôi đen như bình thường.
 - **Auth profile** / **Data profile** (nháy đúp chip actor; dòng đầu tab mô tả actor đang chọn): chọn profile đang bật để nạp các giá trị `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` và `data.*`. Đây là nạp giá trị đã lưu, không tự đăng nhập. Data profile chỉ hiện nếu không có owner hoặc thuộc Auth profile đang chọn. Đổi profile sẽ thay các key do profile cũ nạp và giữ các dòng bạn tự thêm. Lựa chọn được nhớ theo từng actor của từng manual flow (chỉ lưu ID profile và session) và nạp lại sau **Reset runtime**; profile đã xoá hoặc tắt hiện `(missing)` / `(disabled)`.
 - **Earlier steps extract:** dưới bảng liệt kê các biến mà step trước đang bật sẽ extract nhưng chưa có dòng. Gõ thẳng `{{name}}`, hoặc thêm dòng cùng key để đặt giá trị thử.
+- Biến mặc định trong **⚙ Flow settings** là giá trị khởi đầu của mỗi lần chạy. Giá trị của lane (khác rỗng) thắng biến mặc định, và giá trị extract trong lần chạy thắng cả hai.
 
 Extractor cập nhật **Variables** sau mỗi lần chạy, và bạn có thể sửa giá trị trước lần chạy tiếp theo. Mỗi manual flow có biến runtime riêng; muốn giữ một biến thể độc lập, hãy chép sang manual flow khác.
 
@@ -264,7 +265,15 @@ Transform của giá trị VARIABLE được giữ trong placeholder khi biểu 
 
 Regex replacement, interactive input, template có transform phức tạp và các thay đổi khác không chuyển an toàn được sẽ ở lại dưới dạng rule **retained** trong **Extract / Inject Rules**; các rule phía sau chúng cũng vậy, để giữ đúng thứ tự. Một hộp thoại liệt kê chúng sau khi chép. Retained rule chạy **sau** template và có thể ghi đè nội dung bạn gõ.
 
-Muốn tạm ngưng retained rule, bỏ tick **Apply inject rules for this request** trong **Extract / Inject Rules**; tick lại để chạy các rule có **Enabled** đang bật. Checkbox không đổi Enabled của từng rule, không dừng template inline, extractor hay session injection, được lưu theo từng request trong manual flow (giữ khi duplicate, export/import và mở lại project), và bị khoá trong lúc chạy. Request mới và project cũ mặc định áp dụng inject rule.
+Muốn tạm ngưng retained rule, bỏ tick **Apply inject rules for this request** trong **Extract / Inject Rules**; tick lại để chạy các rule có **Enabled** đang bật. Checkbox không đổi Enabled của từng rule, không dừng template inline, extractor hay session injection, được lưu theo từng request trong manual flow (giữ khi duplicate, export/import và mở lại project), và bị khoá trong lúc chạy. Request mới và project cũ mặc định áp dụng inject rule. Request đã bỏ tick cũng bỏ qua inject rule dùng chung của flow.
+
+## Rule dùng chung và biến mặc định
+
+Chọn dòng **⚙ Flow settings** ghim ở đầu danh sách request để đặt, cho cả manual flow, các inject/extract rule áp lên mọi request và các biến mặc định cho mỗi lần chạy. Cách dùng giống hệt Flowise; xem [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định). Rule riêng của request cùng target và selector (hoặc extractor ghi cùng biến) được ưu tiên hơn rule chung.
+
+## Copy rule giữa các request
+
+Trong **Extract / Inject Rules**, chọn một hoặc nhiều rule rồi chuột phải > **Copy rule(s) to steps…** để copy sang các request khác của flow, hoặc dùng **Ctrl+Alt+C** / **Ctrl+V** để copy và paste dưới dạng JSON qua clipboard (trên danh sách request cũng có **Copy all rules of step** / **Paste rules**). Nội dung request editor được lưu trước khi copy. Chi tiết: [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard).
 
 ## Gợi ý extractor từ response
 
@@ -290,7 +299,7 @@ Không chuyển response binary qua `bodyToString` trước khi base64. Xem [Flo
 
 ## Giới hạn và lưu ý
 
-- Được lưu trong Burp project (tách khỏi flow Flowise) và trong export/import project: manual flow, template request, rule, thứ tự step, override send mode và checkbox inject rule. Export sanitized / exclude-secrets cũng áp dụng cho manual flow.
+- Được lưu trong Burp project (tách khỏi flow Flowise) và trong export/import project: manual flow, template request, rule, thứ tự step, override send mode, checkbox inject rule và **⚙ Flow settings** (rule dùng chung, step bị loại trừ, biến mặc định). Export sanitized / exclude-secrets cũng áp dụng cho manual flow.
 - Cũng lưu trong project: actor (tên, ID Auth/Data profile và session), mark và ghi chú ở Compare, ignore rules của Compare.
 - Chỉ trong RAM (mất khi reload): biến, session binding, tiến trình chạy, request đã render, breakpoint và Flow Log.
 - **Clean Burp Project Data** xoá cả manual flow. Dọn dẹp và import bị chặn khi đang có lượt chạy manual.

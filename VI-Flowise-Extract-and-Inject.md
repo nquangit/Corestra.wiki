@@ -131,6 +131,7 @@ Mọi nơi chọn giá trị từ JSON đều dùng cùng một bộ chọn: ext
 | `REQUEST_FULL_REGEX_REPLACEMENT` | Regex Java | Thay các match trong `request-line CRLF headers CRLF CRLF body`, nên sửa được một đoạn path, method, header bất kỳ hoặc body. Dòng trống phân cách phải còn nguyên, nếu không rule bị bỏ qua. |
 | `REQUEST_RAW_BODY_APPEND` | (không có) | Nối giá trị vào cuối body. |
 | `REQUEST_RAW_BODY_REPLACE` | (không có) | Thay toàn bộ body. |
+| `REQUEST_REMOVE_HEADER` | Tên header | Xoá mọi header của request có tên này (không phân biệt hoa thường). Không cần giá trị nên các ô giá trị bị ẩn. Hay dùng làm rule chung trong [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định), ví dụ bỏ `If-None-Match` hoặc `Accept-Encoding`. |
 | `REQUEST_AWS_SIGV4` | (không có; dùng các ô AWS) | Ký request bằng AWS Signature V4: Access key, Secret key, Session token tùy chọn (dùng `{{credentials.*}}`), Region, Service, Signed headers (`all` hoặc danh sách `;`), Payload `signed`/`unsigned`, **Send X-Amz-Content-Sha256** (mặc định bật cho `s3`). Luôn chạy sau mọi inject rule khác của request; đặt `X-Amz-Date`, `X-Amz-Security-Token`, `Authorization`. Profile Session Handler standalone cũng dùng được. Chi tiết: [hướng dẫn AWS SigV4](https://github.com/nquangit/Corestra/blob/main/guides/AWS_SIGV4.md). |
 
 Với hai target regex, giá trị `STATIC` và `TEMPLATE` dùng cú pháp replacement của Java (`$1` là group); giá trị `VARIABLE` và `INTERACTIVE` được chèn nguyên văn, nên giá trị capture có `$` hoặc `\` vẫn an toàn.
@@ -157,6 +158,30 @@ Cú pháp template, `{{totp:key}}` và transform được trình bày ở [Giá 
 | `SKIP_IF_PRESENT` | Giữ header có sẵn, thêm nếu chưa có | Tương tự | Tương tự | Bỏ qua nếu field đã có giá trị khác null |
 
 Dùng `OVERWRITE` khi request bắt buộc phải mang giá trị mới.
+
+## Copy rule sang step khác hoặc qua clipboard
+
+Có ở cả hai bảng rule: **Rules** của Flowise và **Extract / Inject Rules** của Manual Testing. Chọn nhiều rule bằng Ctrl+click hoặc Shift+click; **Edit** vẫn chỉ mở một rule, **Delete** xoá mọi rule đang chọn.
+
+**Copy sang các step khác trong flow**
+
+1. Chuột phải các rule đang chọn > **Copy rule(s) to steps…**.
+2. Hộp thoại liệt kê các rule sẽ copy, ô **All steps (except source)** và danh sách các step còn lại của flow. Đánh dấu các step đích.
+3. Chọn cách xử lý khi step đích đã có rule cùng target + selector (inject; tên header không phân biệt hoa thường) hoặc cùng biến đích (extract): **Skip that rule** (mặc định), **Replace the existing rule**, hoặc **Add anyway as "(copy)"**.
+4. Dòng xem trước, ví dụ `Adds to 3 steps, skips 1 on 1 step (Get orders)`, cập nhật theo lựa chọn. **OK** áp dụng tất cả một lần.
+
+Bản copy có ID mới và giữ trạng thái bật/tắt của rule gốc; nếu step đích đã có tên đó thì thêm `(copy)`. Muốn thêm một rule cho mọi step cũng làm theo cách này. Với rule luôn cần áp cho cả flow, dùng rule chung trong [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định) sẽ dễ bảo trì hơn.
+
+**Copy và paste qua clipboard**
+
+- **Copy rule(s) to clipboard** (**Ctrl+Alt+C**) ghi các rule đang chọn ra JSON dễ đọc, `{"corestra": "rules", "version": 1, "extract": […], "inject": […]}`, không có ID, tiếng Việt giữ nguyên. Có thể lưu vào ghi chú hoặc gửi cho đồng đội.
+- **Paste rules** (**Ctrl+V**, dùng được cả khi bảng trống) thêm rule vào step đang chọn. Bảng Extract chỉ nhận phần `extract`, bảng Inject chỉ nhận `inject` (phần còn lại được báo lại), danh sách step nhận cả hai.
+- Ở danh sách step: chuột phải một request > **Copy all rules of step** / **Paste rules**; cùng phím tắt khi danh sách đang được focus.
+- Paste chấp nhận BOM ở đầu hoặc khối ```` ```json ```` và bỏ qua trường lạ. Mọi rule hợp lệ đều được thêm; rule lỗi được liệt kê theo tên kèm lý do. Văn bản không phải JSON hợp lệ (ví dụ ngoặc kép cong “ ” do Word hay Slack tự đổi) bị từ chối, có báo dòng và cột, và không rule nào được thêm.
+- Giá trị được copy nguyên văn. Nếu inject rule chứa giá trị `STATIC` hoặc khối AWS SigV4, Corestra hỏi lại trước khi đưa ra clipboard.
+- Phím tắt chỉ có tác dụng khi bảng rule hoặc danh sách step đang được focus, nên editor của Burp vẫn giữ Ctrl+V của nó.
+
+**Menu chuột phải** được chia nhóm theo loại, cách nhau bằng đường kẻ, có vạch màu mảnh bên trái: Tạo (xanh dương: Add…, Duplicate), Sửa (chữ thường: Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste (tím), Chạy/Gửi (xanh lá: Run, breakpoint), Gợi ý/chuyển đổi (vàng cam: Suggest…, Auto-extract…, Analyze & apply, Convert/Promote sang Access) và Xoá (chữ đỏ trên nền đỏ nhạt: Remove, Delete…, Clear all…). Màu có bản cho giao diện sáng và tối; nếu theme của Burp bỏ qua màu chữ trong menu thì vạch màu và đường kẻ vẫn cho thấy các nhóm.
 
 ## Biến và nguồn của chúng
 
@@ -201,7 +226,7 @@ Flow `Accounts - Read` trên `app.example.com`: step 1 `POST /api/login` trả v
 - Extract thất bại không làm step thất bại; biến đơn giản là không được gán (hoặc giữ giá trị cũ). Dùng condition `VARIABLE NOT_EXISTS` nếu cần dừng.
 - Extractor không thể cấp giá trị cho inject rule của chính step đó.
 - Condition và injection dùng cùng bộ chọn JSON với extract (xem "Một bộ chọn JSON dùng chung"); chế độ JSONPath results chỉ có ở extract.
-- `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT` và `REQUEST_RAW_BODY_APPEND` không dùng được làm injection khi ràng buộc session (xem [Auto Trigger](VI-Auto-Trigger)).
+- `REQUEST_REGEX_REPLACEMENT`, `REQUEST_FULL_REGEX_REPLACEMENT`, `REQUEST_RAW_BODY_APPEND` và `REQUEST_REMOVE_HEADER` không dùng được làm injection khi ràng buộc session (xem [Auto Trigger](VI-Auto-Trigger)).
 - `totp` bị từ chối trong extract rule; chỉ dùng khi inject.
 
 ## Xem thêm
