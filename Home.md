@@ -22,7 +22,6 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Test IDOR / broken access control across users | [Access Testing Overview](Access-Testing-Overview) |
 | Edit and replay requests with variables by hand | [Manual Testing](Manual-Testing) |
 | Survive rate limits and WAF blocks | [Global Retry](Global-Retry) |
-| Build wordlists from the target's own traffic | [Parameters and Wordlists](Parameters-and-Wordlists) |
 | Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |
 | Change send mode, hotkeys, export the project | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
 | See every runtime error in one place | [Errors](Errors) |

@@ -50,7 +50,6 @@ Các tab xuất hiện theo thứ tự sau:
 | **Authentication** | **Auth Providers** (cách login, refresh, validate và inject) và **Auth Profiles** (các actor: Alice, Bob, Admin, Anonymous). | [Authentication](VI-Authentication) |
 | **Session Handler** | Session profile cho toàn project: inject auth vào traffic Burp theo scope, xác thực lại theo lịch hoặc khi mất session. | [Session Handler](VI-Session-Handler) |
 | **Access Testing** | Các tab con **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: dựng và chạy matrix kiểm thử phân quyền. | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
-| **Parameters** | Thu thập wordlist theo nhóm từ traffic, export, quét lại Proxy history đã lưu. | [Parameters và wordlist](VI-Parameters-and-Wordlists) |
 | **Watch** | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
 | **Global Retry** | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
 | **Errors** | Lỗi runtime của mọi tính năng trong một danh sách, chỉ giữ trong bộ nhớ. | [Errors](VI-Errors) |

@@ -50,7 +50,6 @@ The tabs appear in this order:
 | **Authentication** | **Auth Providers** (how to log in, refresh, validate and inject) and **Auth Profiles** (the actors: Alice, Bob, Admin, Anonymous). | [Authentication](Authentication) |
 | **Session Handler** | Project-wide session profiles that inject auth into live Burp traffic by scope, re-authenticate on a schedule or when a session is lost. | [Session Handler](Session-Handler) |
 | **Access Testing** | Sub-tabs **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: build and run authorization test matrices. | [Access Testing Overview](Access-Testing-Overview) |
-| **Parameters** | Collect categorized wordlists from traffic, export them, rescan saved Proxy history. | [Parameters and Wordlists](Parameters-and-Wordlists) |
 | **Watch** | Before/after state checks around Repeater requests (for example the balance after a transfer). | [Watch](Watch) |
 | **Global Retry** | Retry rate-limited or WAF-blocked responses on live Proxy, Repeater, Intruder and Scanner traffic. | [Global Retry](Global-Retry) |
 | **Errors** | Runtime errors from every feature in one list, kept in memory. | [Errors](Errors) |

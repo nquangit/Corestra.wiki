@@ -28,5 +28,4 @@
 **Tools**
 - [Manual Testing](Manual-Testing) · [VI](VI-Manual-Testing)
 - [Global Retry](Global-Retry) · [VI](VI-Global-Retry)
-- [Parameters and Wordlists](Parameters-and-Wordlists) · [VI](VI-Parameters-and-Wordlists)
 - [Watch](Watch) · [VI](VI-Watch)

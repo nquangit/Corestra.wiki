@@ -22,7 +22,6 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Kiểm thử IDOR / lỗi phân quyền giữa nhiều user | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
 | Sửa và gửi lại request có biến bằng tay | [Manual Testing](VI-Manual-Testing) |
 | Vượt qua rate limit và WAF chặn | [Global Retry](VI-Global-Retry) |
-| Tạo wordlist từ chính traffic của target | [Parameters và Wordlist](VI-Parameters-and-Wordlists) |
 | Kiểm tra request Repeater đã thay đổi gì (số dư, tồn kho) bằng probe trước/sau | [Watch](VI-Watch) |
 | Đổi send mode, phím tắt, export project | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
 | Xem mọi lỗi runtime ở một chỗ | [Errors](VI-Errors) |
