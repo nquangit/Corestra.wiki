@@ -110,20 +110,39 @@ Injection rule của provider chỉ áp vào target và live traffic. Chúng **k
 
 ### Success và Failure rule
 
-Các cột: **Enabled**, **Type**, **Expression**, **Expected Value**.
+Các cột: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Ignore case**, và với Failure rule của provider có thêm **Applies to**. Mỗi dòng đọc một thứ trong response rồi so sánh.
 
-| Type | Khớp khi |
+| Type | Đọc | Selector |
+| --- | --- | --- |
+| `STATUS_CODE` | Status code | – |
+| `HEADER` | Giá trị một header của response | Tên header, ví dụ `WWW-Authenticate` |
+| `BODY` | Body của response | – |
+| `JSON_PATH` | Mọi giá trị mà JSON path chọn được trong body | JSON path, ví dụ `$.data.token`, `$.errors[?(@.code=='EXPIRED')]` |
+| `FULL_RESPONSE` | Status line, header và body | – |
+| `BODY_LENGTH` | Độ dài body (ký tự) | – |
+| `VARIABLE` | Giá trị auth flow đã extract (chỉ cho login/refresh/validate/keep-alive) | Tên biến, ví dụ `auth.accessToken` (`auth.` có thể bỏ) |
+
+| Operator | Value |
 | --- | --- |
-| `STATUS_CODE` | Status code bằng giá trị, ví dụ `200` hoặc `401`. |
-| `HEADER_EXISTS` | Response có header được nêu tên. |
-| `BODY_CONTAINS` | Body chứa đoạn text. |
-| `BODY_NOT_CONTAINS` | Body không chứa đoạn text. |
+| `EXISTS` / `NOT_EXISTS` | không cần (header có mặt, JSON path chọn được giá trị, biến đã được extract) |
+| `EQUALS` / `NOT_EQUALS`, `CONTAINS` / `NOT_CONTAINS` | text |
+| `MATCHES_REGEX` | regex tìm ở bất kỳ đâu, ví dụ `^2\d\d$` |
+| `IN` | danh sách cách nhau bởi dấu phẩy, ví dụ `401,403` |
+| `NUMERIC_GT` / `GTE` / `LT` / `LTE` | số, ví dụ status `< 300` |
 
-Cách đánh giá sau một lần chạy login/refresh/validate: flow chạy lỗi luôn là thất bại; tiếp theo, bất kỳ Failure rule đang bật nào khớp đều làm kết quả thất bại; sau đó, nếu có Success rule đang bật thì phải có ít nhất một rule khớp; không có Success rule thì flow chạy thành công được tính là thành công.
+**NOT** đảo kết quả của dòng. **Ignore case** so sánh text và regex không phân biệt hoa thường.
+
+**Group** để kết hợp các dòng. `alone` (0) nghĩa là dòng tự đứng một mình. Các dòng cùng số 1-20 phải **cùng** khớp (AND). Cả bộ rule khớp khi có một dòng đứng riêng hoặc một nhóm khớp trọn (OR). Ví dụ một nhóm success: `AND 1` status `IN 200,201` + `AND 1` `VARIABLE auth.accessToken MATCHES_REGEX ^.+$` + `AND 1` body `NOT_CONTAINS error` (ignore case).
+
+**Applies to** (Failure rule của provider): `ANY` kiểm tra cả response của login/refresh/validate lẫn response target/live, `AUTH_FLOW` chỉ response của flow (ví dụ "Invalid password"), `TARGET` chỉ response target/live (ví dụ `401` khi gọi API). Rule của keep-alive và Session Handler luôn áp cho response của chính chúng.
+
+Cách đánh giá sau một lần chạy login/refresh/validate: flow chạy lỗi luôn là thất bại; tiếp theo, một Failure rule (hoặc nhóm) khớp làm kết quả thất bại; sau đó, nếu có Success rule đang bật thì phải có một dòng hoặc một nhóm khớp; không có Success rule thì flow chạy thành công được tính là thành công. Lý do của lần chạy ghi tên rule quyết định kết quả, ví dụ `status in [401,403]`.
 
 Failure rule cũng được kiểm tra trên response của target (Access Testing, Race) và live response của Session Handler profile dạng linked; policy **Target retry** quyết định bước tiếp theo.
 
-Hãy dùng dấu hiệu thành công chỉ xuất hiện khi đã đăng nhập. Nhiều ứng dụng trả `200` cả cho trang login, nên chỉ `STATUS_CODE = 200` có thể đánh dấu một lần login thất bại là state còn mới. Chỉ dùng `403` làm failure khi ứng dụng thật sự dùng nó cho session hết hạn; nếu không, một lần từ chối quyền hợp lệ sẽ kích hoạt login lại không cần thiết.
+Rule lưu từ phiên bản cũ giữ nguyên ý nghĩa: chúng hiện dưới dạng type mới (`HEADER_EXISTS` → `HEADER EXISTS`, `BODY_CONTAINS` → `BODY CONTAINS`, phân biệt hoa thường) và được lưu nguyên trạng cho tới khi bạn sửa. Rule không đánh giá được (ví dụ regex sai) không bao giờ khớp và được báo trong phần warning của lần chạy.
+
+Hãy dùng dấu hiệu thành công chỉ xuất hiện khi đã đăng nhập. Nhiều ứng dụng trả `200` cả cho trang login, nên chỉ `STATUS_CODE = 200` có thể đánh dấu một lần login thất bại là state còn mới: hãy kết hợp nó với `VARIABLE` hoặc một dấu hiệu trong body trong cùng một nhóm. Chỉ dùng `403` làm failure khi ứng dụng thật sự dùng nó cho session hết hạn; nếu không, một lần từ chối quyền hợp lệ sẽ kích hoạt login lại không cần thiết.
 
 ### Fix auth.\* extractor names
 
@@ -174,7 +193,7 @@ Khi một plan Access Testing đang chạy, việc chỉnh sửa Authentication 
 
 ### Session Handler profile liên kết được tạo sẵn
 
-Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Duplicate** hoặc **Duplicate as blank template**) đồng thời tạo một Session Handler profile **đang tắt** cùng tên (`Alice (2)` nếu tên đã có), liên kết với actor mới, với scope Custom gồm một điều kiện: `HEADER X-Corestra-User` khớp `^Alice$`. Bật nó trong **Session Handler** và gửi request có `X-Corestra-User: Alice` để dùng session của Alice trong Proxy hoặc Repeater. Không tạo gì khi sửa profile, khi import project, hoặc khi đã có Session Profile liên kết Auth Profile đó. Chi tiết ở [Chọn session](VI-Choosing-a-Session).
+Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Duplicate** hoặc **Duplicate as blank template**) đồng thời tạo một Session Handler profile **đang tắt** cùng tên (`Alice (2)` nếu tên đã có), liên kết với actor mới, với scope Custom gồm một điều kiện: `HEADER X-Corestra-User` khớp `^Alice$`. Bật nó trong **Session Handler** và gửi request có `X-Corestra-User: Alice` để dùng session của Alice trong Proxy hoặc Repeater. Không tạo gì khi sửa profile, khi import project, hoặc khi đã có Session Profile liên kết Auth Profile đó. Khi đổi tên Auth Profile sau đó, Session profile này được đổi tên theo và điều kiện `X-Corestra-User` được viết lại, trừ khi bạn đã tự sửa tên hoặc điều kiện. Mỗi Auth Profile chỉ gắn với tối đa một Session profile: danh sách Auth Profile trong Session profile ẩn các profile đã được dùng, liên kết thứ hai bị từ chối (thông báo nêu tên profile đang giữ nó), và **Duplicate** một Session profile có liên kết sẽ cho bản sao không gắn Auth Profile. Chi tiết ở [Chọn session](VI-Choosing-a-Session).
 
 ## Lưu TOTP secret
 
@@ -231,7 +250,7 @@ Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-aliv
 ## Giới hạn và lưu ý
 
 - Provider injection chỉ hỗ trợ `HEADER`, `COOKIE` và `QUERY`. Tài liệu cũ có `BODY_JSON`, `BODY_FORM` hoặc `PATH` sinh cảnh báo và không thay đổi gì. Đặt giá trị auth trong body/path trực tiếp vào Access Template dạng `{{auth.key}}`, hoặc dùng Flow Target với inject rule của Flowise.
-- Outcome rule đánh giá `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` và `JSON_PATH` (Expression = JSON path trong body response, ví dụ `$.data.access_token` hoặc `$.errors[?(@.code=='TOKEN_EXPIRED')]`; Expected Value trống = path tồn tại, có giá trị thì một giá trị được chọn phải bằng nó). `CUSTOM` từ tài liệu cũ hiển thị **Unsupported type** và không được đánh giá.
+- Outcome rule đọc response cuối cùng của flow (và các biến flow đã extract); không chọn được một step trước đó. Hãy dùng rule `VARIABLE` trên giá trị mà step trước đã extract.
 - Target của `COOKIE` là tên một cookie. Mỗi cookie một rule; không bao giờ dùng một rule target `Cookie` chứa cả header.
 - "Produced Auth State" trong Flow Contract là khai báo từ extractor, không chứng minh lần chạy gần nhất đã extract được. Login phải extract đúng key mà refresh dùng (`refresh_token` khác `refreshToken`).
 - Flow login, refresh hay keep-alive có thể giao một phần việc cho flow con qua action `TRIGGER_FLOW`: giá trị extract trong flow con cũng được đưa vào Auth State (những giá trị mới hoặc đã thay đổi so với input của flow). Bản thân input (`credentials.*`, giá trị môi trường, giá trị `auth.*` hiện tại) không được lưu. Rule dùng chung và biến mặc định trong [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định) của flow cũng áp dụng cho các flow này.

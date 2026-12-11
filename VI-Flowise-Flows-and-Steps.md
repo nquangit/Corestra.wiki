@@ -96,9 +96,24 @@ Gom các flow liên quan thành nhóm, giống cách Burp Repeater nhóm tab:
 1. Chuột phải một tab flow > **Add to group ▸ New group…** rồi đặt tên, hoặc chọn một nhóm có sẵn trong cùng submenu.
 2. Nhóm hiện thành một nhãn màu đứng trước các tab của nó, và các flow trong nhóm mang màu của nhóm.
 3. Bấm vào nhãn để thu gọn hoặc mở rộng nhóm. Nhóm đã thu gọn vẫn hiện flow bạn đang làm việc.
-4. Chuột phải nhãn để có **Rename…**, **Expand/Collapse**, **Change Color** và **Ungroup** (chỉ bỏ nhóm, các flow vẫn còn).
+4. Chuột phải nhãn để có **Add flow…**, **Duplicate group**, **Rename…**, **Expand/Collapse**, **Change Color** và **Ungroup** (chỉ bỏ nhóm, các flow vẫn còn).
+   - **Add flow…** mở danh sách có ô tìm kiếm gồm các flow ngoài nhóm (flow đang ở nhóm khác có ghi chú "in <nhóm>"). Flow bạn chọn được chuyển xuống cuối nhóm này.
+   - **Duplicate group** sao chép mọi flow của nhóm, giữ nguyên tên, vào một nhóm mới tên `<tên> (copy)` đặt ngay sau nhóm gốc.
 
-Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó ra khỏi nhóm. **Duplicate** giữ bản sao trong cùng nhóm, và nhóm tự mất khi flow cuối cùng của nó bị gỡ. Nhóm được lưu trong Burp project và trong **Export Project**, không có trong file export một flow. Nhóm chỉ để sắp xếp tab: không có chức năng "chạy cả nhóm".
+**Kéo thả** để sắp xếp flow và nhóm:
+
+| Kéo | Thả lên | Kết quả |
+|---|---|---|
+| Tab flow | Tab flow khác | Nằm trước hoặc sau tab đó (nửa trái hoặc nửa phải) và vào nhóm của tab đó; thả lên tab không thuộc nhóm thì flow ra khỏi nhóm |
+| Tab flow | Nhãn nhóm | Vào nhóm đó, đứng đầu nhóm |
+| Tab flow | **+** | Về cuối dải tab, không thuộc nhóm nào |
+| Nhãn nhóm | Một tab hoặc nhóm khác | Cả nhóm di chuyển ra trước hoặc sau đó |
+
+Một vạch xanh báo chỗ sẽ thả.
+
+**Tên nhóm ở các ô chọn flow.** Ở mọi chỗ chọn hoặc hiện flow theo tên (login/refresh/validate flow của Auth Provider, auth flow của Session Handler, setup/teardown flow của Access Testing, hành động **Trigger flow**, Scheduler, **Send to flow**), flow trong nhóm hiện dạng `nhóm → flow`, ví dụ `dev auth → Login`. Số `#n` chỉ được thêm khi trùng toàn bộ nhãn (cùng tên nhóm và cùng tên flow).
+
+Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó ra khỏi nhóm, còn **Add to group ▸ <nhóm>** thêm nó vào cuối nhóm đó. **Duplicate** giữ bản sao trong cùng nhóm, và nhóm tự mất khi flow cuối cùng của nó bị gỡ. Nhóm được lưu trong Burp project và trong **Export Project**, không có trong file export một flow. Nhóm chỉ để sắp xếp tab: không có chức năng "chạy cả nhóm".
 
 ## Flow settings: rule dùng chung và biến mặc định
 

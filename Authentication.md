@@ -110,20 +110,39 @@ Provider injection rules apply to target and live traffic only. They are **not**
 
 ### Success and Failure rules
 
-Columns: **Enabled**, **Type**, **Expression**, **Expected Value**.
+Columns: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Ignore case**, and for provider Failure rules **Applies to**. Each row reads one thing from the response and compares it.
 
-| Type | Matches when |
+| Type | Reads | Selector |
+| --- | --- | --- |
+| `STATUS_CODE` | The status code | – |
+| `HEADER` | A response header's value | Header name, e.g. `WWW-Authenticate` |
+| `BODY` | The response body | – |
+| `JSON_PATH` | Every value a JSON path selects in the body | JSON path, e.g. `$.data.token`, `$.errors[?(@.code=='EXPIRED')]` |
+| `FULL_RESPONSE` | Status line, headers and body | – |
+| `BODY_LENGTH` | Body length in characters | – |
+| `VARIABLE` | A value the auth flow extracted (login/refresh/validate/keep-alive only) | Variable, e.g. `auth.accessToken` (`auth.` optional) |
+
+| Operator | Value |
 | --- | --- |
-| `STATUS_CODE` | The status code equals the value, for example `200` or `401`. |
-| `HEADER_EXISTS` | The named response header is present. |
-| `BODY_CONTAINS` | The body contains the text. |
-| `BODY_NOT_CONTAINS` | The body does not contain the text. |
+| `EXISTS` / `NOT_EXISTS` | none (header present, JSON path selects something, variable extracted) |
+| `EQUALS` / `NOT_EQUALS`, `CONTAINS` / `NOT_CONTAINS` | text |
+| `MATCHES_REGEX` | regex found anywhere, e.g. `^2\d\d$` |
+| `IN` | comma list, e.g. `401,403` |
+| `NUMERIC_GT` / `GTE` / `LT` / `LTE` | number, e.g. status `< 300` |
 
-How they are evaluated after a login/refresh/validate run: a flow execution failure is always a failure; then any enabled Failure rule that matches makes it a failure; then, if there are enabled Success rules, at least one must match; with no Success rules, a successful flow run counts as success.
+**NOT** inverts the row. **Ignore case** makes text and regex comparisons case-insensitive.
+
+**Group** combines rows. `alone` (0) means the row counts by itself. Rows with the same number 1-20 must **all** match (AND). The rule set matches when any lone row or any whole group matches (OR). Example of a success group: `AND 1` status `IN 200,201` + `AND 1` `VARIABLE auth.accessToken MATCHES_REGEX ^.+$` + `AND 1` body `NOT_CONTAINS error` (ignore case).
+
+**Applies to** (provider Failure rules): `ANY` checks the login/refresh/validate response and target/live responses, `AUTH_FLOW` only the flow's response (e.g. "Invalid password"), `TARGET` only target/live responses (e.g. `401` on an API call). Keep-alive and Session Handler rules always apply to their own responses.
+
+How they are evaluated after a login/refresh/validate run: a flow execution failure is always a failure; then a matching Failure rule (or group) makes it a failure; then, if there are enabled Success rules, one row or group must match; with no Success rules, a successful flow run counts as success. The run reason names the rule that decided, for example `status in [401,403]`.
 
 Failure rules are also checked against target responses (Access Testing, Race) and live responses of linked Session Handler profiles; the **Target retry** policy decides what happens next.
 
-Use a success marker that only appears when logged in. Many applications return `200` for the login page too, so `STATUS_CODE = 200` alone can mark a failed login as fresh. Use `403` as a failure only if the application really uses it for expired sessions; otherwise a correct authorization denial triggers a needless re-login.
+Rules saved by older versions keep their meaning: they open as the new types (`HEADER_EXISTS` → `HEADER EXISTS`, `BODY_CONTAINS` → `BODY CONTAINS`, case-sensitive) and are stored unchanged until you edit them. A rule that cannot be evaluated (for example an invalid regex) never matches and is reported in the run's warnings.
+
+Use a success marker that only appears when logged in. Many applications return `200` for the login page too, so `STATUS_CODE = 200` alone can mark a failed login as fresh: combine it with a `VARIABLE` or body marker in one group. Use `403` as a failure only if the application really uses it for expired sessions; otherwise a correct authorization denial triggers a needless re-login.
 
 ### Fix auth.\* extractor names
 
@@ -174,7 +193,7 @@ While an Access Testing plan is running, Authentication editing is locked and a 
 
 ### Linked Session Handler profile is created for you
 
-Creating a new Auth Profile (from the form, the Flowise credential editor, **Duplicate** or **Duplicate as blank template**) also creates a **disabled** Session Handler profile with the same name (`Alice (2)` if the name is taken), linked to the new actor, with a Custom scope of one condition: `HEADER X-Corestra-User` matching `^Alice$`. Enable it in **Session Handler** and send requests with `X-Corestra-User: Alice` to use Alice's session in Proxy or Repeater. Nothing is created on edits, on project import, or when a Session Profile already links that Auth Profile. Details are in [Choosing a session](Choosing-a-Session).
+Creating a new Auth Profile (from the form, the Flowise credential editor, **Duplicate** or **Duplicate as blank template**) also creates a **disabled** Session Handler profile with the same name (`Alice (2)` if the name is taken), linked to the new actor, with a Custom scope of one condition: `HEADER X-Corestra-User` matching `^Alice$`. Enable it in **Session Handler** and send requests with `X-Corestra-User: Alice` to use Alice's session in Proxy or Repeater. Nothing is created on edits, on project import, or when a Session Profile already links that Auth Profile. Renaming the Auth Profile later renames that Session profile and rewrites its `X-Corestra-User` condition, unless you already changed the name or the condition yourself. An Auth Profile backs at most one Session profile: the Session profile's Auth Profile list hides ones already in use, a second link is refused (the message names the profile that has it), and **Duplicate** of a linked Session profile gives a copy with no Auth Profile. Details are in [Choosing a session](Choosing-a-Session).
 
 ## Store a TOTP secret
 
@@ -231,7 +250,7 @@ When traffic finds the local TTL expired, the auth runtime also tries keep-alive
 ## Limits and gotchas
 
 - Provider injection supports only `HEADER`, `COOKIE` and `QUERY`. Older documents with `BODY_JSON`, `BODY_FORM` or `PATH` produce a warning and change nothing. Put body/path auth values directly in an Access Template as `{{auth.key}}`, or use a Flow Target with Flowise inject rules.
-- Outcome rules evaluate `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` and `JSON_PATH` (Expression = JSON path in the response body, e.g. `$.data.access_token` or `$.errors[?(@.code=='TOKEN_EXPIRED')]`; empty Expected Value = the path exists, otherwise a selected value must equal it). `CUSTOM` from older documents shows **Unsupported type** and is not evaluated.
+- Outcome rules read the final response of the flow (and its extracted variables); they cannot target an earlier step. Use a `VARIABLE` rule on a value an earlier step extracted.
 - `COOKIE` targets are single cookie names. One rule per cookie; never a rule with target `Cookie` holding the whole header.
 - Flow Contract "Produced Auth State" is a declaration from extractors, not proof that the last run extracted them. Login must extract the exact key refresh consumes (`refresh_token` is not `refreshToken`).
 - A login, refresh or keep-alive flow may hand part of the work to a child flow through a `TRIGGER_FLOW` action: values extracted inside the child flow reach Auth State too (anything new or changed compared with the flow's inputs). Inputs themselves (`credentials.*`, environment values, current `auth.*` values) are not stored. Shared rules and default variables from the flow's [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) also apply to these flows.

@@ -161,7 +161,7 @@ Trong lab mà app gửi mã về Mailpit, login flow tự đọc mail được: 
 | Trường hợp | Cách xử lý |
 | --- | --- |
 | Giá trị auth nằm trong JSON body, form field hoặc URL path | Provider injection chỉ làm `HEADER`, `COOKIE`, `QUERY`. Dòng `BODY_JSON`, `BODY_FORM`, `PATH` cũ chỉ cảnh báo. Đặt `{{auth.key}}` trong Access Template, dùng Flow Target với inject rule của Flowise, hoặc thêm local injection rule trong Session Handler (hỗ trợ target form, JSON path và body). |
-| Success/failure dựa trên field JSON hoặc logic tùy biến | Chỉ `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` được chạy. Dùng `BODY_CONTAINS` với một đoạn đặc trưng, ví dụ `"authenticated":true`. |
+| Success/failure dựa trên field JSON hoặc logic tùy biến | Dùng `JSON_PATH` với operator (ví dụ `$.authenticated EQUALS true`), `VARIABLE` trên token đã extract, và nhóm AND để kết hợp nhiều điều kiện. Xem [Success và Failure rule](VI-Authentication#success-và-failure-rule). |
 | OTP theo counter (`otpauth://hotp`) | Không hỗ trợ; nhập mã tương tác (xem [Giá trị và transform](VI-Flowise-Values-and-Transforms)). |
 | CAPTCHA khi login | Không tự động hóa. Đăng nhập tay rồi nhập giá trị nhận được vào profile (provider Manual, hoặc Auth Variables với `MANUAL_ONLY`). |
 

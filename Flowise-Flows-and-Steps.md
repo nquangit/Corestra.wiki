@@ -96,9 +96,24 @@ Group related flows the way Burp Repeater groups its tabs:
 1. Right-click a flow tab > **Add to group ▸ New group…** and type a name, or pick an existing group from the same submenu.
 2. The group shows as a coloured label before its tabs, and its flows take the group's colour.
 3. Click the label to collapse or expand the group. A collapsed group still shows the flow you are working on.
-4. Right-click the label for **Rename…**, **Expand/Collapse**, **Change Color** and **Ungroup** (the flows stay, only the group goes).
+4. Right-click the label for **Add flow…**, **Duplicate group**, **Rename…**, **Expand/Collapse**, **Change Color** and **Ungroup** (the flows stay, only the group goes).
+   - **Add flow…** opens a searchable list of the flows outside the group (a flow already in another group shows "in <group>"). The flow you pick moves to the end of this group.
+   - **Duplicate group** copies every flow of the group, keeping their names, into a new group called `<name> (copy)` placed right after the original.
 
-A flow belongs to one group at most; **Remove from group** takes it out. **Duplicate** keeps the copy in the same group, and a group disappears when its last flow is removed. Groups are saved in the Burp project and in **Export Project**, not in a single-flow export. They only arrange tabs: there is no "run group".
+**Drag and drop** reorders flows and groups:
+
+| Drag | Drop on | Result |
+|---|---|---|
+| A flow tab | Another flow tab | Lands before or after it (left or right half) and joins that tab's group; dropped on an ungrouped tab it leaves its group |
+| A flow tab | A group label | Joins that group as its first flow |
+| A flow tab | **+** | Moves to the end of the strip, ungrouped |
+| A group label | A tab or another group | The whole group moves before or after it |
+
+A blue bar shows where the drop will land.
+
+**Group names in pickers.** Everywhere you pick or see a flow by name (Auth Provider login/refresh/validate flows, Session Handler auth flow, Access Testing setup/teardown flows, **Trigger flow** actions, Scheduler, **Send to flow**), a grouped flow is shown as `group → flow`, for example `dev auth → Login`. A `#n` number is added only when the whole label repeats (same group name and same flow name).
+
+A flow belongs to one group at most; **Remove from group** takes it out, and **Add to group ▸ <group>** adds it at the end of that group. **Duplicate** keeps the copy in the same group, and a group disappears when its last flow is removed. Groups are saved in the Burp project and in **Export Project**, not in a single-flow export. They only arrange tabs: there is no "run group".
 
 ## Flow settings: shared rules and default variables
 

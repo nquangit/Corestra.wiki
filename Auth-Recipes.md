@@ -161,7 +161,7 @@ In a lab where the app sends codes to Mailpit, the login flow can read the mail 
 | Case | Workaround |
 | --- | --- |
 | Auth value in a JSON body, form field or URL path | Provider injection only does `HEADER`, `COOKIE`, `QUERY`. Old `BODY_JSON`, `BODY_FORM`, `PATH` rows only warn. Put `{{auth.key}}` in the Access Template, use a Flow Target with Flowise inject rules, or add a local Session Handler injection rule (it supports form, JSON path and body targets). |
-| Success/failure on a JSON field or custom logic | Only `STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS` run. Use `BODY_CONTAINS` on a distinctive fragment, for example `"authenticated":true`. |
+| Success/failure on a JSON field or custom logic | Use `JSON_PATH` with an operator (e.g. `$.authenticated EQUALS true`), `VARIABLE` on an extracted token, and AND groups to combine checks. See [Success and Failure rules](Authentication#success-and-failure-rules). |
 | Counter-based OTP (`otpauth://hotp`) | Not supported; enter the code interactively (see [Values and transforms](Flowise-Values-and-Transforms)). |
 | CAPTCHA on login | Not automated. Log in manually and type the resulting values into the profile (Manual provider, or Auth Variables with `MANUAL_ONLY`). |
 
