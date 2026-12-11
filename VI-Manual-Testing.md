@@ -200,7 +200,7 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 ## Nhiều actor (lanes)
 
-Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên, session (**default**, **ask once**, **no session** hoặc tên Session profile) và sau lần chạy là ô tổng kết như `3✓ 1✗` (`2/5` khi đang chạy; đỏ khi có request lỗi, xanh khi xong hết). Chip đang chọn được tô đặc màu của actor. Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
+Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên, session (**default**, **ask once**, **no session** hoặc tên Session profile) và sau lần chạy là ô tổng kết như `3✓ 1✗` (`2/5` khi đang chạy; đỏ khi có request lỗi, xanh khi xong hết). Chip đang chọn có tên in đậm và thanh màu cam ở mép dưới. Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
 
 1. Bấm **＋** để thêm actor (tối đa 8). Corestra gợi ý Auth Profile chưa dùng, đặt tên actor theo profile đó (không có thì A1, A2…) và chọn Session profile liên kết nếu profile đó đang bật.
 2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile và session. Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** cho tới khi bạn chọn.

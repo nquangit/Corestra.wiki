@@ -200,7 +200,7 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 ## Multiple actors (lanes)
 
-The toolbar has one chip per actor, after the run buttons: a colour dot, the name, the session (**default**, **ask once**, **no session** or a Session profile name) and, after a run, a summary such as `3✓ 1✗` (`2/5` while running; red when a request failed, green when all are done). The selected chip is filled with the actor's colour. Chips wrap when there are many. A flow with one actor runs exactly as before.
+The toolbar has one chip per actor, after the run buttons: a colour dot, the name, the session (**default**, **ask once**, **no session** or a Session profile name) and, after a run, a summary such as `3✓ 1✗` (`2/5` while running; red when a request failed, green when all are done). The selected chip has a bold name and an orange bar along its bottom edge. Chips wrap when there are many. A flow with one actor runs exactly as before.
 
 1. Click **＋** to add an actor (up to 8). Corestra suggests an unused Auth Profile, names the actor after it (otherwise A1, A2…) and picks its linked Session profile if that profile is enabled.
 2. Double-click a chip (or Enter, or right-click → **Edit actor…**) to set name, Auth Profile, Data Profile and session. Each actor needs its own session: two actors cannot both use default/ask once, or the same Session profile (also counting [bound sessions](Session-Handler)). A new actor whose session would clash starts with **no session** until you choose.
