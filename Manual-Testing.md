@@ -219,7 +219,8 @@ Two actors sharing one TOTP secret wait for each other's fresh code (about 30 s)
 2. Run as usual. At a breakpoint every actor pauses and a dialog shows the variables the next request uses (filters: used only, with/without `auth.*`), one column per actor (with three or more actors, pick the left/right pair in the header).
 3. **→** / **←** copies one value to the other actor, **⇄** swaps one value, **⇄ Swap all** swaps every value shown. You can also edit cells directly; changed cells are highlighted; **Undo changes** restores them.
 4. **Swap sessions**: the two actors use each other's session for the rest of the run (Bob holding Alice's session while keeping Bob's variables).
-5. **Continue** sends the next request, **Skip step** skips it for every actor, **Stop** ends the run.
+5. **Request** tab: the next request of the left/right pair side by side in Burp's HTTP editor (the same pair as the Variables tab; one editor with one actor). It is prepared (variables, inject rules, session) when the tab opens, without sending. Not edited: Continue prepares it again, so TOTP codes, nonces and signatures stay fresh; variable or session changes re-render the tab. Edited by hand (status "● Edited"): Continue sends **exactly that request** for that actor, without applying variables, inject rules or session again (AWS SigV4 rules still re-sign it); a Host header edit does not change where it connects (that is **Target…**). **↺ Re-render** discards the edit. It applies to this send only: the template is unchanged, it is not promoted, and Skip/Stop drop it.
+6. **Continue** sends the next request, **Skip step** skips it for every actor, **Stop** ends the run.
 
 Example: Alice and Bob each create an order up to step 2; a breakpoint on `GET /orders/{{orderId}}`; in the dialog press **⇄** on the `orderId` row, then Continue; each actor reads the other's order and you compare the responses.
 
