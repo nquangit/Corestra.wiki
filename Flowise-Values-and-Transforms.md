@@ -225,7 +225,7 @@ Append transforms to any placeholder with `|`. They run in order after the value
 - Works wherever placeholders work: Repeater requests sent through a session, Manual Testing, Flowise inject templates and Access Testing templates. Every transform in the [reference](#transform-reference) works, including `group:NAME`.
 - Spaces around a transform name are ignored; an argument keeps its spaces (`prefix:Bearer ` ends with a space). Write `\|` for a literal pipe inside an argument.
 - A repeated placeholder shares one base value: `{{runtime.uuid}}` and `{{runtime.uuid|uppercase}}` in one request are the same UUID.
-- A failing or unknown transform is treated like a missing variable: Repeater leaves the placeholder and logs it as unresolved in **Extensions > Corestra > Output**; Flowise and Manual Testing stop with an error naming the variable; Access reports `TRANSFORM_FAILED`. Errors never contain the value.
+- A failing or unknown transform is treated like a missing variable: Repeater leaves the placeholder and logs it as unresolved in the Corestra [Log](Log) tab; Flowise and Manual Testing stop with an error naming the variable; Access reports `TRANSFORM_FAILED`. Errors never contain the value.
 
 ### JSON types: `number`, `bool`, `json`
 

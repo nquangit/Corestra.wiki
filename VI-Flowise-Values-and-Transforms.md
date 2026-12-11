@@ -225,7 +225,7 @@ Nối transform vào bất kỳ placeholder nào bằng dấu `|`. Các transfor
 - Dùng được ở mọi nơi có placeholder: request Repeater gửi qua session, Manual Testing, Inject template của Flowise và template Access Testing. Mọi transform trong bảng cú pháp đều dùng được, kể cả `group:NAME`.
 - Khoảng trắng quanh tên transform được bỏ qua; tham số giữ nguyên khoảng trắng (`prefix:Bearer ` có dấu cách cuối). Cần ký tự `|` trong tham số thì viết `\|`.
 - Placeholder lặp lại dùng chung một giá trị gốc: `{{runtime.uuid}}` và `{{runtime.uuid|uppercase}}` trong cùng request là cùng một UUID.
-- Transform sai tên hoặc lỗi được xử lý như biến thiếu: Repeater để nguyên placeholder và ghi "left unresolved" vào **Extensions > Corestra > Output**; Flowise và Manual Testing dừng, báo lỗi theo tên biến; Access báo `TRANSFORM_FAILED`. Thông báo lỗi không chứa giá trị.
+- Transform sai tên hoặc lỗi được xử lý như biến thiếu: Repeater để nguyên placeholder và ghi "left unresolved" vào tab [Log](VI-Log) của Corestra; Flowise và Manual Testing dừng, báo lỗi theo tên biến; Access báo `TRANSFORM_FAILED`. Thông báo lỗi không chứa giá trị.
 
 ### Ép kiểu JSON: `number`, `bool`, `json`
 

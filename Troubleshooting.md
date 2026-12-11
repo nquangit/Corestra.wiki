@@ -6,7 +6,7 @@ Symptom-to-fix tables for every Corestra feature. Start with the Corestra **Erro
 
 ## Start with the Errors tab
 
-Open **Corestra > Errors**. It collects runtime errors from every feature in one table: failed Flowise, Manual Testing and auth/setup runs, stopped Auto Trigger requests, Session Handler problems, Global Retry resend failures, Watch probe errors, refused hotkeys and saved data that could not be read. Filter by **Area** or **Search**, then select a row to read the full message. Messages name flows, steps, profiles and providers, never internal IDs. See [Errors](Errors).
+Open **Corestra > Errors**. It collects runtime errors from every feature in one table: failed Flowise, Manual Testing and auth/setup runs, stopped Auto Trigger requests, Session Handler problems, Global Retry resend failures, Watch probe errors, refused hotkeys and saved data that could not be read. Filter by **Area** or **Search**, then select a row to read the full message. Messages name flows, steps, profiles and providers, never internal IDs. See [Log](Log).
 
 The same messages still go to Burp's extension log, which also holds load failures.
 
@@ -156,7 +156,7 @@ Details: [Access Testing Overview](Access-Testing-Overview), [Access Testing: Fl
 
 ## See also
 
-- [Errors](Errors)
+- [Log](Log)
 - [Getting Started](Getting-Started)
 - [Project Settings and Hotkeys](Project-Settings-and-Hotkeys)
 - [Flowise: Conditions and Errors](Flowise-Conditions-and-Errors)

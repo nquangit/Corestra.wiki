@@ -225,7 +225,7 @@ Trang tài khoản của Alice trên `app.example.com` cần token đăng nhập
 
 - Step chỉ tạo được bằng cách capture request; editor trong Flowise là chỉ đọc.
 - Response đã lưu là response capture cùng request. Chạy flow không thay nó; response thực tế nằm trong bảng Execution, Flow Log và chế độ xem **Last run**.
-- Thông báo lỗi gọi step bằng tên, không hiện ID nội bộ. Hai step trùng tên được phân biệt bằng vị trí, ví dụ `Login (#2)`. Các lần chạy thất bại cũng được liệt kê trong tab [Errors](VI-Errors).
+- Thông báo lỗi gọi step bằng tên, không hiện ID nội bộ. Hai step trùng tên được phân biệt bằng vị trí, ví dụ `Login (#2)`. Các lần chạy thất bại cũng được liệt kê trong tab [Log](VI-Log).
 - Step "thành công" khi nhận được bất kỳ HTTP response nào. HTTP 403 hay 500 vẫn là `OK`; dùng condition/action rule để xử lý theo status.
 - Request do Flowise gửi đi qua Session Handler giống traffic Proxy: Session Profile đang bật có scope khớp request có thể inject session của nó. Xem [Session Handler](VI-Session-Handler).
 - `Content-Length` được tính lại cho mọi request sinh ra sau khi inject; body được đóng khung rõ ràng mà trở thành rỗng sẽ gửi `Content-Length: 0`.

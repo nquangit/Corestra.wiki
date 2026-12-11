@@ -123,7 +123,7 @@ Các quy tắc được kiểm tra khi bấm **Apply**:
 - Sau đó đúng một phím: chữ cái, chữ số, hoặc `F1` tới `F24`. Không phân biệt hoa thường; `ctrl+alt+f` được lưu thành `Ctrl+Alt+F`.
 - Bốn phím tắt phải khác nhau.
 
-Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab [Errors](VI-Errors) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
+Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab [Log](VI-Log) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
 
 ### Phím copy và paste rule
 

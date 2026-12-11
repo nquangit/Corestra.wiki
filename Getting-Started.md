@@ -52,7 +52,7 @@ The tabs appear in this order:
 | **Access Testing** | Sub-tabs **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: build and run authorization test matrices. | [Access Testing Overview](Access-Testing-Overview) |
 | **Watch** | Before/after state checks around Repeater requests (for example the balance after a transfer). | [Watch](Watch) |
 | **Global Retry** | Retry rate-limited or WAF-blocked responses on live Proxy, Repeater, Intruder and Scanner traffic. | [Global Retry](Global-Retry) |
-| **Errors** | Runtime errors from every feature in one list, kept in memory. | [Errors](Errors) |
+| **Log** | Errors, warnings and what Corestra did at runtime (with trace ids and a debug level), kept in memory. | [Log](Log) |
 | **Project** | Project details, HTTP send mode, import/export, extension settings and hotkeys, scheduler monitor, data cleanup. | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
 
 Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, and, in an editable request editor, **Add session selection header** and **Select session**.

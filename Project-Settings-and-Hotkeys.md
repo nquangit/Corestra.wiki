@@ -123,7 +123,7 @@ Rules checked on **Apply**:
 - Then exactly one key: a letter, a digit, or `F1` to `F24`. Case does not matter; `ctrl+alt+f` is saved as `Ctrl+Alt+F`.
 - All four hotkeys must be different.
 
-If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Errors](Errors) tab (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
+If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Log](Log) tab (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
 
 ### Rule copy and paste keys
 

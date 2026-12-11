@@ -56,6 +56,7 @@ Flow tùy chọn:
 | **Keep-alive flow** | Tùy chọn. Chỉ dùng bởi scheduler của Session Handler và khi TTL cục bộ hết hạn lúc có traffic. **None** giữ hành vi cũ. |
 | **Fallback** | Chạy gì khi state chưa có hoặc đã cũ (bảng bên dưới). |
 | **Target retry** | Làm gì khi response của target hoặc live traffic khớp Failure rule (bảng bên dưới). |
+| **Live resend** | **Methods** và **Never re-login / resend paths (regex)**: Session Handler được phát lại gì trên live traffic sau khi login lại (xem [Live resend](#live-resend)). |
 | **State TTL (s)** | Thời gian tái sử dụng state khi flow không extract expiry. Mặc định 300, khoảng 0 đến 86400. `0` nghĩa là state cũ ngay lập tức, mọi target đều xác thực lại. |
 
 4. Đọc ô **Flow Contract**. Nó liệt kê **Required inputs** (ví dụ `credentials.username`), **Produced Auth State** (từng key extract và dạng `{{auth.key}}`, kèm flow và step sinh ra nó), số **Suggested target rules**, và các dòng `ERROR:` / `WARNING:`. Lỗi ERROR chặn lưu. `}}` đứng một mình trong body JSON lồng nhau (`{"user":{"meta":{}}}`) là chữ thường, không phải placeholder lỗi. Bấm **Refresh analysis** sau khi sửa flow trong Flowise.
@@ -80,6 +81,17 @@ Target retry policy (dùng cho Access Testing, Race run và live traffic của S
 | `REFRESH_AND_RETRY_ONCE` | Refresh, rồi gửi lại request một lần. |
 | `LOGIN_AND_RETRY_ONCE` | Login lại, rồi gửi lại một lần. |
 | `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, thất bại thì login, rồi gửi lại một lần. |
+
+### Live resend
+
+Chỉ áp cho live traffic (Session Handler profile liên kết provider này); Access Testing và Race run không dùng.
+
+| Trường | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| **Methods** | `GET, HEAD, OPTIONS` | Method được gửi lại một lần sau khi login lại. `*` = mọi method. Để trống = không bao giờ gửi lại: vẫn login lại và Burp nhận response gốc. |
+| **Never re-login / resend paths (regex)** | `(?i)(log\|sign)[-_]?(out\|off)\|revoke` | Tìm trong path kèm query. Request khớp không bao giờ kích hoạt login lại và không bao giờ được gửi lại; chèn session vào request này sẽ ghi WARN trong tab [Log](VI-Log). Để trống = tắt. |
+
+Phát lại POST hay logout có thể đổi dữ liệu trên server hoặc giết luôn session vừa lấy. Chỉ thêm `POST` khi app dùng POST cho request đọc (ví dụ GraphQL). **Reset to defaults** đưa hai trường về mặc định. Flow Contract cảnh báo khi **Target retry** khác `NO_RETRY` mà method vượt ngoài GET/HEAD/OPTIONS hoặc regex để trống. Project lưu trước khi có trường này sẽ dùng giá trị mặc định.
 
 Thứ tự expiry: `expiresAt` extract được (Unix epoch milliseconds) được ưu tiên; nếu không có thì `expiresIn` hoặc `expires_in` (số giây tính từ lúc auth flow kết thúc); nếu vẫn không có thì dùng **State TTL (s)**. Sau đó JWT được injection rule dùng có thể rút ngắn thời hạn này, không kéo dài (xem [Session Handler](VI-Session-Handler#đăng-nhập-lại-trước-khi-jwt-hết-hạn)). Đừng extract `jwtClaim:exp` vào `expiresAt`: `exp` tính bằng giây, `expiresAt` bằng mili giây.
 
@@ -254,7 +266,7 @@ Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-aliv
 - Target của `COOKIE` là tên một cookie. Mỗi cookie một rule; không bao giờ dùng một rule target `Cookie` chứa cả header.
 - "Produced Auth State" trong Flow Contract là khai báo từ extractor, không chứng minh lần chạy gần nhất đã extract được. Login phải extract đúng key mà refresh dùng (`refresh_token` khác `refreshToken`).
 - Flow login, refresh hay keep-alive có thể giao một phần việc cho flow con qua action `TRIGGER_FLOW`: giá trị extract trong flow con cũng được đưa vào Auth State (những giá trị mới hoặc đã thay đổi so với input của flow). Bản thân input (`credentials.*`, giá trị môi trường, giá trị `auth.*` hiện tại) không được lưu. Rule dùng chung và biến mặc định trong [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định) của flow cũng áp dụng cho các flow này.
-- Các lần login, setup và xác thực lại theo lịch bị thất bại được liệt kê trong tab [Errors](VI-Errors).
+- Các lần login, setup và xác thực lại theo lịch bị thất bại được liệt kê trong tab [Log](VI-Log).
 - Auth flow chạy ở chế độ bắt buộc: thiếu biến, transform lỗi hay regex không khớp sẽ dừng flow thay vì gửi request login render dở. `CONTINUE_FLOW` không thay đổi điều này, và success rule `200` không biến lỗi thực thi thành thành công.
 - Scheduler keep-alive chạy song song tối đa 4 actor, mỗi actor một lượt maintenance tại một thời điểm; backoff chỉ là trạng thái runtime và bị xóa khi reload extension.
 - Keep-alive giữ session, không giữ form context của ứng dụng. Xem [Session Handler](VI-Session-Handler) cho trường hợp page/processor ID cũ.

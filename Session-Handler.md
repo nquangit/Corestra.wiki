@@ -26,7 +26,7 @@ Every edit saves immediately. Watch the status text: `Not saved: ...` means the 
 | Expiry | Provider expiry / State TTL | **TTL (s):** on the General tab (`0` = never expires) |
 | Injection | Provider injection rules + profile Headers/Cookies, automatically | Local **Injection** rules using `{{session.key}}` |
 | Live extraction | None (tab hidden; no local rules) | Local **Extraction** rules into session state |
-| Live re-login | Provider **Failure** rules + **Target retry** | **Live re-login on failure match:** policy + Failure Rules on General |
+| Live re-login | Provider **Failure** rules + **Target retry** + **Live resend** | **Live re-login on failure match:** policy + Failure Rules + **Live resend:** on General |
 | Keep-alive | Provider **Keep-alive flow** | Scheduler re-runs the auth flow |
 
 Use linked profiles for anything new. Standalone stays for older projects and special session-only flows.
@@ -164,8 +164,9 @@ When the auth flow extracts a JWT (raw or `Bearer <jwt>`) into a variable that a
 
 TTL cannot notice a token revoked early. The Session Handler checks each live response of a profile against conditions you configure; with none, it does nothing.
 
-- **Linked**: the provider's enabled **Failure** rules and its **Target retry**. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` re-authenticate and resend the failed request once with the new session; Burp receives the resent response. `NO_RETRY` leaves it alone.
+- **Linked**: the provider's enabled **Failure** rules and its **Target retry**. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` re-authenticate and may resend the failed request once with the new session; Burp receives the resent response. `NO_RETRY` leaves it alone.
 - **Standalone**: **Live re-login on failure match:** with `LOGIN_AND_RETRY_ONCE` (re-run the auth flow, then resend once) or `NO_RETRY`, plus its own Failure Rules table (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`, `JSON_PATH`).
+- **Live resend** (provider for linked, **Live resend:** row for standalone) decides what may be replayed: only the listed **Methods** (default `GET, HEAD, OPTIONS`) are resent, and a request whose path matches **Never re-login / resend paths** (default logout/signout/revoke) never triggers a re-login. See [Authentication](Authentication#live-resend).
 
 Safeguards:
 
@@ -173,7 +174,7 @@ Safeguards:
 - After a failed re-authentication, new attempts wait 30 seconds, so Intruder or Scanner cannot hammer the login endpoint or lock the account.
 - A failure page is never used as a source for extraction rules.
 - The resend goes directly (not through Proxy Pipeline) and is Corestra traffic, so Session Handler and Auto Trigger do not process it again. History shows the original request; the tool gets the resent response.
-- Results go to the Corestra [Errors](Errors) tab (area **Session**) and to **Extensions > Corestra > Errors**.
+- Every step goes to the Corestra [Log](Log) tab (area **Session**) under the live request's trace `L-<message id>`: the matched Failure rule, the re-login and its auth flow, and whether the request was resent or why not. A Manual Testing lane broken by that re-login names it as the cause.
 
 Global Retry runs before the Session Handler, so a session-lost response after retries still triggers re-login. See [Global Retry](Global-Retry).
 

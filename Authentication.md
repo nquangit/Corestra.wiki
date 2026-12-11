@@ -56,6 +56,7 @@ Optional flows:
 | **Keep-alive flow** | Optional. Used only by the Session Handler scheduler and when local TTL expires on traffic. **None** keeps the old behaviour. |
 | **Fallback** | What to run when the state is missing or stale (table below). |
 | **Target retry** | What to do when a target or live response matches a Failure rule (table below). |
+| **Live resend** | **Methods** and **Never re-login / resend paths (regex)**: what the Session Handler may replay on live traffic after a re-login (see [Live resend](#live-resend)). |
 | **State TTL (s)** | Reuse period when the flows do not extract an expiry. Default 300, range 0 to 86400. `0` means the state is stale immediately, so every target authenticates again. |
 
 4. Read the **Flow Contract** box. It lists **Required inputs** (for example `credentials.username`), **Produced Auth State** (each extracted key and its `{{auth.key}}` form, with the flow and step that produces it), the number of **Suggested target rules**, and `ERROR:` / `WARNING:` lines. Errors block saving. A lone `}}` in a nested JSON body (`{"user":{"meta":{}}}`) is plain text, not a malformed placeholder. Click **Refresh analysis** after changing a flow in Flowise.
@@ -80,6 +81,17 @@ Target retry policies (used by Access Testing, Race runs and live traffic of Ses
 | `REFRESH_AND_RETRY_ONCE` | Refresh, then send the request once more. |
 | `LOGIN_AND_RETRY_ONCE` | Log in again, then send it once more. |
 | `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` | Refresh, fall back to login, then send it once more. |
+
+### Live resend
+
+Live traffic only (Session Handler profiles linked to this provider); Access Testing and Race runs ignore it.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| **Methods** | `GET, HEAD, OPTIONS` | Methods resent once after a live re-login. `*` = every method. Empty = never resend: the re-login still happens and Burp gets the original response. |
+| **Never re-login / resend paths (regex)** | `(?i)(log\|sign)[-_]?(out\|off)\|revoke` | Searched in the path with its query. A matching request never triggers a re-login and is never resent; injecting a session into one logs a WARN in the [Log](Log) tab. Blank = none. |
+
+Replaying a POST or a logout can change server state or end the session you just obtained. Add `POST` only when your reads use it (for example GraphQL). **Reset to defaults** restores both fields. The Flow Contract warns when **Target retry** is not `NO_RETRY` and the methods go beyond GET/HEAD/OPTIONS or the regex is blank. Projects saved before this field existed load the defaults.
 
 Expiry order: an extracted `expiresAt` (Unix epoch milliseconds) wins; otherwise `expiresIn` or `expires_in` (seconds from the end of the auth flow); otherwise **State TTL (s)**. A JWT that an injection rule uses can then shorten this, never extend it (see [Session Handler](Session-Handler#re-authentication-before-a-jwt-expires)). Do not extract `jwtClaim:exp` into `expiresAt`: `exp` is in seconds, `expiresAt` in milliseconds.
 
@@ -254,7 +266,7 @@ When traffic finds the local TTL expired, the auth runtime also tries keep-alive
 - `COOKIE` targets are single cookie names. One rule per cookie; never a rule with target `Cookie` holding the whole header.
 - Flow Contract "Produced Auth State" is a declaration from extractors, not proof that the last run extracted them. Login must extract the exact key refresh consumes (`refresh_token` is not `refreshToken`).
 - A login, refresh or keep-alive flow may hand part of the work to a child flow through a `TRIGGER_FLOW` action: values extracted inside the child flow reach Auth State too (anything new or changed compared with the flow's inputs). Inputs themselves (`credentials.*`, environment values, current `auth.*` values) are not stored. Shared rules and default variables from the flow's [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) also apply to these flows.
-- Failed login, setup and scheduled re-authentication runs are listed in the [Errors](Errors) tab.
+- Failed login, setup and scheduled re-authentication runs are listed in the [Log](Log) tab.
 - Auth flows run in required mode: a missing variable, failed transform or unmatched regex stops the flow instead of sending a half-rendered login. `CONTINUE_FLOW` does not override this, and a `200` success rule cannot turn an execution failure into success.
 - The keep-alive scheduler runs at most 4 actors in parallel, one maintenance per actor at a time; backoff is runtime-only and reset by reloading the extension.
 - Keep-alive keeps the session, not the application's form context. See [Session Handler](Session-Handler) for stale page/processor IDs.

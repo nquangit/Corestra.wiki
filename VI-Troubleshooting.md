@@ -6,7 +6,7 @@ Bảng tra từ hiện tượng tới cách sửa cho mọi tính năng của Co
 
 ## Bắt đầu từ tab Errors
 
-Mở **Corestra > Errors**. Tab này gom lỗi runtime của mọi tính năng vào một bảng: lần chạy Flowise, Manual Testing và flow auth/setup thất bại, request Auto Trigger bị dừng, sự cố của Session Handler, lỗi gửi lại của Global Retry, lỗi probe của Watch, phím tắt bị Burp từ chối và dữ liệu đã lưu không đọc được. Lọc theo **Area** hoặc ô **Search**, rồi chọn một dòng để đọc toàn văn thông báo. Thông báo gọi flow, step, profile và provider bằng tên, không bao giờ hiện ID nội bộ. Xem [Errors](VI-Errors).
+Mở **Corestra > Errors**. Tab này gom lỗi runtime của mọi tính năng vào một bảng: lần chạy Flowise, Manual Testing và flow auth/setup thất bại, request Auto Trigger bị dừng, sự cố của Session Handler, lỗi gửi lại của Global Retry, lỗi probe của Watch, phím tắt bị Burp từ chối và dữ liệu đã lưu không đọc được. Lọc theo **Area** hoặc ô **Search**, rồi chọn một dòng để đọc toàn văn thông báo. Thông báo gọi flow, step, profile và provider bằng tên, không bao giờ hiện ID nội bộ. Xem [Log](VI-Log).
 
 Các thông báo này vẫn được ghi vào log extension của Burp như trước; log đó còn chứa cả lỗi khi load.
 
@@ -156,7 +156,7 @@ Chi tiết: [Tổng quan Access Testing](VI-Access-Testing-Overview), [Access Te
 
 ## Xem thêm
 
-- [Errors](VI-Errors)
+- [Log](VI-Log)
 - [Bắt đầu](VI-Getting-Started)
 - [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys)
 - [Flowise: Condition và lỗi](VI-Flowise-Conditions-and-Errors)

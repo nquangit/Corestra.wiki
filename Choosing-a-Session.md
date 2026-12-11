@@ -139,7 +139,7 @@ A session is offered only when:
 - no authentication or maintenance is running for that profile or actor;
 - every applicable injection rule renders completely from the current state and uses `OVERWRITE` (provider mode `OVERRIDE`). `APPEND` or `SKIP_IF_PRESENT` rules make the profile unavailable, because they could keep or mix the original authentication.
 
-**Cancel**, closing the dialog, Esc, timeout, no usable session, a session that expires while you choose, or an injection failure all **drop** the request. There is no fallback to the original session, another profile, or a login. The reason is in **Extensions > Corestra > Errors**. The popup shares its queue with interactive input prompts, and the timeout includes waiting time.
+**Cancel**, closing the dialog, Esc, timeout, no usable session, a session that expires while you choose, or an injection failure all **drop** the request. There is no fallback to the original session, another profile, or a login. The reason is in the Corestra [Log](Log) tab. The popup shares its queue with interactive input prompts, and the timeout includes waiting time.
 
 The popup never logs in. If no session is offered, check Enabled, **Run Auth Now**, State/TTL, tool filters on local rules, and write strategies.
 
@@ -167,7 +167,7 @@ Content-Type: application/json
 
 To avoid typing names, press **Ctrl+Alt+V** in the request editor (or right-click **Corestra > Insert session variable**). The picker lists the variables of the session that already matches the request, with a short value preview (first 8 characters, TOTP with its live code; the `{{runtime.*}}` templates sit in a **Runtime values ›** sub-list); when no session matches yet it lists every profile's variables. The pick is inserted at the caret or replaces the selected text.
 
-- A placeholder the session does not have is sent unchanged and listed in the Corestra [Errors](Errors) tab and in **Extensions > Corestra > Errors**. Other `{{...}}` text (outside `auth`, `credentials`, `session`, `data`) is never touched.
+- A placeholder the session does not have is sent unchanged and listed in the Corestra [Log](Log) tab. Other `{{...}}` text (outside `auth`, `credentials`, `session`, `data`) is never touched.
 - Requests no session handles are not rendered.
 - Repeater keeps showing your template; the rendered request that was actually sent is in **Logger**.
 - `{{data.*}}` (Data Profiles) is not filled in here.
@@ -188,7 +188,7 @@ Other features choose sessions on their own: Access Testing uses each row's Targ
 
 ## Change the hotkeys
 
-**Project > Extension** has the fields **Add session header (editor)** (default `Ctrl+Alt+H`), **Select session (editor)** (default `Ctrl+Alt+S`) and **Insert session variable (editor)** (default `Ctrl+Alt+V`). Clear a field to disable it. Each Corestra hotkey must be different. If Burp refuses a combination (clash with another shortcut), the reason is logged in **Extensions > Corestra > Errors**; on some Windows layouts Ctrl+Alt behaves as AltGr, so pick other keys. See [Project settings and hotkeys](Project-Settings-and-Hotkeys).
+**Project > Extension** has the fields **Add session header (editor)** (default `Ctrl+Alt+H`), **Select session (editor)** (default `Ctrl+Alt+S`) and **Insert session variable (editor)** (default `Ctrl+Alt+V`). Clear a field to disable it. Each Corestra hotkey must be different. If Burp refuses a combination (clash with another shortcut), the reason is logged in the Corestra [Log](Log) tab; on some Windows layouts Ctrl+Alt behaves as AltGr, so pick other keys. See [Project settings and hotkeys](Project-Settings-and-Hotkeys).
 
 ## Limits and gotchas
 

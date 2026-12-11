@@ -26,7 +26,7 @@ Mọi chỉnh sửa được lưu ngay. Theo dõi dòng trạng thái: `Not save
 | Hết hạn | Expiry / State TTL của provider | **TTL (s):** ở tab General (`0` = không hết hạn) |
 | Injection | Injection rule của provider + Headers/Cookies của profile, tự động | **Injection** rule cục bộ dùng `{{session.key}}` |
 | Extract từ live traffic | Không có (tab ẩn, không có rule cục bộ) | **Extraction** rule cục bộ ghi vào session state |
-| Login lại khi mất session | **Failure** rule + **Target retry** của provider | **Live re-login on failure match:** policy + Failure Rules ở tab General |
+| Login lại khi mất session | **Failure** rule + **Target retry** + **Live resend** của provider | **Live re-login on failure match:** policy + Failure Rules + **Live resend:** ở tab General |
 | Keep-alive | **Keep-alive flow** của provider | Scheduler chạy lại auth flow |
 
 Dùng profile linked cho mọi cấu hình mới. Standalone được giữ cho project cũ và các flow chỉ dành cho session đặc thù.
@@ -164,8 +164,9 @@ Khi auth flow extract được JWT (giá trị thô hoặc `Bearer <jwt>`) vào 
 
 TTL không phát hiện được token bị thu hồi sớm. Session Handler đối chiếu từng live response của profile với điều kiện bạn cấu hình; không có điều kiện thì không làm gì.
 
-- **Linked**: các **Failure** rule đang bật và **Target retry** của provider. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` xác thực lại và gửi lại request lỗi một lần bằng session mới; Burp nhận response của lần gửi lại. `NO_RETRY` giữ nguyên.
+- **Linked**: các **Failure** rule đang bật và **Target retry** của provider. `REFRESH_AND_RETRY_ONCE`, `LOGIN_AND_RETRY_ONCE`, `REFRESH_THEN_LOGIN_AND_RETRY_ONCE` xác thực lại và có thể gửi lại request lỗi một lần bằng session mới; Burp nhận response của lần gửi lại. `NO_RETRY` giữ nguyên.
 - **Standalone**: **Live re-login on failure match:** với `LOGIN_AND_RETRY_ONCE` (chạy lại auth flow rồi gửi lại một lần) hoặc `NO_RETRY`, cùng bảng Failure Rules riêng (`STATUS_CODE`, `HEADER_EXISTS`, `BODY_CONTAINS`, `BODY_NOT_CONTAINS`, `JSON_PATH`).
+- **Live resend** (của provider với linked, hàng **Live resend:** với standalone) quyết định được phát lại gì: chỉ các **Methods** trong danh sách (mặc định `GET, HEAD, OPTIONS`) được gửi lại, và request có path khớp **Never re-login / resend paths** (mặc định logout/signout/revoke) không bao giờ kích hoạt login lại. Xem [Xác thực](VI-Authentication#live-resend).
 
 Cơ chế bảo vệ:
 
@@ -173,7 +174,7 @@ Cơ chế bảo vệ:
 - Sau một lần xác thực lại thất bại, các lần thử mới chờ 30 giây, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản.
 - Trang lỗi không bao giờ được dùng làm nguồn cho extraction rule.
 - Lần gửi lại đi thẳng (không qua Proxy Pipeline) và là traffic của Corestra, nên Session Handler và Auto Trigger không xử lý lại. History hiển thị request gốc; công cụ nhận response của lần gửi lại.
-- Kết quả ghi vào tab [Errors](VI-Errors) của Corestra (area **Session**) và vào **Extensions > Corestra > Errors**.
+- Mọi bước ghi vào tab [Log](VI-Log) của Corestra (area **Session**) dưới trace `L-<message id>` của request sống: Failure rule khớp, lần login lại và auth flow của nó, request có được gửi lại không và vì sao. Lane Manual Testing bị hỏng vì lần login lại đó sẽ ghi nó là nguyên nhân.
 
 Global Retry chạy trước Session Handler, nên response báo mất session sau khi retry vẫn kích hoạt login lại. Xem [Global Retry](VI-Global-Retry).
 

@@ -139,7 +139,7 @@ Một session chỉ được đưa ra khi:
 - không có tác vụ xác thực hay maintenance nào đang chạy cho profile hoặc actor đó;
 - mọi injection rule áp dụng được đều render đầy đủ từ state hiện tại và dùng `OVERWRITE` (mode `OVERRIDE` của provider). Rule `APPEND` hoặc `SKIP_IF_PRESENT` làm profile không dùng được, vì chúng có thể giữ hoặc trộn xác thực gốc.
 
-**Cancel**, đóng hộp thoại, Esc, timeout, không có session dùng được, session hết hạn trong lúc chọn, hoặc lỗi injection đều **drop** request. Không có fallback về session gốc, profile khác hay việc login. Lý do nằm trong **Extensions > Corestra > Errors**. Popup dùng chung hàng đợi với các prompt interactive input, và timeout tính cả thời gian chờ.
+**Cancel**, đóng hộp thoại, Esc, timeout, không có session dùng được, session hết hạn trong lúc chọn, hoặc lỗi injection đều **drop** request. Không có fallback về session gốc, profile khác hay việc login. Lý do nằm trong tab [Log](VI-Log) của Corestra. Popup dùng chung hàng đợi với các prompt interactive input, và timeout tính cả thời gian chờ.
 
 Popup không bao giờ login. Nếu không có session nào được đưa ra, kiểm tra Enabled, **Run Auth Now**, State/TTL, bộ lọc tool của rule cục bộ và write strategy.
 
@@ -167,7 +167,7 @@ Content-Type: application/json
 
 Không cần nhớ tên biến: nhấn **Ctrl+Alt+V** trong request editor (hoặc chuột phải **Corestra > Insert session variable**). Popup liệt kê biến của session đang khớp với request, có xem trước giá trị rút gọn (8 ký tự đầu, TOTP hiện mã đang chạy; các mẫu `{{runtime.*}}` nằm trong mục con **Runtime values ›**); nếu chưa session nào khớp thì liệt kê biến của mọi profile. Biến được chọn sẽ chèn tại con trỏ hoặc thay đoạn đang bôi đen.
 
-- Placeholder mà session không có được gửi nguyên văn và liệt kê trong tab [Errors](VI-Errors) của Corestra và trong **Extensions > Corestra > Errors**. Các `{{...}}` khác (ngoài `auth`, `credentials`, `session`, `data`) không bao giờ bị đụng tới.
+- Placeholder mà session không có được gửi nguyên văn và liệt kê trong tab [Log](VI-Log) của Corestra. Các `{{...}}` khác (ngoài `auth`, `credentials`, `session`, `data`) không bao giờ bị đụng tới.
 - Request không đi qua session nào thì không được render.
 - Repeater vẫn hiển thị template bạn viết; request thực sự đã gửi (đã render) xem trong **Logger**.
 - `{{data.*}}` (Data Profile) không được điền ở đây.
@@ -188,7 +188,7 @@ Các tính năng khác tự chọn session riêng: Access Testing dùng Target A
 
 ## Đổi hotkey
 
-**Project > Extension** có các ô **Add session header (editor)** (mặc định `Ctrl+Alt+H`), **Select session (editor)** (mặc định `Ctrl+Alt+S`) và **Insert session variable (editor)** (mặc định `Ctrl+Alt+V`). Xóa trống một ô để tắt hotkey đó. Mỗi hotkey của Corestra phải khác nhau. Nếu Burp từ chối một tổ hợp (trùng phím tắt khác), lý do được ghi trong **Extensions > Corestra > Errors**; trên một số layout bàn phím Windows, Ctrl+Alt hoạt động như AltGr, hãy chọn phím khác. Xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys).
+**Project > Extension** có các ô **Add session header (editor)** (mặc định `Ctrl+Alt+H`), **Select session (editor)** (mặc định `Ctrl+Alt+S`) và **Insert session variable (editor)** (mặc định `Ctrl+Alt+V`). Xóa trống một ô để tắt hotkey đó. Mỗi hotkey của Corestra phải khác nhau. Nếu Burp từ chối một tổ hợp (trùng phím tắt khác), lý do được ghi trong tab [Log](VI-Log) của Corestra; trên một số layout bàn phím Windows, Ctrl+Alt hoạt động như AltGr, hãy chọn phím khác. Xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys).
 
 ## Giới hạn và lưu ý
 

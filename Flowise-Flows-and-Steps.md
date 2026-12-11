@@ -225,7 +225,7 @@ Alice's account page on `app.example.com` needs a login token.
 
 - Steps can only be created by capturing requests; the Flowise editors are read-only.
 - The stored response is the one captured with the request. Running the flow does not replace it; actual responses are in the Execution table, the Flow Log and the **Last run** view.
-- Error messages name steps, not internal IDs. Two steps with the same name are told apart by position, for example `Login (#2)`. Failed runs are also listed in the [Errors](Errors) tab.
+- Error messages name steps, not internal IDs. Two steps with the same name are told apart by position, for example `Login (#2)`. Failed runs are also listed in the [Log](Log) tab.
 - A step "succeeds" when any HTTP response arrives. HTTP 403 or 500 is still `OK`; use condition/action rules to react to status codes.
 - Flowise sends pass through the Session Handler like Proxy traffic: an enabled Session Profile whose scope matches the request can inject its session. See [Session Handler](Session-Handler).
 - `Content-Length` is recalculated for every generated request after injection; an explicitly framed body that becomes empty is sent with `Content-Length: 0`.

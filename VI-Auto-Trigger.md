@@ -154,7 +154,7 @@ Output `token` của step 1 dùng được ở các step sau dưới tên `token
 - Khi một prerequisite có action retry, các lượt prerequisite của flow đó được chạy tuần tự: payload khác chờ trong lúc Sleep và retry. Việc này làm scan chậm hơn nhưng tránh dồn request vào endpoint đang bị rate limit.
 - Lỗi xảy ra trước request live sẽ drop nó (Burp có thể hiện request bị huỷ hoặc response rỗng). Prerequisite đã gửi không được hoàn tác. Sau request live, lỗi chỉ dừng các step downstream.
 - Downstream chờ response live tối đa 5 phút; quá thời gian đó lượt chờ bị huỷ.
-- Lỗi hiện trong tab [Errors](VI-Errors) của Corestra (area **Auto Trigger**) và trong **Extensions > Corestra > Errors** dạng `Auto-trigger stopped [flow / step] [messageId=N]: lý do`, nêu các key thiếu và step tạo ra chúng. Lỗi injection mô tả hình dạng body (method, Content-Type, kích thước), không bao giờ in nội dung.
+- Lỗi hiện trong tab [Log](VI-Log) của Corestra (area **Auto Trigger**) dạng `Auto-trigger stopped [flow / step] [messageId=N]: lý do`, nêu các key thiếu và step tạo ra chúng. Lỗi injection mô tả hình dạng body (method, Content-Type, kích thước), không bao giờ in nội dung.
 - Lựa chọn profile chỉ lưu ID. Flow export riêng không mang theo profile; chọn lại sau khi import. Project chưa có binding mở ra với **None**.
 
 ## Xem thêm

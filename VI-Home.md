@@ -24,7 +24,7 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Vượt qua rate limit và WAF chặn | [Global Retry](VI-Global-Retry) |
 | Kiểm tra request Repeater đã thay đổi gì (số dư, tồn kho) bằng probe trước/sau | [Watch](VI-Watch) |
 | Đổi send mode, phím tắt, export project | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
-| Xem mọi lỗi runtime ở một chỗ | [Errors](VI-Errors) |
+| Xem lỗi và những gì Corestra đã làm, lần ra nguyên nhân | [Log](VI-Log) |
 | Xử lý khi có gì đó không chạy | [Xử lý sự cố](VI-Troubleshooting) |
 
 ## Tải về

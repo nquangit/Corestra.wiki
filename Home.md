@@ -24,7 +24,7 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Survive rate limits and WAF blocks | [Global Retry](Global-Retry) |
 | Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |
 | Change send mode, hotkeys, export the project | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
-| See every runtime error in one place | [Errors](Errors) |
+| See errors and what Corestra did, trace a cause | [Log](Log) |
 | Fix something that does not work | [Troubleshooting](Troubleshooting) |
 
 ## Download
