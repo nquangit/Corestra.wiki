@@ -96,7 +96,7 @@ Content-Type: application/json
 Tab **Variables** chứa giá trị runtime của manual flow hiện tại.
 
 - Chuột phải: **Add variable**, **Copy placeholder** (Ctrl+C copy `{{key}}`), **Copy value** (Ctrl+Shift+C), **Remove**, **Clear all…**. Khi đang sửa một ô, Ctrl+C copy phần chữ đang bôi đen như bình thường.
-- **Auth profile** / **Data profile** (nháy đúp chip actor; dòng đầu tab mô tả actor đang chọn): chọn profile đang bật để nạp các giá trị `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` và `data.*`. Đây là nạp giá trị đã lưu, không tự đăng nhập. Data profile chỉ hiện nếu không có owner hoặc thuộc Auth profile đang chọn. Đổi profile sẽ thay các key do profile cũ nạp và giữ các dòng bạn tự thêm. Lựa chọn được nhớ theo từng actor của từng manual flow (chỉ lưu ID profile và session) và nạp lại sau **Reset runtime**; profile đã xoá hoặc tắt hiện `(missing)` / `(disabled)`.
+- **Auth profile** / **Data profile** (nháy đúp chip actor; dòng đầu tab mô tả actor đang chọn): chọn profile đang bật để nạp các giá trị `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` và `data.*`. Đây là nạp giá trị đã lưu, không tự đăng nhập. Data profile không có owner hoặc thuộc Auth profile đang chọn hiện trước; profile của Auth profile khác hiện sau dạng `— data of <owner>`. Chọn một profile như vậy để gửi `data.*` của actor khác bằng identity của actor này (test chéo actor / IDOR); tooltip chip ghi `(data of <owner>)`. Đổi profile sẽ thay các key do profile cũ nạp và giữ các dòng bạn tự thêm. Lựa chọn được nhớ theo từng actor của từng manual flow (chỉ lưu ID profile và session) và nạp lại sau **Reset runtime**; profile đã xoá hoặc tắt hiện `(missing)` / `(disabled)`.
 - **Earlier steps extract:** dưới bảng liệt kê các biến mà step trước đang bật sẽ extract nhưng chưa có dòng. Gõ thẳng `{{name}}`, hoặc thêm dòng cùng key để đặt giá trị thử.
 - Biến mặc định trong **⚙ Flow settings** là giá trị khởi đầu của mỗi lần chạy. Giá trị của lane (khác rỗng) thắng biến mặc định, và giá trị extract trong lần chạy thắng cả hai.
 
@@ -200,13 +200,13 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 ## Nhiều actor (lanes)
 
-Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên và session (**default**, **ask once**, **no session** hoặc tên Session profile). Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
+Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên, session (**default**, **ask once**, **no session** hoặc tên Session profile) và sau lần chạy là ô tổng kết như `3✓ 1✗` (`2/5` khi đang chạy; đỏ khi có request lỗi, xanh khi xong hết). Chip đang chọn được tô đặc màu của actor. Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
 
 1. Bấm **＋** để thêm actor (tối đa 8). Corestra gợi ý Auth Profile chưa dùng, đặt tên actor theo profile đó (không có thì A1, A2…) và chọn Session profile liên kết nếu profile đó đang bật.
 2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile và session. Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** cho tới khi bạn chọn.
 3. Chuột phải chip: **Duplicate actor**, **Reset this actor** (chỉ xoá runtime của actor đó). Bấm **×** trên chip hoặc phím Delete để xoá actor (có hỏi xác nhận). **Reset runtime** trên toolbar xoá runtime của mọi actor.
 4. Từ hai actor trở lên có ô chọn chế độ chạy: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Mỗi actor chạy trọn đoạn đã chọn; Stop huỷ mọi actor.
-5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dưới mỗi request và mỗi flow ở ngăn Flows có một dòng chấm, mỗi actor một chấm; Flow Log có bộ lọc actor.
+5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dòng request (màu nền, trạng thái, mã HTTP) luôn theo **actor đang chọn**, bấm chip khác là đổi theo; dưới mỗi request có một dòng pill cho mọi actor (màu, tên khi đủ chỗ, mã HTTP, hoặc `✗` lỗi / `…` đang chạy / `—` chưa chạy; pill của actor đang chọn được tô đậm; rê chuột xem chi tiết); chấm của flow ở ngăn Flows là actor tệ nhất; Flow Log có bộ lọc actor.
 6. **Copy variables to ▾** chép biến dữ liệu sang actor khác, không chép `credentials.*` / `auth.*`.
 
 Ví dụ IDOR nhanh: actor Alice chạy để tạo hoặc lấy `orderId`, **Copy variables to ▾ → Bob**, rồi chạy request đọc order bằng Bob và so sánh response. Corestra không tự kết luận lỗ hổng; bạn tự đánh giá.
