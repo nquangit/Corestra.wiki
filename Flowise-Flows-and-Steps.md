@@ -117,7 +117,7 @@ A flow belongs to one group at most; **Remove from group** takes it out, and **A
 
 ## Flow settings: shared rules and default variables
 
-The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Select it and the step editor area is replaced by two tabs. The row cannot be dragged or deleted. Manual Testing flows have the same row.
+The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Select it and the step editor area is replaced by three tabs. The row cannot be dragged or deleted. Manual Testing flows have the same row.
 
 **Header & rules** tab:
 
@@ -132,6 +132,8 @@ The pinned **⚙ Flow settings** row above step 1 holds settings for the whole f
 `default variable < Run Context or Manual Testing lane value (non-blank) < value extracted during the run`
 
 Blank keys are ignored; with duplicate keys the first one counts.
+
+**Target** tab: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own **Target** sub-tab overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
 
 Flow settings apply on every path that runs the flow: **Run Flow** / **Run Step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
 

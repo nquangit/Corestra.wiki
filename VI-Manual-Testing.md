@@ -32,7 +32,7 @@ Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW**
 
 ## Sửa request
 
-1. Chọn một request. Bấm **Target…** (góc phải phía trên editor request; rê chuột để xem giá trị hiện tại) để đặt **Target origin**, nơi Corestra thực sự kết nối, ví dụ `https://app.example.com:443`. Sửa header `Host:` không đổi target. Phải đúng dạng `scheme://host:port`, không có placeholder.
+1. Chọn một request. Bấm **Target…** (góc phải phía trên editor request; rê chuột để xem giá trị hiện tại) để đặt **Target origin**, nơi Corestra thực sự kết nối, ví dụ `https://app.example.com:443`. Sửa header `Host:` không đổi target. Phải đúng dạng `scheme://host:port`, không có placeholder. [Target rule](VI-Flowise-Target-Rules) của Flowise không áp ở đây; flow copy từ Flowise sẽ bỏ chúng.
 2. Sửa method, path, header và body trong editor request. Vùng response bên phải chỉ đọc.
 3. Không có nút Save. Method, path, header và body được tự lưu vào manual flow khi bạn rời editor request, chuyển request hoặc flow, hay bấm Run; target được lưu khi bấm OK ở hộp **Target…**; **Ctrl+S** lưu ngay. Lưu không bao giờ gửi request. Template không parse được thì báo ở status bar và không lưu; việc chuyển request/flow bị chặn để không mất nội dung đang sửa.
 

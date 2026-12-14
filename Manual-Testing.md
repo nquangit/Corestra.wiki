@@ -32,7 +32,7 @@ Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FL
 
 ## Edit a request
 
-1. Select a request. Click **Target…** (top right of the request editor; hover it to see the current value) to set the **Target origin**, where Corestra actually connects, e.g. `https://app.example.com:443`. Editing the `Host:` header does not change it. Exact `scheme://host:port`, no placeholders.
+1. Select a request. Click **Target…** (top right of the request editor; hover it to see the current value) to set the **Target origin**, where Corestra actually connects, e.g. `https://app.example.com:443`. Editing the `Host:` header does not change it. Exact `scheme://host:port`, no placeholders. Flowise [target rules](Flowise-Target-Rules) do not apply here; a flow copied from Flowise leaves them behind.
 2. Edit method, path, headers and body in the request editor. The response viewer on the right is read-only.
 3. There is no Save button. Method, path, headers and body are saved into the manual flow when you leave the request editor, switch request or flow, or press Run; the target is saved when you click OK in **Target…**; **Ctrl+S** saves at once. Saving never sends. A template that cannot be parsed is reported in the status bar and not saved, and switching request or flow is blocked so your edits are not lost.
 

@@ -117,7 +117,7 @@ Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó 
 
 ## Flow settings: rule dùng chung và biến mặc định
 
-Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Chọn dòng này thì khu vực editor của step được thay bằng hai tab. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
+Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Chọn dòng này thì khu vực editor của step được thay bằng ba tab. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
 
 Tab **Header & rules**:
 
@@ -132,6 +132,8 @@ Tab **Default variables**: bảng `key = value`, sửa trực tiếp trong ô. �
 `biến mặc định < Run Context hoặc biến của lane Manual Testing (khác rỗng) < giá trị extract trong lần chạy`
 
 Key trống bị bỏ qua; key trùng thì lấy giá trị đầu tiên.
+
+Tab **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod). Sub-tab **Target** của step ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
 
 Flow settings áp dụng trên mọi đường chạy flow: **Run Flow** / **Run Step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. Export đã làm sạch che giá trị literal của inject rule chung và giá trị biến mặc định giống như giá trị của step; placeholder như `{{credentials.password}}` được giữ nguyên.
 

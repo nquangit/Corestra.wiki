@@ -37,6 +37,7 @@ Tên phép không phân biệt hoa/thường. Đối số là văn bản nguyên
 | `stripPrefix:TEXT` | Bỏ TEXT ở đầu nếu có | `stripPrefix:id-` trên `id-123` → `123` |
 | `stripSuffix:TEXT` | Bỏ TEXT ở cuối nếu có | `stripSuffix:-ok` trên `123-ok` → `123` |
 | `replaceRegex:PATTERN=>REPLACEMENT` | Regex Java, thay mọi match; `$1` là group | `replaceRegex:user-(\d+)=>id:$1` trên `user-123` → `id:123` |
+| `urlOrigin` / `urlHost` / `urlPort` / `urlPath` | Tách URL tuyệt đối http(s); origin bỏ port mặc định, path giữ `?query`, bỏ fragment | `urlOrigin` trên `https://a.test:443/x?y=1` → `https://a.test`; `urlPath` → `/x?y=1` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 hoặc URI `otpauth://`) sang mã TOTP hiện tại. Chỉ dùng trong inject rule | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
 | `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum của raw bytes hoặc text UTF-8, hex chữ thường | `crc32` trên `abc` → `352441c2` |
 | `hmac:ALG:KEY`, `hmacBase64:ALG:KEY` | HMAC (ALG `md5`, `sha1`, `sha256`, `sha384`, `sha512`) của raw bytes hoặc text UTF-8, ra hex / Base64. KEY là phần còn lại của dòng (được chứa `:`); ở inject rule có thể là placeholder | `hmac:sha256:{{credentials.api_secret}}` |

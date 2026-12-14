@@ -11,6 +11,7 @@
 - [Extract and Inject](Flowise-Extract-and-Inject) · [VI](VI-Flowise-Extract-and-Inject)
 - [Values and Transforms](Flowise-Values-and-Transforms) · [VI](VI-Flowise-Values-and-Transforms)
 - [Conditions and Errors](Flowise-Conditions-and-Errors) · [VI](VI-Flowise-Conditions-and-Errors)
+- [Target Rules](Flowise-Target-Rules) · [VI](VI-Flowise-Target-Rules)
 - [Auto Trigger](Auto-Trigger) · [VI](VI-Auto-Trigger)
 
 **Authentication and Sessions**

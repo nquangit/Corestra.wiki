@@ -37,6 +37,7 @@ Operation names are case-insensitive. Arguments are literal text, without quotes
 | `stripPrefix:TEXT` | Remove TEXT from the start if present | `stripPrefix:id-` on `id-123` → `123` |
 | `stripSuffix:TEXT` | Remove TEXT from the end if present | `stripSuffix:-ok` on `123-ok` → `123` |
 | `replaceRegex:PATTERN=>REPLACEMENT` | Java regex, replace all; `$1` refers to groups | `replaceRegex:user-(\d+)=>id:$1` on `user-123` → `id:123` |
+| `urlOrigin` / `urlHost` / `urlPort` / `urlPath` | Parts of an absolute http(s) URL; the origin drops default ports, the path keeps `?query`, the fragment is dropped | `urlOrigin` on `https://a.test:443/x?y=1` → `https://a.test`; `urlPath` → `/x?y=1` |
 | `totp[:DIGITS[:PERIOD[:ALGORITHM]]]` | Secret (Base32 or `otpauth://` URI) to the current TOTP code. Inject rules only | `totp`, `totp:8`, `totp::60`, `totp:6:30:SHA256` |
 | `md5`, `sha1`, `sha256`, `sha512`, `crc32` | Checksum of raw bytes or UTF-8 text, lowercase hex | `crc32` on `abc` → `352441c2` |
 | `hmac:ALG:KEY`, `hmacBase64:ALG:KEY` | HMAC (ALG `md5`, `sha1`, `sha256`, `sha384`, `sha512`) of raw bytes or UTF-8 text, hex / Base64. KEY is the rest of the line (may contain `:`); in inject rules it may be a placeholder | `hmac:sha256:{{credentials.api_secret}}` |
