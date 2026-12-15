@@ -57,6 +57,10 @@ Bạn không cần injection rule trên Session Profile: rule của provider ch�
 
 ## Scope: request nào dùng profile
 
+### Requests from
+
+**Requests from** (đầu tab **Scope**, áp dụng ở cả hai chế độ scope) chọn traffic live nào profile xử lý: **All Burp tools** (mặc định, profile cũ giữ nguyên) hoặc **Only:** Proxy, Repeater, Intruder, Scanner, Other (Target, Sequencer, Organizer, Burp AI, Recorded login replayer). **Also requests sent by other extensions** là lựa chọn riêng, phải tick rõ: bật nó thì request do extension khác gửi (ví dụ một extension fuzz) được gắn session này. Burp chỉ cho biết request đến từ một extension, không cho biết extension nào, nên hãy giữ scope hẹp (ví dụ header `X-Corestra-User`): request khớp scope của mọi extension đều nhận session, kể cả các công cụ như Autorize cố tình gửi session của user khác. Nguồn không được tick thì profile không khớp, request rơi xuống profile kế tiếp và cuối cùng là General. Dòng đầu của ô Preview nhắc lại lựa chọn này. Request do chính Corestra gửi (Flowise, Manual Testing, Access) không bao giờ bị lọc. Với profile standalone, cột **Tools** trên từng rule injection/extraction vẫn lọc hẹp thêm: rule chỉ cho một tool mà profile đã tắt thì không bao giờ chạy. **Select session** (Ctrl+Alt+S) hiện profile không nhận request Repeater là không chọn được (`not applied to Repeater requests`).
+
 Ở **Scope**, **Scope mode:** là một trong hai:
 
 - `BURP_TARGET_SCOPE`: request phải nằm trong Target scope của Burp. Các điều kiện Custom được giữ nhưng bị bỏ qua.

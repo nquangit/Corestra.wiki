@@ -57,6 +57,10 @@ You do not need injection rules on the Session Profile: the provider's rules run
 
 ## Scope: which requests use the profile
 
+### Requests from
+
+**Requests from** (top of **Scope**, applies in both scope modes) picks which live traffic the profile handles: **All Burp tools** (the default, kept by existing profiles) or **Only:** Proxy, Repeater, Intruder, Scanner, Other (Target, Sequencer, Organizer, Burp AI, Recorded login replayer). **Also requests sent by other extensions** is a separate opt-in: tick it so requests from another extension (a fuzzer, for example) get this session. Burp reports only that a request came from an extension, not which one, so keep the scope narrow (for example the `X-Corestra-User` header): every extension's matching requests get the session, including tools such as Autorize that send another user's session on purpose. A source that is not ticked makes the profile not match, so the request falls through to the next profile and finally to General. The Preview's first line repeats the choice. Corestra's own sends (Flowise, Manual Testing, Access runs) are never filtered. On a standalone profile the **Tools** column of each injection/extraction rule still narrows further: a rule limited to a tool the profile excludes never runs. **Select session** (Ctrl+Alt+S) shows a profile that does not take Repeater requests as not selectable (`not applied to Repeater requests`).
+
 On **Scope**, **Scope mode:** is either:
 
 - `BURP_TARGET_SCOPE`: the request must be in Burp's target scope. The Custom conditions are kept but ignored.
