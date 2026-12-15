@@ -14,6 +14,7 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Chain requests: login → get token → call API | [Flows and Steps](Flowise-Flows-and-Steps), then [Extract and Inject](Flowise-Extract-and-Inject) |
 | Add a header or rule to every step, set default variables | [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables) |
 | Run a dev-captured flow on prod, send to a host an earlier step returned, set Host or SNI | [Target Rules](Flowise-Target-Rules) |
+| Keep evidence of flow runs after a Burp restart, find it with Burp Search | [Organizer Evidence](Organizer-Evidence) |
 | Hash, encode or reshape a value before sending it | [Values and Transforms](Flowise-Values-and-Transforms) |
 | Retry, sleep, break or branch when a step fails | [Conditions and Errors](Flowise-Conditions-and-Errors) |
 | Run a flow automatically when Repeater/Scanner sends a request | [Auto Trigger](Auto-Trigger) |

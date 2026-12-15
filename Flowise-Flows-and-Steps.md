@@ -194,7 +194,7 @@ Click **Flow Log** on the **Editor / Flow Log** strip.
 - The table lists exchanges: **Time**, **Flow**, **Request**, **Step**, **Status**, **Code**. Select one to see **Actual request sent** and **Response received**, side by side or stacked.
 - **Filter:** searches the log. **All flows (incl. child flows)** includes flows started by Trigger flow actions: every triggered child run gets its own entries, so you can open the child's steps when it fails.
 - **Clear log** empties it; this does not reset variables.
-- The log keeps up to 1,000 exchanges and 32 MiB of raw HTTP; older entries are evicted. An oversized exchange keeps its metadata with a "payload omitted" marker. The log lives in memory only.
+- The log keeps up to 1,000 exchanges and 32 MiB of raw HTTP; older entries are evicted. An oversized exchange keeps its metadata with a "payload omitted" marker. The log lives in memory only; runs you start are also copied to Burp Organizer, which survives a restart (see [Organizer Evidence](Organizer-Evidence)).
 
 The logged request is the final one: after injection, session handling and `Content-Length` recalculation. The stored step request never changes.
 

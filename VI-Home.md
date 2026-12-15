@@ -14,6 +14,7 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Nối các request: login → lấy token → gọi API | [Flow và step](VI-Flowise-Flows-and-Steps), rồi [Extract và Inject](VI-Flowise-Extract-and-Inject) |
 | Thêm header hoặc rule cho mọi step, đặt biến mặc định | [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định) |
 | Chạy flow capture ở dev trên prod, gửi tới host do step trước trả về, đặt Host hoặc SNI | [Target rule](VI-Flowise-Target-Rules) |
+| Giữ bằng chứng các lần chạy flow sau khi tắt Burp, tìm bằng Burp Search | [Bằng chứng trong Organizer](VI-Organizer-Evidence) |
 | Hash, encode hoặc biến đổi giá trị trước khi gửi | [Giá trị và Transform](VI-Flowise-Values-and-Transforms) |
 | Retry, sleep, dừng hoặc rẽ nhánh khi step lỗi | [Điều kiện và lỗi](VI-Flowise-Conditions-and-Errors) |
 | Tự chạy flow khi Repeater/Scanner gửi request | [Auto Trigger](VI-Auto-Trigger) |

@@ -194,7 +194,7 @@ Bấm **Flow Log** trên dải **Editor / Flow Log**.
 - Bảng liệt kê các lượt trao đổi: **Time**, **Flow**, **Request**, **Step**, **Status**, **Code**. Chọn một dòng để xem **Actual request sent** và **Response received**, cạnh nhau hoặc xếp chồng.
 - **Filter:** tìm trong log. **All flows (incl. child flows)** gồm cả các flow được chạy bởi action Trigger flow: mỗi lần chạy flow con đều có entry riêng, nên khi flow con lỗi bạn mở được từng step của nó để xem.
 - **Clear log** xoá log; không reset biến.
-- Log giữ tối đa 1.000 lượt và 32 MiB HTTP thô; mục cũ bị loại bỏ. Lượt quá lớn chỉ giữ metadata kèm đánh dấu "payload omitted". Log chỉ nằm trong RAM.
+- Log giữ tối đa 1.000 lượt và 32 MiB HTTP thô; mục cũ bị loại bỏ. Lượt quá lớn chỉ giữ metadata kèm đánh dấu "payload omitted". Log chỉ nằm trong RAM; các lần chạy bạn bấm còn được chép vào Burp Organizer và giữ lại sau khi tắt Burp (xem [Bằng chứng trong Organizer](VI-Organizer-Evidence)).
 
 Request trong log là bản cuối cùng: sau inject, session handling và tính lại `Content-Length`. Request lưu trong step không bao giờ bị thay đổi.
 
