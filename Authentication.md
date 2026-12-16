@@ -247,7 +247,7 @@ TTL only marks state stale; it never sends anything. To keep an idle session ali
 5. Open the **Keep-alive** tab. Fill both tables:
    - **Keep-alive Success**: at least one enabled rule is required (Flow Contract error **Keep-alive success rule is required**). Any match, on a 2xx/3xx response from a successful run, confirms the session. Prefer `BODY_CONTAINS` with text only shown to logged-in users.
    - **Session Expired**: checked first. Any match allows re-authentication with the normal fallback policy. Without rules, keep-alive failures never trigger a login (Flow Contract warns **Keep-alive will not re-authenticate on failure**).
-6. In **Session Handler**, link a Session Profile to each actor, enable **Scheduled re-auth** on its **Scheduler** tab and click **Maintain Session Now** to test. See [Session Handler](Session-Handler).
+6. In **Session Handler**, link a Session Profile to each actor, enable **Scheduled re-auth** on its **Scheduler** tab and test it with **▾** (next to **Run Auth Now**) → **Keep-alive**: it runs only the keep-alive flow, ignores the scheduler backoff and never logs in. See [Session Handler](Session-Handler).
 
 | Situation | What happens |
 | --- | --- |

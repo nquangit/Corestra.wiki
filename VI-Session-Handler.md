@@ -12,7 +12,7 @@ Tab **Session Handler** giữ cho live traffic của Burp (Proxy, Repeater, Intr
 ## Màn hình
 
 - Bên trái: danh sách **Session profiles**. Profile đang tắt hiển thị dạng `[off] Name`. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được.
-- Thanh trên cùng: **Run Auth Now**, **Maintain Session Now**, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
+- Thanh trên cùng: **Run Auth Now** kèm menu **▾** chạy từng bước xác thực, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
 - Các tab của profile đang chọn: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection và Extraction bị ẩn với profile dạng linked.
 
 Mọi chỉnh sửa được lưu ngay. Theo dõi dòng trạng thái: `Not saved: ...` nghĩa là cấu hình hợp lệ trước đó vẫn đang được dùng.
@@ -40,7 +40,7 @@ Ví dụ: Alice và Bob đăng nhập vào `app.example.com` qua provider `Retai
 3. Ở **Scope**, quyết định request nào dùng Alice (mục kế tiếp). Profile tự tạo đã có sẵn `HEADER X-Corestra-User ^Alice$`.
 4. Tùy chọn: ở **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
 5. Tick **Enabled** (cạnh ô tên) khi trạng thái đã là `Saved`.
-6. Bấm **Run Auth Now**, rồi mở **State** và tick **Reveal values** để xem giá trị đã lấy được.
+6. Bấm **Run Auth Now**, rồi mở **State** để xem giá trị đã lấy được (hiện nguyên văn).
 7. Trong Repeater gửi:
 
 ```http
@@ -151,9 +151,28 @@ TTL và Scheduler khác nhau:
 Nút:
 
 - **Run Auth Now** luôn chạy policy xác thực thông thường.
-- **Maintain Session Now** dùng keep-alive flow của provider nếu có, nếu không thì dùng policy xác thực.
+- **▾ → Keep-alive** chạy keep-alive flow của provider một lần (xem bên dưới).
 
 Hành vi scheduler: kiểm tra mỗi giây, bắt đầu khoảng 5 giây sau khi load; interval tính từ lúc lần chạy thành công gần nhất kết thúc; mỗi actor một lượt maintenance tại một thời điểm; tối đa 4 actor song song; hàng đợi 64. Theo dõi ở **Project > Scheduler Jobs** (xem [Cài đặt project và hotkey](VI-Project-Settings-and-Hotkeys)). Giữ interval thấp hơn hẳn idle timeout của server. Keep-alive flow và các rule của nó được cấu hình trong [Authentication](VI-Authentication).
+
+### Chạy từng bước xác thực theo yêu cầu
+
+**Run Auth Now** chạy chính sách xác thực của provider ngay (validate → refresh → login theo fallback policy), kể cả khi state còn hạn. Nút **▾** cạnh nó (hoặc chuột phải Session profile, hay một dòng trong **Authentication > Auth Profiles**, → **Auth actions…**) chạy riêng từng bước:
+
+- **Login**, **Refresh**, **Validate**, **Keep-alive**: chỉ chạy đúng flow đó, không fallback. Refresh lỗi không tự login; Validate lỗi chỉ báo, không đổi state; Keep-alive thấy phiên hết hạn cũng không tự login (và bỏ qua backoff của scheduler).
+- **Auto (provider policy)**: giống Run Auth Now.
+- **Expire now**: giữ giá trị nhưng đánh dấu hết hạn, request khớp tiếp theo sẽ xác thực lại (tiện để thử đường re-login).
+- **Clear state**: xoá giá trị đã lưu (credentials giữ nguyên).
+
+Bước nào không chạy được vẫn hiện trong menu nhưng bị làm xám, kèm lý do (ví dụ provider chưa có refresh flow, keep-alive chưa bật, chưa có state thì phải login trước). Profile standalone chỉ có login flow; muốn refresh/validate/keep-alive thì liên kết Auth Profile.
+
+### Sửa state bằng tay
+
+Tab **State** liệt kê mọi giá trị đã lưu kèm **Type** (`value` với profile standalone; `variable`, `header`, `cookie` với Auth Profile liên kết) và thời điểm hết hạn. Chuột phải: **Add value…**, **Edit…** (double-click / Enter; đổi key, value hoặc type), **Delete**, **Copy placeholder** (Ctrl+C) / **Copy value** (Ctrl+Shift+C), **Set expiry…** (sau N giây, không hết hạn, hết hạn ngay) và **Undo last edit** (một bước).
+
+- State của profile liên kết chính là state của Auth Profile, nên sửa ở đây thì các lần chạy Access Testing của actor đó cũng thấy.
+- Nếu login, refresh hay live extract đổi state trong lúc đang sửa, lần lưu bị từ chối và bảng nạp lại.
+- Giá trị sửa tay giữ đến khi lần login, refresh hoặc extract tiếp theo ghi đè.
 
 ## Đăng nhập lại trước khi JWT hết hạn
 

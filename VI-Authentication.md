@@ -247,7 +247,7 @@ TTL chỉ đánh dấu state đã cũ; nó không bao giờ tự gửi request. 
 5. Mở tab **Keep-alive**. Điền cả hai bảng:
    - **Keep-alive Success**: bắt buộc có ít nhất một rule đang bật (Flow Contract báo lỗi **Keep-alive success rule is required**). Bất kỳ rule nào khớp, trên response 2xx/3xx của một lần chạy thành công, xác nhận session còn sống. Nên dùng `BODY_CONTAINS` với đoạn text chỉ người đã đăng nhập mới thấy.
    - **Session Expired**: được xét trước. Bất kỳ rule nào khớp cho phép xác thực lại bằng fallback policy thông thường. Không có rule thì lỗi keep-alive không bao giờ kích hoạt login (Flow Contract cảnh báo **Keep-alive will not re-authenticate on failure**).
-6. Trong **Session Handler**, liên kết một Session Profile với từng actor, bật **Scheduled re-auth** ở tab **Scheduler** và bấm **Maintain Session Now** để thử. Xem [Session Handler](VI-Session-Handler).
+6. Trong **Session Handler**, liên kết một Session Profile với từng actor, bật **Scheduled re-auth** ở tab **Scheduler** và thử bằng nút **▾** (cạnh **Run Auth Now**) → **Keep-alive**: chỉ chạy flow keep-alive, bỏ qua backoff của scheduler, không bao giờ tự login. Xem [Session Handler](VI-Session-Handler).
 
 | Tình huống | Điều xảy ra |
 | --- | --- |

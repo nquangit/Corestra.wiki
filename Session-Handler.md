@@ -12,7 +12,7 @@ The **Session Handler** tab keeps your live Burp traffic (Proxy, Repeater, Intru
 ## The screen
 
 - Left: **Session profiles** list. Disabled profiles show as `[off] Name`. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted.
-- Top bar: **Run Auth Now**, **Maintain Session Now**, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
+- Top bar: **Run Auth Now** with its **▾** menu of single auth steps, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
 - Tabs for the selected profile: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection and Extraction are hidden for linked profiles.
 
 Every edit saves immediately. Watch the status text: `Not saved: ...` means the previous valid configuration is still the one running.
@@ -40,7 +40,7 @@ Example: Alice and Bob log in to `app.example.com` through the provider `Retail 
 3. On **Scope**, decide which requests use Alice (next section). The auto-created profile already has `HEADER X-Corestra-User ^Alice$`.
 4. Optional: on **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
 5. Tick **Enabled** (next to the name) once the status shows `Saved`.
-6. Click **Run Auth Now**, then open **State** and tick **Reveal values** to see the acquired values.
+6. Click **Run Auth Now**, then open **State** to see the acquired values (shown raw).
 7. In Repeater send:
 
 ```http
@@ -151,9 +151,28 @@ TTL and Scheduler are different:
 Buttons:
 
 - **Run Auth Now** always runs the normal authentication policy.
-- **Maintain Session Now** uses the provider's keep-alive flow when configured, otherwise the auth policy.
+- **▾ → Keep-alive** runs the provider's keep-alive flow once (see below).
 
 Scheduler behaviour: it checks every second, starting about 5 seconds after load; the interval counts from the end of the last successful run; one maintenance per actor at a time; at most 4 actors in parallel; queue of 64. Watch it in **Project > Scheduler Jobs** (see [Project settings and hotkeys](Project-Settings-and-Hotkeys)). Keep the interval safely below the server's idle timeout. Keep-alive flow and its rules are configured in [Authentication](Authentication).
+
+### Run one auth step on demand
+
+**Run Auth Now** runs the provider's auth policy now (validate → refresh → login as its fallback policy says), even when the state is still fresh. The **▾** button next to it (also right-click a Session profile, or a row in **Authentication > Auth Profiles**, → **Auth actions…**) runs one step:
+
+- **Login**, **Refresh**, **Validate**, **Keep-alive**: only that flow, no fallback. A failed refresh does not log in; a failed validation only reports and changes nothing; a keep-alive that finds the session expired does not log in (and ignores the scheduler's backoff).
+- **Auto (provider policy)**: the same as Run Auth Now.
+- **Expire now**: keeps the stored values but marks them expired, so the next matching request authenticates again (handy to test re-login).
+- **Clear state**: deletes the stored values (credentials stay).
+
+Actions that cannot run stay in the menu, greyed, with the reason (for example `Auth Provider 'X' has no refresh flow`, `Keep-alive is not enabled`, `No auth state yet: log in first`). A standalone profile only has its login flow; link an Auth Profile to use refresh, validate or keep-alive.
+
+### Edit the state by hand
+
+The **State** tab lists every stored value with its **Type** (`value` for a standalone profile; `variable`, `header` or `cookie` for a linked Auth Profile) and when it expires. Right-click: **Add value…**, **Edit…** (double-click / Enter; change the key, value or type), **Delete**, **Copy placeholder** (Ctrl+C, e.g. `{{auth.header.X}}`) / **Copy value** (Ctrl+Shift+C), **Set expiry…** (in N seconds, never, expired now) and **Undo last edit** (one step).
+
+- A linked profile's state is the Auth Profile's state, so an edit also applies to that actor's Access Testing runs.
+- If a login, refresh or live extract changed the state while you were editing, the save is refused and the table reloads.
+- Edited values last until the next login, refresh or extraction overwrites them.
 
 ## Re-authentication before a JWT expires
 
