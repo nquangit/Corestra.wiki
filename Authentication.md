@@ -164,6 +164,8 @@ If Flow Contract warns about extractors named `auth.accessToken`, click **Fix au
 
 ## Create an Auth Profile per actor
 
+In the Auth Providers and Auth Profiles tables (also Data Profiles, Templates and Flow targets in Access Testing), click the **Enabled** cell or press Space to toggle it. Turning a record on saves at once; turning it off asks first and lists what stops working: profiles that can no longer log in, linked Session profiles that stop injecting, Matrix generation that skips it. The drawers have one **Enabled** checkbox, in the header.
+
 1. Open **Authentication > Auth Profiles**.
 2. Right-click the table and choose **Add profile**. The **Add Auth Profile** dialog opens.
 3. Fill **Name** (for example `Alice`), **Enabled**, **Role** (for example `customer`) and **Provider** (`Retail Web Login`, or **Manual** for a profile with typed-in values and no flows).

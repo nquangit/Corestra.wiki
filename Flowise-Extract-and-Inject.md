@@ -8,6 +8,7 @@ Extract rules read a value from a step's request or response and store it in a v
 
 - You have a flow with captured requests and responses; see [Flows and Steps](Flowise-Flows-and-Steps).
 - Rules live on the **Rules** sub-tab of the selected step: **Extract Rules** on the left, **Inject Rules** on the right.
+- Each rule is one two-line row: what it does (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) and, smaller, its name, side or value source, transforms and write strategy. Disabled rules start with "Off ·". Tick the box (or press Space) to enable or disable a rule in place. **▸ Details** under the list shows every field of the selected rule.
 
 ## How values move through a flow
 

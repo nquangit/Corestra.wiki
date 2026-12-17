@@ -25,7 +25,7 @@ Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FL
 
 ## The workspace
 
-- Toolbar: run icons (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; applied on OK).
+- Toolbar: two split buttons (**▶ Run ▾** and **⏩ Run all ▾**, see [Run](#run)), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; applied on OK).
 - Left sidebar: the **Flows** pane on top (**Filter flows…**; **Ctrl+Alt+P** opens a quick flow switcher anywhere in the tab; right-click for **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; double-click or F2 renames; drag to reorder), and below it the request list with **Run progress** and **+**. The pinned **⚙ Flow settings** row at the top of the request list holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
 - Right: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor; below them the tabs **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** and **Watch**.
 - **Editor / Flow Log** toggle above the right side switches between editing and the run log; **Send via** sits at the right end of that strip, as in Flowise.
@@ -100,11 +100,13 @@ The **Variables** tab holds the runtime values for the current manual flow.
 - **Earlier steps extract:** under the table lists variables that enabled earlier steps will extract but that have no row yet. Type `{{name}}` directly, or add a row with the same key to set a test value.
 - Default variables from **⚙ Flow settings** are the starting values of every run. A non-blank lane value wins over a default, and a value extracted during the run wins over both.
 
+Each row has a source badge (**C** credentials, **A** auth, **D** data, **S** session, **V** other) and rows are ordered by source, then name. The Variable column fits the longest key (140 px to 45% of the table) until you drag it. **Filter variables** matches names and values. The pane on the right shows the selected value in full, its source, and a decoded JWT payload or pretty JSON. A yellow bar on the left marks values the last run changed (the tooltip gives the old value).
+
 Extractors update **Variables** after each run, and you can edit values before the next run. Each manual flow has its own runtime variables; to keep an independent variant, copy it into another manual flow.
 
 ## Run
 
-The run buttons are icons on the toolbar (hover for tooltips):
+The toolbar has two split buttons. **▶ Run** (orange) runs the selected request; while a run is active the same button is **■ Stop** (red), then **Stopping…** (disabled) until the request in flight returns. Clicks in the 0.7 s after a run ends are ignored, so a late Stop never starts a new run. Its **▾** menu holds **Run selected request**, **Render** and **Reset runtime…** (asks first). **⏩ Run all ▾** runs a range: pick **Run all**, **Run from** or **Run to** in its menu; it runs at once and stays on the button (remembered across Burp sessions). With two or more actors this menu also sets how actors run. Hotkeys always call their own action, whatever the button shows.
 
 | Button | What it does |
 | --- | --- |
@@ -114,7 +116,7 @@ The run buttons are icons on the toolbar (hover for tooltips):
 | ▶▶ **Run all** | Runs all enabled steps from the start with the current variables. Conditions & Actions run. |
 | ■ **Stop** (red) | Stops before the next send and closes a waiting prompt. A request already sent, or a login waiting on the network, cannot be recalled. |
 | **Render** | Sends the enabled requests before the selected one, then renders the selected one **without sending it** (see below). |
-| ↻ **Reset runtime** | Clears variables, session binding and progress for this manual flow. Templates and rules are kept. |
+| **Reset runtime…** (Run ▾) | Asks, then clears variables, session binding and progress for this manual flow. Templates and rules are kept. |
 
 **Run all** does not clear variables first: use **Reset runtime** if you want a clean start. Each run uses a snapshot of the manual flow taken when it starts; edits you make meanwhile apply to the next run. Only one manual run at a time. Child flows keep the engine's cycle and retry limits.
 
@@ -204,8 +206,8 @@ The toolbar has one chip per actor, after the run buttons: a colour dot, the nam
 
 1. Click **＋** to add an actor (up to 8). Corestra suggests an unused Auth Profile, names the actor after it (otherwise A1, A2…) and picks its linked Session profile if that profile is enabled.
 2. Double-click a chip (or Enter, or right-click → **Edit actor…**) to set name, Auth Profile, Data Profile and session. Each actor needs its own session: two actors cannot both use default/ask once, or the same Session profile (also counting [bound sessions](Session-Handler)). A new actor whose session would clash starts with **no session** until you choose.
-3. Right-click a chip: **Duplicate actor**, **Reset this actor** (clears only that actor's runtime). **×** on the chip or Delete removes the actor (after a confirmation). The toolbar **Reset runtime** clears every actor.
-4. With two or more actors a run-mode box appears: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Each actor runs the whole chosen range; Stop cancels all of them.
+3. Right-click a chip: **Duplicate actor**, **Reset this actor** (clears only that actor's runtime). **×** on the chip or Delete removes the actor (after a confirmation). **Reset runtime…** in the Run ▾ menu clears every actor.
+4. With two or more actors the **Run all ▾** menu also offers **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Each actor runs the whole chosen range; Stop cancels all of them.
 5. Click a chip to see that actor's variables; **Response of** switches the response shown; request rows (tint, state, HTTP status) always follow the **selected actor** and change when you click another chip; under each request a row of pills shows every actor (colour, name when it fits, HTTP status, or `✗` failed / `…` running / `—` not run; the selected actor's pill is emphasised; hover for details; with 4+ actors the pills use two lines, and if they still do not fit they drop names, then fold the rest into `+N`); the dot of a flow in the Flows pane shows the worst actor; the Flow Log has an actor filter.
 6. **Copy variables to ▾** copies data variables to another actor, never `credentials.*` / `auth.*`.
 

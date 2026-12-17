@@ -8,6 +8,7 @@ Extract rule đọc một giá trị từ request hoặc response của step và
 
 - Đã có flow với request và response được capture; xem [Flow và Step](VI-Flowise-Flows-and-Steps).
 - Rule nằm ở sub-tab **Rules** của step đang chọn: **Extract Rules** bên trái, **Inject Rules** bên phải.
+- Mỗi rule là một dòng hai tầng: rule làm gì (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) và, chữ nhỏ hơn, tên, phía hoặc nguồn giá trị, transform, cách ghi. Rule đang tắt bắt đầu bằng "Off ·". Tick ô (hoặc Space) để bật/tắt ngay trên dòng. **▸ Details** dưới danh sách hiện mọi trường của rule đang chọn.
 
 ## Giá trị đi qua flow như thế nào
 

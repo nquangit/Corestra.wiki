@@ -164,6 +164,8 @@ Nếu Flow Contract cảnh báo extractor tên `auth.accessToken`, bấm **Fix a
 
 ## Tạo một Auth Profile cho mỗi actor
 
+Trong bảng Auth Providers và Auth Profiles (cả Data Profiles, Templates, Flow targets bên Access Testing), bấm ô **Enabled** hoặc Space để bật/tắt. Bật thì lưu ngay; tắt thì hỏi trước và liệt kê thứ sẽ ngừng hoạt động: profile không login được nữa, Session profile liên kết ngừng inject, Matrix generation bỏ qua. Drawer chỉ có một checkbox **Enabled**, ở header.
+
 1. Mở **Authentication > Auth Profiles**.
 2. Chuột phải vào bảng, chọn **Add profile**. Hộp thoại **Add Auth Profile** mở ra.
 3. Điền **Name** (ví dụ `Alice`), **Enabled**, **Role** (ví dụ `customer`) và **Provider** (`Retail Web Login`, hoặc **Manual** cho profile dùng giá trị nhập tay, không chạy flow).

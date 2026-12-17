@@ -25,7 +25,7 @@ Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW**
 
 ## Bố cục workspace
 
-- Toolbar: các icon chạy (▶ Run selected, |▶ Run from here, ▶| Run to here, ▶▶ Run all, ■ Stop, **Render**, ↻ Reset runtime), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; áp dụng khi bấm OK).
+- Toolbar: hai nút tách đôi (**▶ Run ▾** và **⏩ Run all ▾**, xem [Chạy](#chạy)), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; áp dụng khi bấm OK).
 - Sidebar trái: ngăn **Flows** ở trên (**Filter flows…**; **Ctrl+Alt+P** mở bộ chuyển flow nhanh ở bất kỳ đâu trong tab; chuột phải có **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; nháy đúp hoặc F2 để đổi tên; kéo thả để sắp xếp), bên dưới là danh sách request với **Run progress** và **+**. Dòng **⚙ Flow settings** ghim ở đầu danh sách request chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
 - Bên phải: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request; bên dưới là các tab **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** và **Watch**.
 - Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy; **Send via** nằm ở đầu phải dải này, giống Flowise.
@@ -100,11 +100,13 @@ Tab **Variables** chứa giá trị runtime của manual flow hiện tại.
 - **Earlier steps extract:** dưới bảng liệt kê các biến mà step trước đang bật sẽ extract nhưng chưa có dòng. Gõ thẳng `{{name}}`, hoặc thêm dòng cùng key để đặt giá trị thử.
 - Biến mặc định trong **⚙ Flow settings** là giá trị khởi đầu của mỗi lần chạy. Giá trị của lane (khác rỗng) thắng biến mặc định, và giá trị extract trong lần chạy thắng cả hai.
 
+Mỗi dòng có badge nguồn (**C** credentials, **A** auth, **D** data, **S** session, **V** biến khác), xếp theo nguồn rồi theo tên. Cột Variable tự rộng theo tên dài nhất (140 px tới 45% bảng) cho tới khi bạn tự kéo. **Filter variables** lọc theo tên hoặc giá trị. Khung bên phải hiện đầy đủ giá trị đang chọn, nguồn, và giải mã payload JWT hoặc JSON. Vạch vàng bên trái đánh dấu giá trị lần chạy vừa rồi đã đổi (tooltip ghi giá trị cũ).
+
 Extractor cập nhật **Variables** sau mỗi lần chạy, và bạn có thể sửa giá trị trước lần chạy tiếp theo. Mỗi manual flow có biến runtime riêng; muốn giữ một biến thể độc lập, hãy chép sang manual flow khác.
 
 ## Chạy
 
-Các nút chạy là icon trên toolbar (rê chuột để xem tooltip):
+Toolbar có hai nút tách đôi. **▶ Run** (cam) chạy request đang chọn; khi đang chạy, nút đổi thành **■ Stop** (đỏ), bấm rồi thì hiện **Stopping…** (mờ) tới khi request đang gửi trả về. Nút bỏ qua cú bấm trong 0,7 giây sau khi run kết thúc, để cú Stop bấm trễ không chạy lại. Menu **▾** có **Run selected request**, **Render** và **Reset runtime…** (hỏi trước). **⏩ Run all ▾** chạy một đoạn: chọn **Run all**, **Run from** hoặc **Run to** trong menu; chạy luôn và nút giữ lựa chọn đó (nhớ giữa các lần mở Burp). Có từ 2 actor thì menu này còn chọn cách chạy actor. Phím tắt luôn gọi đúng hành động của nó, bất kể nút đang hiện gì.
 
 | Nút | Hành vi |
 | --- | --- |
@@ -114,7 +116,7 @@ Các nút chạy là icon trên toolbar (rê chuột để xem tooltip):
 | ▶▶ **Run all** | Chạy mọi step đang bật từ đầu, dùng biến hiện có. Conditions & Actions có chạy. |
 | ■ **Stop** (đỏ) | Dừng trước lần gửi tiếp theo và đóng prompt đang chờ. Request đã gửi hoặc login đang chờ network thì không thu hồi được. |
 | **Render** | Gửi các request đang bật trước request đang chọn, rồi render request đang chọn **mà không gửi** (xem bên dưới). |
-| ↻ **Reset runtime** | Xoá biến, session binding và tiến trình của manual flow này. Template và rule được giữ. |
+| **Reset runtime…** (Run ▾) | Hỏi trước, rồi xoá biến, session binding và tiến trình của manual flow này. Template và rule được giữ. |
 
 **Run all** không tự xoá biến trước: dùng **Reset runtime** nếu muốn bắt đầu sạch. Mỗi lượt chạy dùng snapshot của manual flow lúc bắt đầu; chỉnh sửa trong lúc chạy có hiệu lực ở lượt sau. Mỗi lúc chỉ có một lượt chạy manual. Child flow vẫn tuân theo giới hạn cycle và retry của engine.
 
@@ -204,7 +206,7 @@ Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên
 
 1. Bấm **＋** để thêm actor (tối đa 8). Corestra gợi ý Auth Profile chưa dùng, đặt tên actor theo profile đó (không có thì A1, A2…) và chọn Session profile liên kết nếu profile đó đang bật.
 2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile và session. Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** cho tới khi bạn chọn.
-3. Chuột phải chip: **Duplicate actor**, **Reset this actor** (chỉ xoá runtime của actor đó). Bấm **×** trên chip hoặc phím Delete để xoá actor (có hỏi xác nhận). **Reset runtime** trên toolbar xoá runtime của mọi actor.
+3. Chuột phải chip: **Duplicate actor**, **Reset this actor** (chỉ xoá runtime của actor đó). Bấm **×** trên chip hoặc phím Delete để xoá actor (có hỏi xác nhận). **Reset runtime…** trong menu Run ▾ xoá runtime của mọi actor.
 4. Từ hai actor trở lên có ô chọn chế độ chạy: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Mỗi actor chạy trọn đoạn đã chọn; Stop huỷ mọi actor.
 5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dòng request (màu nền, trạng thái, mã HTTP) luôn theo **actor đang chọn**, bấm chip khác là đổi theo; dưới mỗi request có một dòng pill cho mọi actor (màu, tên khi đủ chỗ, mã HTTP, hoặc `✗` lỗi / `…` đang chạy / `—` chưa chạy; pill của actor đang chọn được tô đậm; rê chuột xem chi tiết; từ 4 actor pill xếp 2 dòng, vẫn không đủ chỗ thì bỏ tên rồi gom phần còn lại vào `+N`); chấm của flow ở ngăn Flows là actor tệ nhất; Flow Log có bộ lọc actor.
 6. **Copy variables to ▾** chép biến dữ liệu sang actor khác, không chép `credentials.*` / `auth.*`.
