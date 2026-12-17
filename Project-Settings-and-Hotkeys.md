@@ -111,18 +111,25 @@ Hotkeys are Burp-wide and stored in Burp user settings, so they apply to every p
 
 The two session hotkeys are explained in [Choosing a Session](Choosing-a-Session). The same actions are in the right-click **Corestra** menu, where the menu item shows the current hotkey.
 
+### Keys inside the Corestra tab
+
+These work while the Corestra tab (or the named area) has focus and are listed on the same Hotkeys page:
+
+| Action | Default | Where |
+|---|---|---|
+| **Open command palette** | `Ctrl+Alt+K` | Anywhere in the Corestra tab: go to a tab, flow, profile or settings page, or run an action |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing rules/HTTP area |
+| **Save step notes** | `Ctrl+S` | Flowise Notes (also saved when focus leaves) |
+| **Check now** | `F5` | Watch > Console |
+| **Save the open editor** | `Ctrl+S` | Auth Provider / Auth Profile drawer |
+
 ### Change a hotkey
 
-1. Open **Corestra > Project** and find the **Hotkeys:** row in **Extension (saved in Burp, all projects)**.
-2. Type a new combination in Burp's format, for example `Ctrl+Shift+F8` or `Alt+Shift+K`. Leave a field empty to disable that hotkey.
-3. Click **Apply**. The status next to the buttons shows **Saved**, or the reason the input was rejected. Hotkeys are re-registered immediately; no reload needed.
-4. **Defaults** fills the fields with the default keys; click **Apply** to save them.
+1. Open **Corestra > Project > Hotkeys**.
+2. Select a row and press Enter (or double-click), then press the new combination; Delete disables a hotkey; right-click **Reset to default** restores one.
+3. A valid change is saved at once and works immediately; a toast offers **Undo**. A row in red is invalid and is not saved (the rest of the page still saves); **Revert** drops invalid edits, **All defaults** restores every default.
 
-Rules checked on **Apply**:
-
-- One or more modifiers from `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd`, with at least one that is not `Shift`.
-- Then exactly one key: a letter, a digit, or `F1` to `F24`. Case does not matter; `ctrl+alt+f` is saved as `Ctrl+Alt+F`.
-- All four hotkeys must be different.
+Format rules: one or more modifiers from `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd` (keys used inside the Corestra tab need `Ctrl`, `Alt` or `Meta` unless they are `F1`–`F24`), then exactly one key. Duplicates are allowed, so check that two actions you use in the same place do not share a key.
 
 If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Log](Log) tab (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
 

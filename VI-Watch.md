@@ -20,7 +20,7 @@ Repeater Send
   -> request live được gửi (Auto Trigger, nếu có, chạy như bình thường)
   -> nhận response (các bước downstream của Auto Trigger chạy xong trước)
   -> AFTER: probe lại, lặp tới khi giá trị ổn định
-  -> so sánh, kiểm tra expectation, gắn kết quả vào response Repeater, thêm một dòng vào Recent results
+  -> so sánh, kiểm tra expectation, gắn kết quả vào response Repeater, thêm một dòng vào tab History
 ```
 
 Lần Send của Repeater phải chờ probe BEFORE (tối đa **Probe timeout**), và response phải chờ các probe AFTER (tối đa **Settle max** cộng thời gian probe). Repeater sẽ chậm hơn khi có watch đang bật.
@@ -84,20 +84,32 @@ Ngân hàng thu phí 1,1%, tối thiểu 5000, nên tài khoản `1001` phải g
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    Item trong Repeater được tô xanh lá và kết quả xuất hiện trong **Recent results** ở cuối tab Watch.
+    Item trong Repeater được tô xanh lá và kết quả xuất hiện ở tab **History** của tab Watch.
 
 ## Kiểm tra probe trước khi bật
 
-Ở tab **Probe**, bấm **Test probe**. Nó gửi probe đang soạn (kể cả thay đổi chưa lưu) ở background và điền bảng **Key**, **Raw value**, **Parsed number**, kèm lỗi như `body is not valid JSON` hay `items path matched no elements`.
+Ở **Definition → Probe**, bấm **Test probe**. Nó gửi probe đang soạn (kể cả thay đổi chưa lưu) ở background và điền bảng **Key**, **Raw value**, **Parsed number**, kèm lỗi như `body is not valid JSON` hay `items path matched no elements`.
 
-**Test probe** gửi probe **không có** request variable và **không có** header kế thừa. Vì vậy:
+**Test probe** dùng lại request variable và header kế thừa của request sống gần nhất mà watch này khớp (Repeater hoặc lần gửi từ Manual Testing); dòng thông báo dưới bảng nêu request đó. Khi watch chưa thấy request nào thì gửi không có chúng, nên:
 
-- probe dùng placeholder `{{name}}` sẽ lỗi `unresolved probe placeholder(s)` khi test; test bằng giá trị cố định rồi đặt lại placeholder;
-- probe cần đăng nhập thì phải có header trong template khi test. Thêm `Cookie: session=alice-fake-session` vào template là an toàn: khi chạy live, `Cookie` kế thừa từ request Repeater sẽ thay header cùng tên trong template.
+- probe dùng placeholder `{{name}}` sẽ lỗi `unresolved probe placeholder(s)` cho tới khi có một request khớp đi qua;
+- probe cần đăng nhập khi đó phải có header trong template. Thêm `Cookie: session=alice-fake-session` vào template là an toàn: khi chạy live, `Cookie` kế thừa từ request Repeater sẽ thay header cùng tên trong template.
+
+## Kiểm tra chủ động (Console)
+
+Tab **Console** cho probe bất cứ lúc nào, không cần gửi request Repeater:
+
+- **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing.
+- **Snapshot baseline** lưu giá trị hiện tại; **Check now** (`F5`, đổi được) probe lại; **Poll** lặp mỗi 5 s, 30 s hoặc 1 min (Off để dừng).
+- **Timeline** hiện mọi lần capture (baseline, changed, same, failed). So sánh **vs baseline**, **vs previous** hoặc **pick 2** (bấm một điểm, Ctrl+click điểm thứ hai).
+- **Observed keys** liệt kê Baseline / Now / Δ / Expect / Result của các observation (lọc **Changed** hoặc **All**).
+- **Probe response diff** (JSON hoặc Raw) liệt kê mọi path đổi giữa hai lần capture; chọn dòng rồi bấm **Watch this JSON path** để thêm thành observation, hoặc **Send both to Comparer**.
+
+Console chỉ gửi probe, không bao giờ gửi request được watch.
 
 ## Đọc kết quả
 
-**Recent results** giữ 200 kết quả gần nhất (chỉ trong RAM; chuột phải **Clear results**). Cột: **Time**, **Watch**, **Status**, **Summary**. Chọn một dòng để xem **Key**, **Before**, **After**, **Delta**, **Verdict**, **Explanation** và các ghi chú (lỗi, ghi chú của auto trigger).
+Tab **History** giữ 200 kết quả gần nhất (chỉ trong RAM; chuột phải **Clear results**); tiêu đề tab hiện số kết quả. Cột: **Time**, **Source** (Repeater, lane Manual Testing, Baseline, Check now, Poll), **Watch**, **Status**, **Summary**. Chọn một dòng để xem **Key**, **Before**, **After**, **Delta**, **Verdict**, **Explanation** và các ghi chú (lỗi, ghi chú của auto trigger).
 
 | Status | Ý nghĩa | Tô màu |
 | --- | --- | --- |

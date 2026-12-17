@@ -56,7 +56,7 @@ Flow tùy chọn:
 | **Keep-alive flow** | Tùy chọn. Chỉ dùng bởi scheduler của Session Handler và khi TTL cục bộ hết hạn lúc có traffic. **None** giữ hành vi cũ. |
 | **Fallback** | Chạy gì khi state chưa có hoặc đã cũ (bảng bên dưới). |
 | **Target retry** | Làm gì khi response của target hoặc live traffic khớp Failure rule (bảng bên dưới). |
-| **Live resend** | **Methods** và **Never re-login / resend paths (regex)**: Session Handler được phát lại gì trên live traffic sau khi login lại (xem [Live resend](#live-resend)). |
+| **Live resend** | Mục **Re-login & resend** của drawer: chip method và các dòng pattern path quyết định Session Handler được phát lại gì trên live traffic sau khi login lại (xem [Live resend](#live-resend)). |
 | **State TTL (s)** | Thời gian tái sử dụng state khi flow không extract expiry. Mặc định 300, khoảng 0 đến 86400. `0` nghĩa là state cũ ngay lập tức, mọi target đều xác thực lại. |
 
 4. Đọc ô **Flow Contract**. Nó liệt kê **Required inputs** (ví dụ `credentials.username`), **Produced Auth State** (từng key extract và dạng `{{auth.key}}`, kèm flow và step sinh ra nó), số **Suggested target rules**, và các dòng `ERROR:` / `WARNING:`. Lỗi ERROR chặn lưu. `}}` đứng một mình trong body JSON lồng nhau (`{"user":{"meta":{}}}`) là chữ thường, không phải placeholder lỗi. Bấm **Refresh analysis** sau khi sửa flow trong Flowise.
@@ -84,14 +84,16 @@ Target retry policy (dùng cho Access Testing, Race run và live traffic của S
 
 ### Live resend
 
-Chỉ áp cho live traffic (Session Handler profile liên kết provider này); Access Testing và Race run không dùng.
+Mở provider và chọn mục **Re-login & resend** trong drawer. Chỉ áp cho live traffic (Session Handler profile liên kết provider này); Access Testing và Race run bỏ qua quy tắc gửi lại.
 
-| Trường | Mặc định | Ý nghĩa |
+| Điều khiển | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| **Methods** | `GET, HEAD, OPTIONS` | Method được gửi lại một lần sau khi login lại. `*` = mọi method. Để trống = không bao giờ gửi lại: vẫn login lại và Burp nhận response gốc. |
-| **Never re-login / resend paths (regex)** | `(?i)(log\|sign)[-_]?(out\|off)\|revoke` | Tìm trong path kèm query. Request khớp không bao giờ kích hoạt login lại và không bao giờ được gửi lại; chèn session vào request này sẽ ghi WARN trong tab [Log](VI-Log). Để trống = tắt. |
+| **Re-login on live failure** | Off | **Off** / **Re-login only** / **Re-login + resend**. Off đặt **Target retry** về `NO_RETRY` — Access Testing và Race run cũng dùng giá trị này. |
+| **Resend after re-login** | GET, HEAD, OPTIONS | Bấm chip method để bật/tắt. Nút nhanh: **Safe methods (default)**, **All**, **Never**. Không chọn method nào = không bao giờ gửi lại: vẫn login lại và Burp nhận response gốc. |
+| **Never re-login or resend for these paths** | dòng logout/sign-off + dòng `revoke` | Mỗi dòng một pattern, so với path kèm query: **Regex · i** (không phân biệt hoa thường), **Contains**, **Prefix** hoặc **Advanced regex**. Mỗi dòng có ô bật/tắt và nút **⚗ Test**. Request khớp không bao giờ kích hoạt login lại và không bao giờ được gửi lại; chèn session vào request này sẽ ghi WARN trong tab [Log](VI-Log). Không có dòng nào = tắt. |
+| **Test path** | | Gõ một path như `/api/logout?x=1`: dòng bên dưới nêu pattern khớp, hoặc báo re-login và gửi lại vẫn áp dụng. |
 
-Phát lại POST hay logout có thể đổi dữ liệu trên server hoặc giết luôn session vừa lấy. Chỉ thêm `POST` khi app dùng POST cho request đọc (ví dụ GraphQL). **Reset to defaults** đưa hai trường về mặc định. Flow Contract cảnh báo khi **Target retry** khác `NO_RETRY` mà method vượt ngoài GET/HEAD/OPTIONS hoặc regex để trống. Project lưu trước khi có trường này sẽ dùng giá trị mặc định.
+Phát lại POST hay logout có thể đổi dữ liệu trên server hoặc giết luôn session vừa lấy. Chỉ thêm `POST` khi app dùng POST cho request đọc (ví dụ GraphQL). **Reset to defaults** trả lại các dòng mặc định. Các dòng được lưu thành một regex, nên project cũ vẫn mở bình thường (regex không ở dạng dòng sẽ hiện thành một dòng **Advanced regex**). Flow Contract cảnh báo khi **Target retry** khác `NO_RETRY` mà method vượt ngoài GET/HEAD/OPTIONS hoặc không còn pattern nào.
 
 Thứ tự expiry: `expiresAt` extract được (Unix epoch milliseconds) được ưu tiên; nếu không có thì `expiresIn` hoặc `expires_in` (số giây tính từ lúc auth flow kết thúc); nếu vẫn không có thì dùng **State TTL (s)**. Sau đó JWT được injection rule dùng có thể rút ngắn thời hạn này, không kéo dài (xem [Session Handler](VI-Session-Handler#đăng-nhập-lại-trước-khi-jwt-hết-hạn)). Đừng extract `jwtClaim:exp` vào `expiresAt`: `exp` tính bằng giây, `expiresAt` bằng mili giây.
 

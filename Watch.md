@@ -20,7 +20,7 @@ Repeater Send
   -> live request is sent (Auto Trigger, if any, runs as usual)
   -> response arrives (Auto Trigger downstream steps finish first)
   -> AFTER: probe again, repeat until values are stable
-  -> compare, check expectations, decorate the Repeater response, add a row to Recent results
+  -> compare, check expectations, decorate the Repeater response, add a row to the History tab
 ```
 
 The Repeater send waits for the BEFORE probe (up to **Probe timeout**) and the response waits for the AFTER probes (up to **Settle max** plus probe time). Expect Repeater to feel slower while a watch is enabled.
@@ -84,20 +84,32 @@ The bank charges a 1.1% fee with a minimum of 5000, so account `1001` should go 
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    The Repeater item is highlighted green and the same result appears in **Recent results** at the bottom of the Watch tab.
+    The Repeater item is highlighted green and the same result appears on the **History** tab of the Watch tab.
 
 ## Check the probe before enabling
 
-On the **Probe** tab click **Test probe**. It sends the probe as currently edited (unsaved edits included) in the background and fills the table with **Key**, **Raw value** and **Parsed number**, plus errors such as `body is not valid JSON` or `items path matched no elements`.
+On **Definition → Probe** click **Test probe**. It sends the probe as currently edited (unsaved edits included) in the background and fills the table with **Key**, **Raw value** and **Parsed number**, plus errors such as `body is not valid JSON` or `items path matched no elements`.
 
-**Test probe** sends the probe **without** request variables and **without** inherited headers. So:
+**Test probe** reuses the request variables and inherited headers of the last live request this watch matched (Repeater or a Manual Testing send); the message under the table names that request. Before the watch has seen any request it sends without them, so:
 
-- a probe that uses `{{name}}` placeholders fails the test with `unresolved probe placeholder(s)`; test with a literal value, then put the placeholder back;
-- an authenticated probe needs a header in the template for the test. Adding `Cookie: session=alice-fake-session` to the probe template is safe: at live time the inherited `Cookie` from the Repeater request replaces a template header with the same name.
+- a probe that uses `{{name}}` placeholders fails with `unresolved probe placeholder(s)` until one matching request has gone through;
+- an authenticated probe then needs a header in the template. Adding `Cookie: session=alice-fake-session` to the probe template is safe: at live time the inherited `Cookie` from the Repeater request replaces a template header with the same name.
+
+## Check on demand (Console)
+
+The **Console** tab probes whenever you want, without sending a Repeater request:
+
+- **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends.
+- **Snapshot baseline** records the current values; **Check now** (`F5`, customizable) probes again; **Poll** repeats every 5 s, 30 s or 1 min (Off stops).
+- The **Timeline** shows every capture (baseline, changed, same, failed). Compare **vs baseline**, **vs previous** or **pick 2** (click a point, Ctrl+click the second).
+- **Observed keys** lists Baseline / Now / Δ / Expect / Result for your observations (**Changed** or **All** rows).
+- **Probe response diff** (JSON or Raw) lists every path that changed between the two captures; select a row and click **Watch this JSON path** to add it as an observation, or **Send both to Comparer**.
+
+Console checks send only the probe, never the watched request.
 
 ## Read the results
 
-**Recent results** keeps the last 200 results (runtime only; right-click **Clear results**). Columns: **Time**, **Watch**, **Status**, **Summary**. Selecting a row shows **Key**, **Before**, **After**, **Delta**, **Verdict**, **Explanation** and the notes (errors, auto-trigger notes).
+The **History** tab keeps the last 200 results (runtime only; right-click **Clear results**); its title shows the count. Columns: **Time**, **Source** (Repeater, Manual Testing lane, Baseline, Check now, Poll), **Watch**, **Status**, **Summary**. Selecting a row shows **Key**, **Before**, **After**, **Delta**, **Verdict**, **Explanation** and the notes (errors, auto-trigger notes).
 
 | Status | Meaning | Highlight |
 | --- | --- | --- |

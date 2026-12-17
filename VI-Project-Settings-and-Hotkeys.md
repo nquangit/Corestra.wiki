@@ -111,18 +111,25 @@ Phím tắt áp dụng cho toàn Burp và lưu trong user settings của Burp, n
 
 Hai phím tắt về session được giải thích trong [Chọn session](VI-Choosing-a-Session). Các thao tác này cũng có trong menu chuột phải **Corestra**, mục menu hiển thị kèm phím tắt hiện tại.
 
+### Phím trong tab Corestra
+
+Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang được focus, và nằm cùng trang Hotkeys:
+
+| Thao tác | Mặc định | Ở đâu |
+|---|---|---|
+| **Open command palette** | `Ctrl+Alt+K` | Mọi chỗ trong tab Corestra: chuyển tới tab, flow, profile, trang cài đặt hoặc chạy một thao tác |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Vùng rules/HTTP của Flowise và Manual Testing |
+| **Save step notes** | `Ctrl+S` | Notes của Flowise (cũng tự lưu khi rời focus) |
+| **Check now** | `F5` | Watch > Console |
+| **Save the open editor** | `Ctrl+S` | Drawer Auth Provider / Auth Profile |
+
 ### Đổi phím tắt
 
-1. Mở **Corestra > Project**, tìm dòng **Hotkeys:** trong **Extension (saved in Burp, all projects)**.
-2. Gõ tổ hợp mới theo định dạng của Burp, ví dụ `Ctrl+Shift+F8` hoặc `Alt+Shift+K`. Để trống một ô để tắt phím tắt đó.
-3. Bấm **Apply**. Trạng thái cạnh các nút hiện **Saved**, hoặc lý do giá trị bị từ chối. Phím tắt được đăng ký lại ngay, không cần load lại extension.
-4. **Defaults** điền lại các phím mặc định vào ô; bấm **Apply** để lưu.
+1. Mở **Corestra > Project > Hotkeys**.
+2. Chọn một dòng, nhấn Enter (hoặc double-click) rồi bấm tổ hợp mới; Delete để tắt phím; chuột phải **Reset to default** để trả về mặc định.
+3. Thay đổi hợp lệ được lưu ngay và có hiệu lực luôn; thông báo nhỏ có nút **Undo**. Dòng màu đỏ là không hợp lệ và không được lưu (phần còn lại vẫn lưu); **Revert** bỏ các chỉnh sửa lỗi, **All defaults** trả mọi phím về mặc định.
 
-Các quy tắc được kiểm tra khi bấm **Apply**:
-
-- Một hoặc nhiều modifier trong `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd`, trong đó ít nhất một cái không phải `Shift`.
-- Sau đó đúng một phím: chữ cái, chữ số, hoặc `F1` tới `F24`. Không phân biệt hoa thường; `ctrl+alt+f` được lưu thành `Ctrl+Alt+F`.
-- Bốn phím tắt phải khác nhau.
+Quy tắc định dạng: một hoặc nhiều modifier trong `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd` (phím dùng trong tab Corestra cần `Ctrl`, `Alt` hoặc `Meta` trừ khi là `F1`–`F24`), sau đó đúng một phím. Cho phép trùng phím, nên tự kiểm tra hai thao tác dùng cùng chỗ không bị trùng.
 
 Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab [Log](VI-Log) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
 
