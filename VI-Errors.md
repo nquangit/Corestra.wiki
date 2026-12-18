@@ -2,4 +2,4 @@
 
 # Errors
 
-Tab Errors nay là tab **Log**. Xem [Log](VI-Log).
+Tab Errors nay là view **Log** (thanh icon, `Ctrl+Alt+N`). Xem [Log](VI-Log).

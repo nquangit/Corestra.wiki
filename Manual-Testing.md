@@ -28,7 +28,7 @@ Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FL
 
 - Toolbar: two split buttons (**▶ Run ▾** and **⏩ Run all ▾**, see [Run](#run)), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; applied on OK).
 - Flow tabs (top): one tab per manual flow, as in Flowise. Click to open, double-click to rename, drag to reorder; right-click for **Rename…**, **Duplicate** (unsaved editor text included; runtime variables and session binding are not copied), **Add to group ▸** / **Remove from group**, **Analyze & apply rules…** and **Delete…**. Groups work as in Flowise (coloured label, collapse, **Add flow…**, **Duplicate group**, **Rename…**, **Ungroup**) and are saved in the project. The dot on a tab is the flow's last run in this session (green done, red failed, yellow running, gray not run/stopped). **Ctrl+Alt+P** anywhere in the tab opens a quick flow switcher. While a run is active you cannot switch to or edit another flow: the tab snaps back and the status line says why.
-- Left column (about 450 px): the request list on top, with **Run progress**; the pinned **⚙ Flow settings** row at its top holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels). Below the list are the tabs **Variables**, **Compare**, **Rules**, **If/Then** and **Watch** (the open tab is kept per flow). ⤢ maximizes them, ▾ or **Ctrl+Alt+D** collapses them, **«** hides the column, and ⧉ pops them out to a separate window (`Corestra · Manual · flow › Step n: name`; **Bring back** or closing the window docks them again). See [Workspace](Workspace).
+- Left column (about 450 px): the request list on top, with **Run progress**; the pinned **⚙ Flow settings** row at its top holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels). Below the list are the tabs **Variables**, **Rules** and **If/Then** (the open tab is kept per flow); **Compare** is on the icon rail at the right edge. ⤢ maximizes them, ▾ or **Ctrl+Alt+D** collapses them, **«** hides the column, and ⧉ pops them out to a separate window (`Corestra · Manual · flow › Step n: name`; **Bring back** or closing the window docks them again). See [Workspace](Workspace).
 - Right, full height: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor.
 - **Editor / Flow Log** toggle above the right side switches between editing and the run log; **Send via** sits at the right end of that strip, as in Flowise.
 
@@ -234,7 +234,7 @@ With one actor, a breakpoint is just a chance to edit variables before sending. 
 
 ### Compare actors and promote to Access Testing
 
-- The **Compare** tab shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
+- The **Compare** view (icon rail, right edge, while Manual Testing is shown) shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
 - **⚑n**: n values of the Reference actor (its variables and identifiers from its own responses) appear in the other actor's response. Values that were also in the other actor's request (just echoed) are gray.
 - Click a cell for the Reference ↔ actor detail: summary (status, size, time, field count), JSON diff per field (Changed / Same / Ignored; arrays matched by `id`/`uuid` when present), headers, leaked values and where they are, and whether the two requests' Authorization / session cookie / token parameter **differ or match**, to catch an actor that still carries another actor's session (false positive).
 - **Ignore rules…** (per project): built-in volatile fields (`*At`, timestamps, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) plus your own (JSON key, JSON path, header, body regex), with match counts. Ignored fields are still shown (struck through), they just do not count for grouping.
@@ -248,11 +248,11 @@ With one actor, a breakpoint is just a chance to edit variables before sending. 
 
 ### Watch on manual sends
 
-The **Watch** tab next to the response runs your [Watch](Watch) definitions around a manual request:
+The [Watch](Watch) view (icon rail, `Ctrl+Alt+W`) → **Console** runs your Watch definitions around a manual request:
 
-- Tick **Run Watch on manual sends** (off by default, not saved). The first enabled Watch whose scope matches probes BEFORE, the request is sent, then it probes AFTER.
+- Tick **Run on manual sends** (off by default, not saved). The first enabled Watch whose scope matches probes BEFORE, the request is sent, then it probes AFTER.
 - **Probe as**: the sending actor's own headers, or the headers of the latest request the owner actor sent to the same origin. So when Bob acts on Alice's data, the probe reads the state with Alice's rights.
-- Table Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL only comes from the expectation you wrote in the Watch. A probe error becomes a note and does not block the request.
+- Results appear in the Console with the source `Manual · <actor>`; PASS/FAIL only comes from the expectation you wrote in the Watch. A probe error becomes a note and does not block the request.
 - AFTER waits for the Watch's settle time, so Stop takes effect after the probe finishes.
 
 ## Inject rules after copying

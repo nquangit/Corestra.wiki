@@ -28,7 +28,7 @@ Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW**
 
 - Toolbar: hai nút tách đôi (**▶ Run ▾** và **⏩ Run all ▾**, xem [Chạy](#chạy)), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; áp dụng khi bấm OK).
 - Tab flow (phía trên): mỗi manual flow một tab, giống Flowise. Bấm để mở, nháy đúp để đổi tên, kéo để sắp xếp; chuột phải có **Rename…**, **Duplicate** (gồm cả nội dung editor chưa lưu; biến runtime và session binding không được copy), **Add to group ▸** / **Remove from group**, **Analyze & apply rules…** và **Delete…**. Group dùng như Flowise (nhãn màu, thu gọn, **Add flow…**, **Duplicate group**, **Rename…**, **Ungroup**), lưu trong project. Chấm trên tab là kết quả lần chạy gần nhất trong phiên (xanh lá xong, đỏ lỗi, vàng đang chạy, xám chưa chạy/đã dừng). **Ctrl+Alt+P** ở bất kỳ đâu trong tab mở bộ chuyển flow nhanh. Khi đang chạy, không chuyển hay sửa flow khác được: tab tự quay lại và thanh trạng thái báo lý do.
-- Cột trái (khoảng 450 px): danh sách request ở trên, có **Run progress**; dòng **⚙ Flow settings** ghim ở đầu danh sách chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ). Bên dưới danh sách là các tab **Variables**, **Compare**, **Rules**, **If/Then** và **Watch** (tab đang mở được nhớ theo flow). ⤢ phóng to, ▾ hoặc **Ctrl+Alt+D** thu gọn, **«** ẩn cả cột, ⧉ đưa các tab ra cửa sổ riêng (`Corestra · Manual · flow › Step n: tên`; **Bring back** hoặc đóng cửa sổ để gắn lại). Xem [Workspace](VI-Workspace).
+- Cột trái (khoảng 450 px): danh sách request ở trên, có **Run progress**; dòng **⚙ Flow settings** ghim ở đầu danh sách chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ). Bên dưới danh sách là các tab **Variables**, **Rules** và **If/Then** (tab đang mở được nhớ theo flow); **Compare** nằm trên thanh icon ở mép phải. ⤢ phóng to, ▾ hoặc **Ctrl+Alt+D** thu gọn, **«** ẩn cả cột, ⧉ đưa các tab ra cửa sổ riêng (`Corestra · Manual · flow › Step n: tên`; **Bring back** hoặc đóng cửa sổ để gắn lại). Xem [Workspace](VI-Workspace).
 - Bên phải, hết chiều cao: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request.
 - Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy; **Send via** nằm ở đầu phải dải này, giống Flowise.
 
@@ -234,7 +234,7 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 
 ### So sánh actor và đưa sang Access Testing
 
-- Tab **Compare** hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
+- View **Compare** (thanh icon mép phải, khi đang ở Manual Testing) hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
 - **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị cũng có trong request của actor kia (chỉ là echo) hiện màu xám.
 - Bấm một ô để xem chi tiết cặp Reference ↔ actor đó: tóm tắt (status, kích thước, thời gian, số field), diff JSON theo field (Changed / Same / Ignored; mảng ghép theo `id`/`uuid` nếu có), header, các giá trị bị lộ và vị trí, và Authorization / cookie session / token param của hai request **khác nhau hay giống nhau**, để bắt trường hợp actor vẫn mang session của actor khác (dương tính giả).
 - **Ignore rules…** (theo project): các field hay thay đổi có sẵn (`*At`, timestamp, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) và rule của bạn (JSON key, JSON path, header, regex body), kèm số lần khớp. Field bị bỏ qua vẫn hiện (gạch ngang), chỉ không tính khi xếp nhóm.
@@ -248,11 +248,11 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 
 ### Watch khi gửi request Manual
 
-Tab **Watch** cạnh response chạy các [Watch](VI-Watch) đã định nghĩa quanh request Manual:
+View [Watch](VI-Watch) (thanh icon, `Ctrl+Alt+W`) → **Console** chạy các Watch đã định nghĩa quanh request Manual:
 
-- Tick **Run Watch on manual sends** (mặc định tắt, không lưu). Watch bật đầu tiên có scope khớp sẽ probe BEFORE, gửi request, rồi probe AFTER.
+- Tick **Run on manual sends** (mặc định tắt, không lưu). Watch bật đầu tiên có scope khớp sẽ probe BEFORE, gửi request, rồi probe AFTER.
 - **Probe as**: dùng header của chính actor đang gửi, hoặc header của request gần nhất mà actor chủ (owner) đã gửi tới cùng origin. Nhờ vậy khi Bob thao tác trên dữ liệu của Alice, probe đọc trạng thái bằng quyền của Alice.
-- Bảng Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL chỉ đến từ expectation bạn viết trong Watch. Lỗi probe thành ghi chú, không chặn request.
+- Kết quả hiện trong Console với nguồn `Manual · <actor>`; PASS/FAIL chỉ đến từ expectation bạn viết trong Watch. Lỗi probe thành ghi chú, không chặn request.
 - AFTER chờ thời gian settle của Watch, nên Stop có hiệu lực sau khi probe xong.
 
 ## Inject rule sau khi chép

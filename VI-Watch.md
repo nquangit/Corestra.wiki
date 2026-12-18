@@ -2,7 +2,7 @@
 
 # Watch
 
-Tab **Watch** kiểm tra xem một request Repeater thực sự đã thay đổi gì trên server. Trước khi request được gửi, Corestra gửi một request "probe" chỉ đọc (ví dụ `GET /api/accounts`) và ghi lại một số giá trị; sau khi có response, nó probe lại cho tới khi giá trị ngừng thay đổi, so sánh BEFORE với AFTER và kiểm tra các expectation bạn đặt (ví dụ "số dư giảm đúng bằng số tiền chuyển cộng phí 1,1%"). Dùng cho test business logic: chuyển tiền, hoàn tiền, coupon, quota, tồn kho, bất cứ chỗ nào mà chỉ nhìn response HTTP không chứng minh được điều gì đã xảy ra.
+View **Watch** (thanh icon ở mép phải Corestra, `Ctrl+Alt+W`) kiểm tra xem một request Repeater thực sự đã thay đổi gì trên server. Trước khi request được gửi, Corestra gửi một request "probe" chỉ đọc (ví dụ `GET /api/accounts`) và ghi lại một số giá trị; sau khi có response, nó probe lại cho tới khi giá trị ngừng thay đổi, so sánh BEFORE với AFTER và kiểm tra các expectation bạn đặt (ví dụ "số dư giảm đúng bằng số tiền chuyển cộng phí 1,1%"). Dùng cho test business logic: chuyển tiền, hoàn tiền, coupon, quota, tồn kho, bất cứ chỗ nào mà chỉ nhìn response HTTP không chứng minh được điều gì đã xảy ra.
 
 ## Trước khi bắt đầu
 
@@ -84,7 +84,7 @@ Ngân hàng thu phí 1,1%, tối thiểu 5000, nên tài khoản `1001` phải g
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    Item trong Repeater được tô xanh lá và kết quả xuất hiện ở tab **History** của tab Watch.
+    Item trong Repeater được tô xanh lá và kết quả xuất hiện ở tab **History** của view Watch.
 
 ## Kiểm tra probe trước khi bật
 
@@ -99,7 +99,7 @@ Ngân hàng thu phí 1,1%, tối thiểu 5000, nên tài khoản `1001` phải g
 
 Tab **Console** cho probe bất cứ lúc nào, không cần gửi request Repeater:
 
-- **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing.
+- **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing (kết quả có nguồn `Manual · <actor>`; **Probe as** chọn header mà probe kế thừa).
 - **Snapshot baseline** lưu giá trị hiện tại; **Check now** (`F5`, đổi được) probe lại; **Poll** lặp mỗi 5 s, 30 s hoặc 1 min (Off để dừng).
 - **Timeline** hiện mọi lần capture (baseline, changed, same, failed). So sánh **vs baseline**, **vs previous** hoặc **pick 2** (bấm một điểm, Ctrl+click điểm thứ hai).
 - **Observed keys** liệt kê Baseline / Now / Δ / Expect / Result của các observation (lọc **Changed** hoặc **All**).

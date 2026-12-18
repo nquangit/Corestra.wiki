@@ -2,7 +2,7 @@
 
 # Global Retry
 
-Tab **Global Retry** xử lý rate limit và chặn trên live traffic của Burp (Proxy, Repeater, Intruder, Scanner). Với mỗi response, nó quyết định: **retry** (chờ, gửi lại, đưa response mới cho công cụ Burp), **stop** (giao nguyên response và đánh dấu), hoặc không làm gì. Dùng khi target trả 429/503 lúc tải cao, hoặc khi bạn muốn trang chặn của WAF được đánh dấu rõ thay vì lẫn vào kết quả.
+View **Global Retry** (thanh icon ở mép phải Corestra, `Ctrl+Alt+G`) xử lý rate limit và chặn trên live traffic của Burp (Proxy, Repeater, Intruder, Scanner). Với mỗi response, nó quyết định: **retry** (chờ, gửi lại, đưa response mới cho công cụ Burp), **stop** (giao nguyên response và đánh dấu), hoặc không làm gì. Dùng khi target trả 429/503 lúc tải cao, hoặc khi bạn muốn trang chặn của WAF được đánh dấu rõ thay vì lẫn vào kết quả.
 
 ## Trước khi bắt đầu
 

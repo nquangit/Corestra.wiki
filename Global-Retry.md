@@ -2,7 +2,7 @@
 
 # Global Retry
 
-The **Global Retry** tab handles rate limits and blocks on live Burp traffic (Proxy, Repeater, Intruder, Scanner). For every response it decides: **retry** (wait, resend, give the Burp tool the new response), **stop** (deliver the response as is and mark it), or do nothing. Use it when a target throws 429/503 under load, or when you want WAF block pages flagged instead of silently mixed into your results.
+The **Global Retry** view (icon rail at Corestra's right edge, `Ctrl+Alt+G`) handles rate limits and blocks on live Burp traffic (Proxy, Repeater, Intruder, Scanner). For every response it decides: **retry** (wait, resend, give the Burp tool the new response), **stop** (deliver the response as is and mark it), or do nothing. Use it when a target throws 429/503 under load, or when you want WAF block pages flagged instead of silently mixed into your results.
 
 ## Before you start
 

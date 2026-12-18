@@ -50,10 +50,15 @@ Các tab xuất hiện theo thứ tự sau:
 | **Authentication** | **Auth Providers** (cách login, refresh, validate và inject) và **Auth Profiles** (các actor: Alice, Bob, Admin, Anonymous). | [Authentication](VI-Authentication) |
 | **Session Handler** | Session profile cho toàn project: inject auth vào traffic Burp theo scope, xác thực lại theo lịch hoặc khi mất session. | [Session Handler](VI-Session-Handler) |
 | **Access Testing** | Các tab con **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: dựng và chạy matrix kiểm thử phân quyền. | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
-| **Watch** | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
-| **Global Retry** | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
-| **Log** | Lỗi, cảnh báo và những gì Corestra đã làm lúc chạy (có trace id và mức debug), chỉ giữ trong bộ nhớ. | [Log](VI-Log) |
 | **Project** | Thông tin project, HTTP send mode, import/export, cài đặt extension và phím tắt, theo dõi scheduler, dọn dữ liệu. | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
+
+Thanh icon rộng 32 px ở mép phải Corestra, có ở mọi tab, mở các view phụ thành drawer (xem [Workspace](VI-Workspace#thanh-icon-bên-phải)):
+
+| View | Làm gì ở đây | Đọc thêm |
+|---|---|---|
+| **Watch** (`Ctrl+Alt+W`) | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
+| **Global Retry** (`Ctrl+Alt+G`) | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
+| **Log** (`Ctrl+Alt+N`) | Lỗi, cảnh báo và những gì Corestra đã làm lúc chạy (có trace id và mức debug), chỉ giữ trong bộ nhớ. | [Log](VI-Log) |
 
 Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
 

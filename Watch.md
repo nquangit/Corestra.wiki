@@ -2,7 +2,7 @@
 
 # Watch
 
-The **Watch** tab checks what a Repeater request really changed on the server. Before the request goes out, Corestra sends a read-only "probe" request (for example `GET /api/accounts`) and records some values; after the response arrives it probes again until the values stop changing, compares BEFORE with AFTER, and checks your expectations (for example "balance went down by exactly the amount plus a 1.1% fee"). Use it for business-logic tests: transfers, refunds, coupons, quotas, stock counts, anything where the HTTP response alone does not prove what happened.
+The **Watch** view (icon rail at Corestra's right edge, `Ctrl+Alt+W`) checks what a Repeater request really changed on the server. Before the request goes out, Corestra sends a read-only "probe" request (for example `GET /api/accounts`) and records some values; after the response arrives it probes again until the values stop changing, compares BEFORE with AFTER, and checks your expectations (for example "balance went down by exactly the amount plus a 1.1% fee"). Use it for business-logic tests: transfers, refunds, coupons, quotas, stock counts, anything where the HTTP response alone does not prove what happened.
 
 ## Before you start
 
@@ -84,7 +84,7 @@ The bank charges a 1.1% fee with a minimum of 5000, so account `1001` should go 
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    The Repeater item is highlighted green and the same result appears on the **History** tab of the Watch tab.
+    The Repeater item is highlighted green and the same result appears on the **History** tab of the Watch view.
 
 ## Check the probe before enabling
 
@@ -99,7 +99,7 @@ On **Definition → Probe** click **Test probe**. It sends the probe as currentl
 
 The **Console** tab probes whenever you want, without sending a Repeater request:
 
-- **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends.
+- **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends (results show the source `Manual · <actor>`; **Probe as** picks whose headers the probe inherits).
 - **Snapshot baseline** records the current values; **Check now** (`F5`, customizable) probes again; **Poll** repeats every 5 s, 30 s or 1 min (Off stops).
 - The **Timeline** shows every capture (baseline, changed, same, failed). Compare **vs baseline**, **vs previous** or **pick 2** (click a point, Ctrl+click the second).
 - **Observed keys** lists Baseline / Now / Δ / Expect / Result for your observations (**Changed** or **All** rows).

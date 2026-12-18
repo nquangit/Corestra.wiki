@@ -2,7 +2,7 @@
 
 # Log
 
-The **Log** tab (just before **Project**) is Corestra's single runtime log: errors, warnings and what Corestra did on its own, with trace ids that link a cause to its effects. Nothing is written to Burp's **Extensions** output any more.
+The **Log** view (bottom of the icon rail at Corestra's right edge, `Ctrl+Alt+N`) is Corestra's single runtime log: errors, warnings and what Corestra did on its own, with trace ids that link a cause to its effects. Nothing is written to Burp's **Extensions** output any more.
 
 ## Before you start
 
@@ -40,7 +40,7 @@ Authentication changed during this flow; start a new run with the current sessio
 
 ## Read the log
 
-1. Open **Corestra > Log**. The title counts new ERROR and WARN entries, for example `Log (3)`; INFO and DEBUG never raise it.
+1. Click the **Log** icon on the rail (or `Ctrl+Alt+N`). A dot on the icon marks new ERROR and WARN entries and its tooltip gives the count; INFO and DEBUG never raise it.
 2. Columns: **Time**, **Level**, **Area**, **Source** (flow › step, profile, actor), **Message**, **Trace**, **×N**. Identical consecutive entries collapse into one row.
 3. Narrow the list with **Show** (level), **Area**, **Search** (message, source, details and trace) or the trace chip.
 4. Select a row: the pane below shows the details, such as tool, method and URL, message id, profile and actor, matched rule, authentication generation and injected values. Values are shown raw, like the rest of the UI.

@@ -9,9 +9,19 @@ Shared building blocks you meet on every tab.
 **Ctrl+Alt+K** (customizable on Project > Hotkeys) opens a search box at the top centre of the Corestra tab. Type a few letters to:
 
 - go to a tab, flow, Auth/Session profile or settings page;
-- run something quickly: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Log.
+- run something quickly: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Watch / Open Global Retry / Open Log.
 
 Enter / → opens, Esc closes. The key works only while the Corestra tab is shown.
+
+## Icon rail
+
+A 32 px strip of icons at Corestra's far right edge, on every tab:
+
+- **Top group**: views of the current tab (Manual Testing: **Compare**).
+- **Bottom group** (always there): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`) and **Log** (`Ctrl+Alt+N`). They are not tabs any more. The keys are customizable on Project > Hotkeys.
+- Click an icon to open its view, click it again to hide it (its state is kept); a hidden view has an outlined icon. A dot means news (the Log tooltip counts new errors and warnings).
+- A view opens as a drawer from the right edge: drag its left edge to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
+- Esc or a click outside hides an unpinned view. Watch, Global Retry and Log stay open when you switch tabs.
 
 ## Drawers
 
@@ -21,10 +31,11 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - A record that cannot be saved yet (for example the Flow Contract still has errors) asks **Discard and close** or **Keep editing**.
 - The left menu lists the sections; a badge next to a section shows its error or rule count.
 - Switching to another Corestra tab hides the drawer; coming back shows it again.
+- One drawer is open at a time. A hidden drawer (for example **⚙ Flow settings**) leaves a temporary icon in the middle of the icon rail; click it or press `Ctrl+Alt+B` to bring it back.
 
 ## Left column and detail tabs (Flowise, Manual Testing)
 
-- The left column (about 450 px) holds the steps on top and the detail tabs below: Flowise **Rules · Target · If/Then · Trigger**, Manual Testing **Variables · Compare · Rules · If/Then · Watch**. Request | response use the full height on the right.
+- The left column (about 450 px) holds the steps on top and the detail tabs below: Flowise **Rules · Target · If/Then · Trigger**, Manual Testing **Variables · Rules · If/Then** (Compare is on the icon rail). Request | response use the full height on the right.
 - **⤢** maximizes the tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), **▾** collapses them (Ctrl+Alt+D); double-clicking a tab title also maximizes. Mode and divider are kept per flow.
 - **«** hides the whole column to a thin strip.
 - **⧉** pops the detail tabs out to their own window (one per workspace), for example on a second screen. The window follows the selected step; the column keeps the steps over a **Bring back · Focus** bar. Closing the window (X, Esc) or **Bring back** docks the tabs again as they were. The window position is remembered; if its screen is gone it opens centred on Burp's screen.

@@ -2,4 +2,4 @@
 
 # Errors
 
-The Errors tab is now the **Log** tab. See [Log](Log).
+The Errors tab became the **Log** view (icon rail, `Ctrl+Alt+N`). See [Log](Log).

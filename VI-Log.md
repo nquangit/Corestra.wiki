@@ -2,7 +2,7 @@
 
 # Log
 
-Tab **Log** (nằm ngay trước **Project**) là log runtime duy nhất của Corestra: lỗi, cảnh báo và những gì Corestra tự làm, kèm trace id nối nguyên nhân với hậu quả. Không còn gì được ghi ra output **Extensions** của Burp.
+View **Log** (cuối thanh icon ở mép phải Corestra, `Ctrl+Alt+N`) là log runtime duy nhất của Corestra: lỗi, cảnh báo và những gì Corestra tự làm, kèm trace id nối nguyên nhân với hậu quả. Không còn gì được ghi ra output **Extensions** của Burp.
 
 ## Trước khi bắt đầu
 
@@ -40,7 +40,7 @@ Authentication changed during this flow; start a new run with the current sessio
 
 ## Đọc log
 
-1. Mở **Corestra > Log**. Tiêu đề đếm số ERROR và WARN mới, ví dụ `Log (3)`; INFO và DEBUG không làm tăng số này.
+1. Bấm icon **Log** trên thanh icon (hoặc `Ctrl+Alt+N`). Chấm trên icon báo có ERROR và WARN mới, tooltip ghi số lượng; INFO và DEBUG không làm tăng số này.
 2. Cột: **Time**, **Level**, **Area**, **Source** (flow › step, profile, actor), **Message**, **Trace**, **×N**. Các dòng giống hệt nhau liên tiếp gộp thành một.
 3. Thu hẹp bằng **Show** (mức), **Area**, **Search** (tìm trong message, source, chi tiết và trace) hoặc chip trace.
 4. Chọn một dòng: khung dưới hiện chi tiết như tool, method và URL, message id, profile và actor, rule khớp, generation và giá trị đã chèn. Giá trị hiện nguyên bản như mọi nơi khác trong UI.
