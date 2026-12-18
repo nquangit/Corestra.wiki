@@ -45,7 +45,7 @@ The tabs appear in this order:
 
 | Tab | What you do there | Read |
 |---|---|---|
-| **Flowise** | Build and run reusable multi-step HTTP flows: steps, extract/inject rules, conditions and actions, auto-trigger rules, aggregation. | [Flowise: Flows and Steps](Flowise-Flows-and-Steps) |
+| **Flowise** | Build and run reusable multi-step HTTP flows: steps, extract/inject rules, If/Then rules, auto-trigger rules, aggregation; Highlight view and pop-out detail window. | [Flowise: Flows and Steps](Flowise-Flows-and-Steps) |
 | **Manual Testing** | Edit independent request templates with `{{variable}}` placeholders and run them by hand with a chosen session. | [Manual Testing](Manual-Testing) |
 | **Authentication** | **Auth Providers** (how to log in, refresh, validate and inject) and **Auth Profiles** (the actors: Alice, Bob, Admin, Anonymous). | [Authentication](Authentication) |
 | **Session Handler** | Project-wide session profiles that inject auth into live Burp traffic by scope, re-authenticate on a schedule or when a session is lost. | [Session Handler](Session-Handler) |
@@ -84,19 +84,19 @@ Example: `app.example.com` has `POST /api/login` that returns `{"token":"..."}` 
 2. Select both requests (login first), right-click, choose **Corestra > Add to Corestra Flow > New Flowise flow…** and name the flow `Login + me`. Alternatively select them and press **Ctrl+Alt+F**, then pick **New Flowise flow…** in the chooser.
    - When you add several requests at once, Corestra correlates them and may already create the extract/inject pair for you. A summary dialog tells you what was applied. If it did, skip to step 6 and just check the rules.
 3. Open **Corestra > Flowise**, select the `Login + me` flow tab and click the `POST /api/login` step.
-4. Open the **Rules** sub-tab. In **Extract Rules**, right-click the table and choose **Add extract rule**. Fill in:
+4. Open the **Rules** tab (left column, below the steps). In **Extract Rules**, right-click the list and choose **Add extract rule**. Fill in:
    - **Name:** `token`
    - **Source side:** `RESPONSE`, **Type:** `JSON_PATH`
    - **Selector:** `token` (press **Ctrl+Space** to pick from the captured response)
    - **Target variable:** `accessToken`
-   - Click **Test extraction** to check it against the captured response, then **OK**.
+   - Click **Test extraction** to check it against the captured response, then **Save** (the rule opens as a page inside the Rules tab).
 5. Click the `GET /api/me` step. In **Inject Rules**, right-click and choose **Add inject rule**:
    - **Name:** `bearer`
    - **Target:** `REQUEST_HEADER`, **Selector:** `Authorization`
    - **Value source:** `TEMPLATE`, **Value template:** `Bearer {{accessToken}}`
-   - Click **OK**.
-6. Open the **Execution** sub-tab and click **► Run Flow**. Corestra sends the login, extracts `accessToken`, injects it into `/api/me` and sends it.
-7. Check the run in the **Flow Log** and the step results: `/api/me` should now return 200 with the logged-in user.
+   - Click **Save**.
+6. Click **▶ Run flow** on the Flowise toolbar. Corestra sends the login, extracts `accessToken`, injects it into `/api/me` and sends it.
+7. Check the run in the **Flow Log** and on the step rows (status code and time); **◉ Highlight** (Ctrl+Alt+I) shows where the token was read and written: `/api/me` should now return 200 with the logged-in user.
 
 Next: make this flow the login flow of an Auth Provider so every actor can reuse it ([Authentication](Authentication)), or attach it to live traffic ([Session Handler](Session-Handler), [Auto Trigger](Auto-Trigger)).
 

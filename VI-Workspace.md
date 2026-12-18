@@ -25,11 +25,20 @@ mở thành panel đè lên bên phải tab thay vì dialog:
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
 - Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn.
 
-## Vùng chi tiết (Flowise, Manual Testing)
+## Cột trái và tab chi tiết (Flowise, Manual Testing)
 
-- **⤢** phóng to vùng tab Rules/Target/… ; **▾** thu gọn (Ctrl+Alt+D); double-click tên tab cũng
-  phóng to.
-- Nút **«** ở đầu danh sách step thu sidebar thành dải hẹp.
+- Cột trái (~450 px): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules · Target ·
+  If/Then · Trigger**; Manual Testing **Variables · Compare · Rules · If/Then · Watch**). Request |
+  response bên phải chiếm hết chiều cao.
+- **⤢** phóng to vùng tab (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`); **▾** thu gọn
+  (Ctrl+Alt+D); double-click tên tab cũng phóng to. Chế độ và divider được nhớ theo từng flow.
+- Nút **«** thu cả cột thành dải hẹp.
+- **⧉** đưa các tab chi tiết sang cửa sổ riêng (mỗi workspace một cửa sổ), ví dụ để trên màn hình
+  thứ hai. Cửa sổ đi theo step đang chọn; cột trái còn danh sách step và thanh **Bring back ·
+  Focus**. Đóng cửa sổ (X, Esc) hoặc **Bring back** là gắn lại như cũ. Vị trí cửa sổ được nhớ; màn
+  hình cũ không còn thì cửa sổ ra giữa màn hình của Burp.
+- Flowise: **Editor | ◉ Highlight** (Ctrl+Alt+I) cho thấy extract rule đọc và inject rule ghi ở
+  đâu; xem [Highlight view](VI-Flowise-Flows-and-Steps#highlight-view).
 - Request template trong Flowise chỉ xem: step mới lấy từ capture, **+ Add step → Paste raw
   request…** hoặc **From Proxy history…**.
 

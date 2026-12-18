@@ -118,8 +118,10 @@ Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang đ�
 | Thao tác | Mặc định | Ở đâu |
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Mọi chỗ trong tab Corestra: chuyển tới tab, flow, profile, trang cài đặt hoặc chạy một thao tác |
-| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Vùng rules/HTTP của Flowise và Manual Testing |
-| **Save step notes** | `Ctrl+S` | Notes của Flowise (cũng tự lưu khi rời focus) |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Tab chi tiết của Flowise và Manual Testing (đưa cửa sổ pop-out lên trước) |
+| **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Editor request/response của Flowise |
+| **Save the open extract/inject rule editor** | `Ctrl+S` | Trang sửa rule trong tab Rules của Flowise |
+| **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |
 | **Check now** | `F5` | Watch > Console |
 | **Save the open editor** | `Ctrl+S` | Drawer Auth Provider / Auth Profile |
 
@@ -135,7 +137,7 @@ Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khá
 
 ### Phím copy và paste rule
 
-Hai phím cố định dùng trên bảng rule (**Rules** của Flowise, **Extract / Inject Rules** của Manual Testing, tab **Header & rules** của Flow settings) và trên danh sách step, chỉ khi một trong các vùng đó đang được focus:
+Hai phím cố định dùng trên bảng rule (**Rules** của Flowise và Manual Testing, trang **Shared rules** của Flow settings) và trên danh sách step, chỉ khi một trong các vùng đó đang được focus:
 
 | Phím | Tác dụng |
 |---|---|

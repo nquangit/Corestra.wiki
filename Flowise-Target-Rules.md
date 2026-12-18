@@ -24,13 +24,13 @@ Path and other headers (Origin, Referer…) are still changed with inject rules 
 | Layer | Where | Applies to |
 | --- | --- | --- |
 | Flow | **⚙ Flow settings → Target** tab | Every step whose captured host fits the rule's **Match**. The table is ordered: the first enabled rule that matches wins. **Exclude steps…** skips steps. |
-| Step | The step's **Target** sub-tab | That step only. It **wins** over every flow rule. |
+| Step | The step's **Target** tab | That step only. It **wins** over every flow rule. |
 
 A disabled step rule means the step uses the flow's rules again. **Use flow target** deletes the step's own rule.
 
 Flow table, right-click: **Add target rule**, **Edit** (double-click or Enter), **Exclude steps…**, **Duplicate**, **Move up** / **Move down** (order = priority), **Remove**, **Clear all**. The **On** checkbox enables a rule.
 
-Step **Target** sub-tab: a status line ("Uses flow rule 'X'", "Own rule 'X' (overrides the flow's rules)", "Sends to the captured origin"), **Set step rule…** / **Edit step rule…**, **Use flow target**, an **Enabled** checkbox and a preview.
+Step **Target** tab: a pill (**Captured**, **Flow rule** or **Own rule**), one line saying where the step goes ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), the preview, and **Override…** / **Edit override…**. The **⋯** menu has **Enable override** / **Disable override** and **Use flow target (remove override)…**.
 
 The step list shows a `→ host` badge on every step a target rule applies to; hover it for the rule and its source.
 

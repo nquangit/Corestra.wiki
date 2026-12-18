@@ -16,9 +16,12 @@ Open **Corestra > Flowise**.
 | Area | What it holds |
 | --- | --- |
 | Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
-| Step list (left) | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then the flow's requests in execution order, with enable checkbox, badges and live run state. |
-| **Editor / Flow Log** toggle | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Flow Log** shows everything that was actually sent and received. **Send via** sits at the right of this strip. |
-| Detail sub-tabs (bottom) | **Rules**, **Conditions & Actions**, **Execution**, **Auto Trigger Flow**, **Aggregation**, **Notes**, all for the selected step (or flow). |
+| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
+| Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then one line per step in execution order: enable checkbox, position, method, name, status code and time of the last run, badges. |
+| Left column, bottom | The detail tabs of the selected step: **Rules**, **Target**, **If/Then**, **Trigger** (see [Step detail tabs](#step-detail-tabs)). ⧉ pops them out to their own window. |
+| Right, full height | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Editor \| ◉ Highlight** shows where rules read and write (see [Highlight view](#highlight-view)). **Flow Log** shows everything that was actually sent and received. |
+
+The column is about 450 px wide; drag the divider to change it, **«** hides it. ⤢ maximizes the detail tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), ▾ or **Ctrl+Alt+D** collapses them; the mode and divider are kept per flow. See [Workspace](Workspace).
 
 ## Create a flow
 
@@ -61,18 +64,17 @@ Capturing two or more requests in one go also correlates them: Corestra looks fo
 | Send mode | Right-click > **Send via** (see below). |
 | Access Testing | Right-click > **Convert Step to Access Template**, **Add Step as Matrix Target**, **Suggest Setup from This Step**. See [Access Testing Overview](Access-Testing-Overview). |
 
-Row badges:
+Step row (one line):
 
-| Badge | Meaning |
+| Part | Meaning |
 | --- | --- |
-| Method + host/path | The stored request. |
-| HTTP status (right of the name) | Status of the stored (captured) response. |
-| **E** n / **I** n / **C** n | Number of extract rules, inject rules and condition/action rules. |
-| **Std** / **Proxy** | This request overrides the Project send mode. |
-| **Trigger** | Auto Trigger is enabled on this step. |
-| **Agg** | This step's response is included in the flow's response aggregation. |
+| Number, method, name | Position, request method and step name. Hover for the endpoint, rule counts and the step's note; right-click > **Clear note** removes a note. |
+| Status (right) | Status code and time of the last run in this session; updated live while a run is going (running / done / failed). |
+| **E**n / **I**n | Number of extract and inject rules. |
+| **⑂ If** | The step has If/Then rules; click it to open the **If/Then** tab. |
+| **⚡** | Auto Trigger is enabled on this step. |
 
-## Manage flows
+## Manage flows## Manage flows
 
 Right-click a flow tab:
 
@@ -117,25 +119,27 @@ A flow belongs to one group at most; **Remove from group** takes it out, and **A
 
 ## Flow settings: shared rules and default variables
 
-The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Select it and the step editor area is replaced by three tabs. The row cannot be dragged or deleted. Manual Testing flows have the same row.
+The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Click it and Flow settings opens in a drawer with the pages **Shared rules**, **Default variables**, **Target**, **Aggregation** and **Flow**. The row cannot be dragged or deleted. Manual Testing flows have the same row.
 
-**Header & rules** tab:
+**Shared rules** page:
 
 - **Shared inject rules** run on every step, *before* the step's own inject rules. When a step has its own enabled rule with the same target and selector (header names ignore case), the step's rule wins and the shared one is skipped on that step. Example: `User-Agent: MyApp/5.2` for the whole flow, or `Authorization: Bearer {{auth.accessToken}}` on every step except the login.
 - **Shared extract rules** run on every step's response, *after* the step's own extractors. A step extractor that writes the same variable wins. Example: pick up the latest CSRF token from the `XSRF-TOKEN` cookie after every request.
 - Right-click the table for **Add** / **Edit** (also double-click or Enter), **Exclude steps…** (a checklist of steps; untick the steps that should skip the rule, listed in the **Skips steps** column), **Copy rule(s) to clipboard** / **Paste rules** (the same rule clipboard as the step tables, see [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard)), **Duplicate**, **Remove** and **Clear all**. The **On** checkbox enables or disables a rule.
-- A step's **Rules** sub-tab shows a read-only line "From Flow settings: …" with the shared rules that apply to that step.
+- A step's **Rules** tab lists the shared rules that apply to it under **⚙ From flow settings** (italic, with a `flow` pill; struck through and marked `overridden` where a step rule replaces one). Double-click one to open Flow settings.
 - [`REQUEST_REMOVE_HEADER`](Flowise-Extract-and-Inject#inject-targets) is handy here, for example to drop `If-None-Match` or `Accept-Encoding` from every request.
 
-**Default variables** tab: a `key = value` table, edited in the cells. These are the starting values of every run, usable in rules (`{{device}}`) and Manual Testing templates. Priority, lowest first:
+**Default variables** page: a `key = value` table, edited in the cells. These are the starting values of every run, usable in rules (`{{device}}`) and Manual Testing templates. Priority, lowest first:
 
 `default variable < Run Context or Manual Testing lane value (non-blank) < value extracted during the run`
 
 Blank keys are ignored; with duplicate keys the first one counts.
 
-**Target** tab: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own **Target** sub-tab overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
+**Target** page: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own **Target** tab overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
 
-Flow settings apply on every path that runs the flow: **Run Flow** / **Run Step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
+**Aggregation** page: see [Aggregation](#aggregation-and-session-handling-registration). **Flow** page: **Enable this flow**, **Register as session-handling prerequisite** and the flow's **Organizer log** mode.
+
+Flow settings apply on every path that runs the flow: **Run flow** / **Run step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
 
 ## Change a stored request
 
@@ -159,23 +163,46 @@ There is no flow-wide setting; a flow can mix modes. The override applies to eve
 
 ## Run a flow or a single step
 
-Open the **Execution** sub-tab.
+The buttons are on the Flowise toolbar.
 
-1. Optional: click **Run Context…** (title **Configure Flowise Run Context**):
-   - **Auth Profile:** supplies `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` from that actor.
-   - **Data Profile:** supplies `data.*`. If the Data Profile has an owner, a different Auth Profile is rejected.
-   - **Custom variables (key=value)**: one per line; `#` lines are ignored; values may contain `=`. Custom values override profile values.
-   The label under the buttons shows the current context, for example `Context: Alice (user) · 1 custom`. Run Context is local UI state; it is not saved in the flow.
-2. Click **► Run Flow** to run every enabled step from first to last, or select a step and click **Run Step** to send only that one.
+1. Optional: set **Context ▾** (the button shows the current choice, for example `Context: Alice · 1 custom`):
+   - **Auth Profile** supplies `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` from that actor.
+   - **Data Profile** supplies `data.*`. Picking an Auth Profile clears a Data Profile owned by a different Auth Profile.
+   - **Custom variables…** (title **Run Context · custom variables**): one `key=value` per line; `#` lines are ignored; values may contain `=`. Custom values override profile values.
+   - **Clear context** resets all three.
+   The context is local UI state; it is not saved in the flow.
+2. Click **▶ Run flow** to run every enabled step from first to last, select a step and click **▶ Run step** to send only that one, or **Run from here** to run from the selected step to the end, reusing values extracted by the last run. **■ Stop** cancels the request in flight.
 3. Before sending, Corestra checks that every `credentials.*`, `auth.*` and `data.*` key used by enabled inject rules is available (from the context or an earlier enabled extractor). If not, **Incomplete Run Context** names the missing keys.
 
 Results:
 
-- The summary line reads `Last run: SUCCESS — flow` or `Last run: FAILED — reason`.
-- The table lists each executed step (one row per attempt, so retries appear more than once): **Step**, **Status** (`OK` / `FAIL`), **Code**, **Duration (ms)**, **Variables** (number of values extracted). Double-click a row to select that step.
-- While the run is in progress the summary reads `Running flow…` or `Running step…` and the run buttons are disabled.
+- Each step row shows its state live (running, done with status code and time, failed). There is no separate results table.
+- The run status on the toolbar names the outcome; when a step failed, click it to select that step. Every attempt, including retries, is in the [Flow Log](#inspect-traffic-in-the-flow-log); **Last sent** / **Last run** show the selected step's latest exchange.
 
-**Run Step** does not run earlier steps, so variables those steps would extract must be supplied in **Run Context…**. Use **Run Flow** when steps depend on each other. **Run Step** also runs a disabled step, which is handy for testing it before enabling it.
+**Run step** does not run earlier steps, so variables those steps would extract must be supplied in **Context ▾** (or use **Run from here** after a full run). Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
+
+## Step detail tabs
+
+| Tab | What it shows |
+| --- | --- |
+| **Rules** | **Inject** above **Extract**, one sentence per rule with a pill for the last run's result (the value, `no match`, `missing x`), then the shared rules under **⚙ From flow settings**. Editing opens an inline page in the tab. See [Extract and Inject](Flowise-Extract-and-Inject). |
+| **Target** | The step's effective target in one line with a pill; **Override…** adds the step's own target rule. See [Target Rules](Flowise-Target-Rules). |
+| **If/Then** | Condition/action rules as sentences, each with `fired ×N` from the last run. See [Conditions and Errors](Flowise-Conditions-and-Errors). |
+| **Trigger** | A summary card (when it fires, what runs, as whom, problems) with **Auto trigger On/Off**; **Edit…** shows the full form (**Done** returns). The step's *Include this step's response in the live response* box is here. See [Auto Trigger](Auto-Trigger). |
+
+There is no Execution or Notes tab.
+
+**Pop-out window.** ⧉ on the tab strip moves the detail tabs to a separate window (one per workspace, title `Corestra · flow › Step n: name`), for example on a second screen. It follows the selected step; the column keeps the step list over a **Bring back · Focus** bar. **Bring back**, the window's close button or Esc dock the tabs again with their tab, divider and maximized state. The window position is remembered and moved back onto a connected screen if needed.
+
+## Highlight view
+
+**Editor | ◉ Highlight** next to the Template / Saved combos (**Ctrl+Alt+I**, remembered per flow) replaces both Burp editors with a read-only view of the same message:
+
+- Where extract rules read: filled with the variable's colour. Where inject rules write: dashed outline. One colour = one variable in the whole flow.
+- A rule that adds a header, field or parameter shows the added text in italics where it will go (`+` in the gutter). A variable without a value is red; rules that find nothing are listed in a banner.
+- JSON is pretty-printed and long lines wrap; the gutter marks highlighted lines (tooltip = rule details); the legend lists every variable, click a chip to focus it. **Ctrl+F** searches.
+- Select a rule row in **Rules** to outline its spans, hover a row to tint them; click a span to select its rule (a shared rule opens Flow settings).
+- It follows Template / Last sent / Saved / Last run. Bodies over 512 KB show a notice instead. Switch back to **Editor** for Burp's Pretty / Hex views.
 
 ## See the last sent request and last run response
 
@@ -200,13 +227,13 @@ The logged request is the final one: after injection, session handling and `Cont
 
 ## Aggregation and session-handling registration
 
-The **Aggregation** sub-tab has flow-level and step-level settings:
+Flow-level settings are on the **Aggregation** and **Flow** pages of **⚙ Flow settings**; the per-step box is on the step's **Trigger** tab:
 
 | Control | Effect |
 | --- | --- |
 | **Enable this flow** | Same as the tab menu Enable/Disable. |
 | **Register as session-handling prerequisite** | The flow runs whenever a Burp session handling rule invokes the action **Corestra: run prerequisite flows** (configure it in Burp Settings > Sessions). The live request is returned unchanged; the flow only refreshes state through its own requests. |
-| **Include this step's response in aggregation result** | Per step. |
+| **Include this step's response in the live response** | Per step, on the **Trigger** tab. |
 | **Mode:** | `APPEND_RAW_RESPONSES` (bodies one after another), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` then the body), `APPEND_SELECTED_EXTRACTS` (one `name=value` line per variable extracted by each included step; **Variables (comma-separated):** limits the list, blank = all). |
 | **Final step:** | **Triggered step (relative)**, **— none —**, or a specific step. Aggregation is on when this is not "none". |
 
@@ -217,18 +244,18 @@ Aggregation only affects Auto Trigger: when the live triggered step is the final
 Alice's account page on `app.example.com` needs a login token.
 
 1. In Proxy history select `POST /api/login` and `GET /api/accounts/1001` (both made as Alice), right-click > **Corestra** > **Add to Corestra Flow** > **New Flowise flow…**, name it `Accounts - Read`.
-2. The correlation summary reports one extract rule (the token from the login response) and one inject rule (the `Authorization` header of step 2). Check them on the **Rules** sub-tab.
+2. The correlation summary reports one extract rule (the token from the login response) and one inject rule (the `Authorization` header of step 2). Check them on the **Rules** tab (or switch to **◉ Highlight** to see where they read and write).
 3. Rename the steps `Login` and `Read account`.
-4. **Execution > Run Context…**: choose Auth Profile **Alice** if the login step injects `credentials.username` / `credentials.password`; otherwise leave it empty.
-5. **► Run Flow**. Both rows show `OK` and `200`; the login row shows `1` under **Variables**.
+4. **Context ▾**: choose Auth Profile **Alice** if the login step injects `credentials.username` / `credentials.password`; otherwise leave it empty.
+5. **▶ Run flow**. Both step rows show `200` and a time; the login's extract rule shows the token in its pill.
 6. Open **Flow Log** and confirm step 2 carried the fresh token.
 
 ## Limits and gotchas
 
 - Steps can only be created by capturing requests; the Flowise editors are read-only.
-- The stored response is the one captured with the request. Running the flow does not replace it; actual responses are in the Execution table, the Flow Log and the **Last run** view.
+- The stored response is the one captured with the request. Running the flow does not replace it; actual responses are in the Flow Log and the **Last run** view.
 - Error messages name steps, not internal IDs. Two steps with the same name are told apart by position, for example `Login (#2)`. Failed runs are also listed in the [Log](Log) tab.
-- A step "succeeds" when any HTTP response arrives. HTTP 403 or 500 is still `OK`; use condition/action rules to react to status codes.
+- A step "succeeds" when any HTTP response arrives. HTTP 403 or 500 still counts as done; use If/Then rules to react to status codes.
 - Flowise sends pass through the Session Handler like Proxy traffic: an enabled Session Profile whose scope matches the request can inject its session. See [Session Handler](Session-Handler).
 - `Content-Length` is recalculated for every generated request after injection; an explicitly framed body that becomes empty is sent with `Content-Length: 0`.
 

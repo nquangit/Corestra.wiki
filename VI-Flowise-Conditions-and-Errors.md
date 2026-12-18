@@ -18,12 +18,12 @@ Condition/action rule cho phép một step phản ứng với kết quả vừa 
 
 ## Thêm condition/action rule
 
-1. Chọn step và mở sub-tab **Conditions & Actions**.
-2. Chuột phải bảng > **Add rule**. Dialog **Add Condition & Actions** mở ra.
-3. Đặt **Name**, **Match** (`ALL` = mọi condition đang bật, AND; `ANY` = ít nhất một, OR) và **Enabled**.
-4. Ở tab **Conditions**, chuột phải > **Add condition** rồi điền **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, và tuỳ chọn **Case**, **Negate**.
-5. Ở tab **Actions**, chuột phải > **Add action**, chọn **Type** và **Parameter**. Dùng **Move up** / **Move down** để sắp thứ tự.
-6. Bấm **OK**. Danh sách rule hiện **Enabled**, **Name**, **Match**, **Conditions**, **Actions**; chuột phải có **Duplicate** và **Enable / disable**.
+1. Chọn step và mở tab **If/Then** (hoặc bấm badge **⑂ If** trên dòng step).
+2. Chuột phải danh sách > **Add rule**. Dialog **Add Condition & Actions** mở ra.
+3. Đặt **Name**, **Enabled** và công tắc khớp (**All conditions** = AND; **Any condition** = OR).
+4. Ở phần **When**, chuột phải > **Add condition** rồi điền **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, và tuỳ chọn **Case**, **Negate**.
+5. Ở phần **Then, top to bottom**, chuột phải > **Add action**, chọn **Type** và **Parameter**. Dùng **Move up** / **Move down** để sắp thứ tự.
+6. Bấm **OK**. Danh sách **If / Then** hiện mỗi rule thành một câu (checkbox để tắt) kèm kết quả lần chạy gần nhất: `fired ×N`, `not matched` hoặc `action failed`. Hover để xem đủ When / Then; chuột phải có **Duplicate**, **Enable / disable** và **Move up / down**.
 
 Rule được đánh giá từ trên xuống sau khi step chạy xong. Trong rule khớp, action chạy từ trên xuống; action đầu tiên retry, break hoặc thất bại sẽ kết thúc phần xử lý của step này. Rule không có condition nào đang bật luôn khớp.
 

@@ -24,13 +24,13 @@ Path và các header khác (Origin, Referer…) vẫn sửa bằng inject rule (
 | Tầng | Ở đâu | Áp cho |
 | --- | --- | --- |
 | Flow | **⚙ Flow settings → tab Target** | Mọi step có host đã capture khớp **Match** của rule. Bảng có thứ tự: rule đầu tiên đang bật mà khớp sẽ được dùng. **Exclude steps…** để bỏ step. |
-| Step | Sub-tab **Target** của step | Riêng step đó. **Thắng** mọi rule của flow. |
+| Step | Tab **Target** của step | Riêng step đó. **Thắng** mọi rule của flow. |
 
 Rule riêng của step bị tắt thì step dùng lại rule của flow. **Use flow target** xoá rule riêng của step.
 
 Bảng ở tầng flow, chuột phải: **Add target rule**, **Edit** (double-click hoặc Enter), **Exclude steps…**, **Duplicate**, **Move up** / **Move down** (thứ tự = độ ưu tiên), **Remove**, **Clear all**. Checkbox **On** bật/tắt rule.
 
-Sub-tab **Target** của step: dòng trạng thái ("Uses flow rule 'X'", "Own rule 'X' (overrides the flow's rules)", "Sends to the captured origin"), nút **Set step rule…** / **Edit step rule…**, **Use flow target**, checkbox **Enabled** và phần preview.
+Tab **Target** của step: một pill (**Captured**, **Flow rule** hoặc **Own rule**), một dòng cho biết step gửi đi đâu ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), phần preview và nút **Override…** / **Edit override…**. Menu **⋯** có **Enable override** / **Disable override** và **Use flow target (remove override)…**.
 
 Danh sách step hiện badge `→ host` trên mỗi step có target rule áp vào; rê chuột để xem rule và nguồn của nó.
 

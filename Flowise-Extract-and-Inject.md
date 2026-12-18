@@ -7,8 +7,13 @@ Extract rules read a value from a step's request or response and store it in a v
 ## Before you start
 
 - You have a flow with captured requests and responses; see [Flows and Steps](Flowise-Flows-and-Steps).
-- Rules live on the **Rules** sub-tab of the selected step: **Extract Rules** on the left, **Inject Rules** on the right.
-- Each rule is one two-line row: what it does (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) and, smaller, its name, side or value source, transforms and write strategy. Disabled rules start with "Off ·". Tick the box (or press Space) to enable or disable a rule in place. **▸ Details** under the list shows every field of the selected rule.
+- Rules live on the **Rules** tab of the selected step (left column): **Inject Rules** above **Extract Rules**.
+- Each rule is one line: check box · what it does (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) · a pill with the last run's result (the extracted or injected value, `no match`, `missing x`). Hover a row for every field (name, side or value source, transforms, write strategy). Tick the box (or press Space) to enable or disable a rule in place. Shared rules from **⚙ Flow settings** follow under **⚙ From flow settings** (`flow` pill; `overridden` when a step rule replaces one).
+- Switch the editors to **◉ Highlight** (**Ctrl+Alt+I**) to see where each rule reads or writes in the message; see [Highlight view](Flowise-Flows-and-Steps#highlight-view).
+
+## The rule editor page
+
+Adding or editing a rule (double-click, Enter) opens it on a page inside the **Rules** tab, not in a dialog, so the request and response stay visible. The header reads **← Rules · Extract rule** (or **Inject rule**) with **Cancel** and **Save** (**Ctrl+S**). Errors show inline; **Suggest from editor selection** reads the editor selection at the moment you click it. Leaving the page with unsaved changes (**← Rules**, Cancel, Esc, another step, flow or detail tab) asks **Save**, **Discard** or **Keep editing**. If the rule or its step was deleted meanwhile, the page says so and offers **Save as new rule**. Rules of **⚙ Flow settings** and of Manual Testing still open in a dialog.
 
 ## How values move through a flow
 
@@ -27,14 +32,14 @@ Variables are flat keys such as `token`, `auth.accessToken` or `data.accountId`.
 
 1. Select the step that receives (or sends) the value.
 2. Right-click the **Extract Rules** table > **Add extract rule**. Double-click or Enter edits a rule; Delete removes it; right-click also offers **Duplicate**.
-3. Fill the **Extract Rule** dialog:
+3. Fill the extract rule page:
    - **Name:** and **Enabled**.
    - **Source side:** `REQUEST` or `RESPONSE`. **Type:** the extractor type (table below).
    - **Selector:** header or cookie name, JSON selector or regex, depending on type.
    - **Target variable:** the key to store, for example `accessToken`.
    - **Transforms:** optional, one per line; see [Values and Transforms](Flowise-Values-and-Transforms).
 4. Click the test button (**Test regex**, **Test / Preview JSON** or **Test extraction**). It runs off the UI thread against the displayed or stored response and the stored request, and shows the extracted value or the exact error. Nothing is sent.
-5. Click **OK**.
+5. Click **Save**.
 
 Copy shortcuts on the Extract Rules table: **Ctrl+C** (right-click **Copy placeholder**) copies `{{targetVariable}}`; **Ctrl+Shift+C** (**Copy selector**) copies the selector.
 
@@ -58,7 +63,7 @@ Copy shortcuts on the Extract Rules table: **Ctrl+C** (right-click **Copy placeh
   - `FULL_MESSAGE`: start line, headers, blank line and body.
   This works on both sides: a REQUEST rule with `FULL_MESSAGE` can read the method, path, query, any header and the body.
 - **Capture group:** `0` returns the whole match; `1` and up return that group.
-- **Suggest from editor selection**: before opening the dialog, select the exact value in the response (or request) editor. Choose type `REGEX` and click the button. Corestra sets the source side from the editor, picks `HEADERS`, `BODY` or `FULL_MESSAGE` from where the selection is, writes a regex with group `1`, and verifies it against the same text the rule will search at run time. A response selection wins when both editors have one.
+- **Suggest from editor selection**: select the exact value in the response (or request) editor. Choose type `REGEX` and click the button. Corestra sets the source side from the editor, picks `HEADERS`, `BODY` or `FULL_MESSAGE` from where the selection is, writes a regex with group `1`, and verifies it against the same text the rule will search at run time. A response selection wins when both editors have one.
 
 Example (response body contains `"csrf":"x9F2kq"`):
 
@@ -111,13 +116,13 @@ Candidates cover cookies, headers, JSON fields (nested and array values use `poi
 
 1. Select the step that must carry the value.
 2. Right-click the **Inject Rules** table > **Add inject rule**.
-3. Fill the **Inject Rule** dialog:
+3. Fill the inject rule page:
    - **Name:** and **Enabled**.
    - **Target:** where to write (table below). **Selector:** header, cookie, parameter or field name, JSON path, or regex.
    - **Value source:** `VARIABLE`, `STATIC`, `TEMPLATE` or `INTERACTIVE`. **Write:** the write strategy.
    - **Variable key:** (VARIABLE and TEMPLATE) an editable dropdown of known keys; **Value template:** or **Static value:** for the other sources.
    - **Transforms:** optional, applied to the final value.
-4. Click **OK**.
+4. Click **Save**.
 
 ### Inject targets
 
@@ -162,7 +167,7 @@ Use `OVERWRITE` whenever the request must carry the fresh value.
 
 ## Copy rules to other steps or through the clipboard
 
-Works in both rule tables: Flowise **Rules** and Manual Testing **Extract / Inject Rules**. Select several rules with Ctrl+click or Shift+click; **Edit** still opens one rule, **Delete** removes every selected rule.
+Works in both rule tables: Flowise **Rules** and Manual Testing **Rules**. Select several rules with Ctrl+click or Shift+click; **Edit** still opens one rule, **Delete** removes every selected rule.
 
 **Copy to other steps of the flow**
 
@@ -189,15 +194,15 @@ Copies get new IDs and keep the source rule's Enabled flag; a name already used 
 | Key pattern | Supplied by |
 | --- | --- |
 | Any name you extract (`token`, `transferId`) | An extractor in an earlier step of the same run. |
-| `credentials.*` | The Auth Profile selected in **Run Context…**, Auto Trigger inputs, or the actor whose Auth Provider runs the flow. |
+| `credentials.*` | The Auth Profile selected in the toolbar's **Context ▾**, Auto Trigger inputs, or the actor whose Auth Provider runs the flow. |
 | `auth.*`, `auth.header.*`, `auth.cookie.*` | That Auth Profile's stored auth state (variables, headers, cookies). |
 | `data.*` | The selected Data Profile. |
 | `scenario.*`, `env.*` | Access Testing, when the flow runs as a setup, target or teardown flow; see [Access Testing Advanced](Access-Testing-Advanced). |
-| Anything else | **Run Context… > Custom variables (key=value)**. |
+| Anything else | **Context ▾ > Custom variables…** (one `key=value` per line). |
 
-The **Variable key:** dropdown groups known keys from earlier enabled extractors, Auth Profile credentials and state, and Data Profiles. Choosing a profile-backed key stores only the key (`credentials.username`), never the profile, so the same flow works for Alice, Bob or Admin. The **Preview:** masks credentials, tokens, headers and cookies. You can also type any custom key; the hint below tells you where it must be supplied.
+The **Variable key:** dropdown groups known keys from earlier enabled extractors, Auth Profile credentials and state, and Data Profiles. Choosing a profile-backed key stores only the key (`credentials.username`), never the profile, so the same flow works for Alice, Bob or Admin. The **Preview:** shows stored values raw (credentials, tokens, headers and cookies included). You can also type any custom key; the hint below tells you where it must be supplied.
 
-**Save value to profile…** (for a new `credentials.*` or `data.*` key) lets you pick or create a profile and store the value there after confirmation. Clicking **OK** on the rule never changes a profile by itself.
+**Save value to profile…** (for a new `credentials.*` or `data.*` key) lets you pick or create a profile and store the value there after confirmation. Saving the rule never changes a profile by itself.
 
 Missing values: in a normal **Run Flow** a rule whose variable is missing is skipped and the request keeps its captured value (a diagnostic is logged). Auth Provider flows, Auto Trigger and other "required" paths stop the request instead, so a captured token is never sent by mistake.
 

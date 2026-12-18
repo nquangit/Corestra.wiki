@@ -18,12 +18,12 @@ You have a flow that runs; see [Flows and Steps](Flowise-Flows-and-Steps).
 
 ## Add a condition/action rule
 
-1. Select the step and open the **Conditions & Actions** sub-tab.
-2. Right-click the table > **Add rule**. The dialog **Add Condition & Actions** opens.
-3. Set **Name**, **Match** (`ALL` = every enabled condition, AND; `ANY` = at least one, OR) and **Enabled**.
-4. On the **Conditions** tab, right-click > **Add condition** and fill **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, and optionally **Case** and **Negate**.
-5. On the **Actions** tab, right-click > **Add action**, choose **Type** and **Parameter**. Use **Move up** / **Move down** to order actions.
-6. Click **OK**. The rule list shows **Enabled**, **Name**, **Match**, **Conditions**, **Actions**; right-click offers **Duplicate** and **Enable / disable**.
+1. Select the step and open its **If/Then** tab (or click the step's **⑂ If** badge).
+2. Right-click the list > **Add rule**. The dialog **Add Condition & Actions** opens.
+3. Set **Name**, **Enabled** and the match switch (**All conditions** = AND; **Any condition** = OR).
+4. Under **When**, right-click > **Add condition** and fill **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, and optionally **Case** and **Negate**.
+5. Under **Then, top to bottom**, right-click > **Add action**, choose **Type** and **Parameter**. Use **Move up** / **Move down** to order actions.
+6. Click **OK**. The **If / Then** list shows each rule as one sentence (check box to turn it off) with the last run's result: `fired ×N`, `not matched` or `action failed`. Hover for the full When / Then; right-click offers **Duplicate**, **Enable / disable** and **Move up / down**.
 
 Rules are evaluated top to bottom after the step. In a matching rule, actions run top to bottom; the first action that retries, breaks or fails ends processing for this step. A rule with no enabled conditions always matches.
 

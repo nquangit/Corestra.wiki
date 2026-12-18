@@ -118,8 +118,10 @@ These work while the Corestra tab (or the named area) has focus and are listed o
 | Action | Default | Where |
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Anywhere in the Corestra tab: go to a tab, flow, profile or settings page, or run an action |
-| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing rules/HTTP area |
-| **Save step notes** | `Ctrl+S` | Flowise Notes (also saved when focus leaves) |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing detail tabs (brings a popped-out window to the front) |
+| **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Flowise request/response editors |
+| **Save the open extract/inject rule editor** | `Ctrl+S` | Flowise Rules tab, inline rule editor page |
+| **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |
 | **Check now** | `F5` | Watch > Console |
 | **Save the open editor** | `Ctrl+S` | Auth Provider / Auth Profile drawer |
 
@@ -135,7 +137,7 @@ If Burp itself refuses a combination (for example it clashes with another shortc
 
 ### Rule copy and paste keys
 
-Two fixed keys work on rule tables (Flowise **Rules**, Manual Testing **Extract / Inject Rules**, the **Header & rules** tab of Flow settings) and on the step list, only while one of them has focus:
+Two fixed keys work on rule tables (Flowise and Manual Testing **Rules**, the **Shared rules** page of Flow settings) and on the step list, only while one of them has focus:
 
 | Key | What it does |
 |---|---|
