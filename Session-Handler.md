@@ -244,6 +244,16 @@ While bound, General still decides which requests it handles (its own scope), bu
 - The session is shared: a re-login caused by traffic through General refreshes Alice's Auth Profile state for Access Testing and Manual Testing too.
 - Manual Testing refuses to run two actors that end up on one session (a scoped actor while General → Alice plus an actor fixed on Alice). Access Testing never goes through Session Handler and is unaffected.
 
+## Quick actions: the Sessions view
+
+The key icon in the bottom group of the right-edge icon rail (next to Watch, Global Retry and Log; `Ctrl+Alt+U`, customizable on Project > Hotkeys; command palette "Open Sessions") opens the **Sessions** view. The Session Handler tab stays the place to edit scope, rules and state; this view is for quick switches while you test in another tab.
+
+- **Live session handling** (top switch, saved per project, on by default): turn it off to pause everything Session Handler does on Burp's live traffic: session injection, live extraction, re-login/resend and Burp session rules ("Corestra: run prerequisite flows"). Requests pass through untouched. Flowise, Manual Testing and Access Testing are **not** affected. While paused the rail icon shows an orange dot and its tooltip says "paused"; the Log gets one INFO line per switch (each skipped request is logged at DEBUG only).
+- One row per Session profile, in match-priority order: enable box (turning off asks first), name, status (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = linked slot without a user, `disabled`), and a second line with the Auth Provider (or Standalone) and the last auth change, with time and trace id to find it in the Log.
+- **⇄** (linked profiles only): bind to another profile's session, same rules as the "⇄ Session" strip in Session Handler (one hop, runtime only); **↺** goes back to its own session. A profile another one uses shows "⇄ used by …".
+- **▶ Auth ▾**: the same menu as **Run Auth Now** (Login, Refresh, Validate, Keep-alive, …), run in the background; items that cannot run stay listed with the reason.
+- **Open**: switches to the Session Handler tab with that profile selected.
+
 ## Limits and gotchas
 
 - **Add profile** creates `New Profile` already **enabled**, scoped to `BURP_TARGET_SCOPE` and linked to the first enabled Auth Profile. It can start injecting into in-scope traffic immediately; untick **Enabled** while configuring.

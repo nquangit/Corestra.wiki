@@ -126,6 +126,7 @@ These work while the Corestra tab (or the named area) has focus and are listed o
 | **Show / hide the Watch view** | `Ctrl+Alt+W` | Anywhere in the Corestra tab (icon rail) |
 | **Show / hide the Global Retry view** | `Ctrl+Alt+G` | Anywhere in the Corestra tab (icon rail) |
 | **Show / hide the Log view** | `Ctrl+Alt+N` | Anywhere in the Corestra tab (icon rail) |
+| **Show / hide the Sessions view** | `Ctrl+Alt+U` | Anywhere in the Corestra tab (icon rail) |
 | **Hide / bring back the side drawer** | `Ctrl+Alt+B` | Anywhere in the Corestra tab (keeps the drawer's state) |
 | **Save the open editor** | `Ctrl+S` | Auth Provider / Auth Profile drawer |
 

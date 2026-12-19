@@ -19,11 +19,11 @@ Condition/action rule cho phép một step phản ứng với kết quả vừa 
 ## Thêm condition/action rule
 
 1. Chọn step và mở view **If/Then** trên thanh icon (hoặc bấm badge **⑂ If** trên dòng step).
-2. Chuột phải danh sách > **Add rule**. Dialog **Add Condition & Actions** mở ra.
-3. Đặt **Name**, **Enabled** và công tắc khớp (**All conditions** = AND; **Any condition** = OR).
-4. Ở phần **When**, chuột phải > **Add condition** rồi điền **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, và tuỳ chọn **Case**, **Negate**.
-5. Ở phần **Then, top to bottom**, chuột phải > **Add action**, chọn **Type** và **Parameter**. Dùng **Move up** / **Move down** để sắp thứ tự.
-6. Bấm **OK**. Danh sách **If / Then** hiện mỗi rule thành một câu (checkbox để tắt) kèm kết quả lần chạy gần nhất: `fired ×N`, `not matched` hoặc `action failed`. Hover để xem đủ When / Then; chuột phải có **Duplicate**, **Enable / disable** và **Move up / down**.
+2. Chuột phải danh sách > **Add rule** (double-click hoặc Enter để sửa rule có sẵn). View chuyển sang trang sửa ngay tại chỗ, không có dialog: **← If/Then · tên** cùng **Cancel** và **Save** ở trên.
+3. Đặt **Name**, **Enabled** và công tắc **When** (**All** = AND; **Any** = OR).
+4. Bấm **+ Add condition**. Mỗi condition là một thẻ gọn: **Source** và **Selector** (placeholder ghi cần nhập gì: tên header, JSON path, tên biến…), rồi **Operator**, nguồn giá trị và **Expected**; **Aa** = phân biệt hoa thường, **¬** = phủ định. Menu **⋮** của thẻ có Enable / Disable, Duplicate, Move up / down và Remove.
+5. Ở phần **Then, top to bottom**, bấm **+ Add action**: mỗi action một thẻ gồm **Type** và tham số (số giây, số lần thử, flow); cùng menu **⋮**.
+6. Bấm **Save** (hoặc **Ctrl+S**). Lỗi hiện ngay dưới các thẻ. Khi còn thay đổi chưa lưu, **Cancel**, **← If/Then**, Esc, chọn step hoặc flow khác sẽ hỏi **Save / Discard / Keep editing**; bấm ra ngoài drawer thì drawer được cất tạm (xem [Workspace](VI-Workspace)). Danh sách **If / Then** hiện mỗi rule thành một câu (checkbox để tắt) kèm kết quả lần chạy gần nhất: `fired ×N`, `not matched` hoặc `action failed`. Hover để xem đủ When / Then; chuột phải có **Duplicate**, **Enable / disable** và **Move up / down**.
 
 Rule được đánh giá từ trên xuống sau khi step chạy xong. Trong rule khớp, action chạy từ trên xuống; action đầu tiên retry, break hoặc thất bại sẽ kết thúc phần xử lý của step này. Rule không có condition nào đang bật luôn khớp.
 

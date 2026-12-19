@@ -19,11 +19,13 @@ Enter / → để mở, Esc để đóng. Phím tắt chỉ có hiệu lực khi
 Dải icon rộng 36 px, màu nền panel của Burp đậm hơn một chút, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
 
 - **Nhóm trên**: view của tab đang mở (Flowise: **Target**, **If/Then**, **Trigger** của step đang chọn; Manual Testing: **If/Then**, **Compare**).
-- **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`). Ba mục này không còn là tab. Phím đổi được trong Project > Hotkeys.
+- **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`), **Sessions** (icon chìa khoá, `Ctrl+Alt+U`, xem [Session Handler](VI-Session-Handler#thao-tác-nhanh-view-sessions-trên-rail)). Các mục này không phải tab. Phím đổi được trong Project > Hotkeys.
 - Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon nằm trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
 - Số (pill trung tính) ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
 - View mở thành drawer từ mép phải: kéo mép trái (thanh grip, chỉ ở đó có con trỏ resize) để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
-- Esc hoặc bấm ra ngoài là ẩn view chưa ghim. Watch, Global Retry, Log vẫn mở khi chuyển tab.
+- Esc hoặc bấm ra ngoài một view chưa ghim: nếu **không có gì chưa lưu** thì view **đóng hẳn** (icon không còn viền); nếu đang sửa dở (ví dụ trang sửa rule If/Then, Auth Provider chưa lưu) thì view được **cất tạm (stash)**, icon có viền cam.
+- Mỗi **loại** drawer giữ được một bản cất tạm cùng lúc: một Flow settings, một Auth Provider, một Auth Profile, một If/Then… có thể cùng chờ, mỗi bản một ô trên rail. Mở cùng loại cho bản ghi khác khi bản cũ còn sửa dở sẽ hỏi **Back to …** (quay lại) hay **Close it and open …** (đóng nó rồi mở cái mới).
+- Watch, Global Retry, Log, Sessions vẫn mở khi chuyển tab.
 
 ## Drawer (panel bên phải)
 
@@ -35,9 +37,9 @@ mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ 
   **Keep editing**.
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
 - Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn. Trang drawer đang ẩn lúc đổi theme Burp sẽ được vẽ lại theo theme mới khi mở.
-- Mỗi lúc chỉ một drawer. Drawer bị ẩn (ví dụ **⚙ Flow settings**) hiện thành một icon tạm ở giữa
-  thanh icon bên phải; bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng chức năng đó (ví dụ bấm lại
-  **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi chức năng chỉ có một drawer.
+- Mỗi lúc chỉ một drawer trên màn hình. Drawer được cất tạm (ví dụ **⚙ Flow settings** còn sửa dở) hiện thành một icon tạm ở giữa
+  thanh icon bên phải; bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng bản ghi đó (ví dụ bấm lại
+  **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi bản ghi chỉ có một drawer.
 
 ## Cột trái và tab chi tiết (Flowise, Manual Testing)
 

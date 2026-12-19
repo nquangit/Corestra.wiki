@@ -18,11 +18,13 @@ Enter / → opens, Esc closes. The key works only while the Corestra tab is show
 A 36 px strip of icons in Burp's panel colour, a shade darker, at Corestra's far right edge, on every tab:
 
 - **Top group**: views of the current tab (Flowise: **Target**, **If/Then** and **Trigger** of the selected step; Manual Testing: **If/Then** and **Compare**).
-- **Bottom group** (always there): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`) and **Log** (`Ctrl+Alt+N`). They are not tabs any more. The keys are customizable on Project > Hotkeys.
+- **Bottom group** (always there): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`) and **Sessions** (key icon, `Ctrl+Alt+U`, see [Session Handler](Session-Handler#quick-actions-the-sessions-view)). They are not tabs. The keys are customizable on Project > Hotkeys.
 - Click an icon to open its view, click it again to hide it (its state is kept). Every icon sits on a grey tile; the view on screen has a Burp-orange tile with a white icon, a hidden one an orange outline.
 - A neutral number pill at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings).
 - A view opens as a drawer from the right edge: drag its left edge (the grip; only it shows the resize cursor) to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
-- Esc or a click outside hides an unpinned view. Watch, Global Retry and Log stay open when you switch tabs.
+- Esc or a click outside an unpinned view: with **nothing unsaved** the view **closes** (no outline on its icon); with unsaved edits (for example the If/Then rule page, an unsaved Auth Provider) it is **stashed** and its icon gets an orange outline.
+- Each **kind** of drawer keeps one stash at a time: one Flow settings, one Auth Provider, one Auth Profile, one If/Then… can wait together, each with its own rail item. Opening the same kind for another record while the old one has unsaved edits asks **Back to …** or **Close it and open …**.
+- Watch, Global Retry, Log and Sessions stay open when you switch tabs.
 
 ## Drawers
 
@@ -32,7 +34,7 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - A record that cannot be saved yet (for example the Flow Contract still has errors) asks **Discard and close** or **Keep editing**.
 - The left menu lists the sections; a badge next to a section shows its error or rule count.
 - Switching to another Corestra tab hides the drawer; coming back shows it again. A drawer page that was hidden while you switched Burp's theme is redrawn in the new theme when it opens.
-- One drawer is open at a time. A hidden drawer (for example **⚙ Flow settings**) leaves a temporary icon in the middle of the icon rail; click it, press `Ctrl+Alt+B`, or open the same thing again (for example click **⚙ Flow settings** again) to bring that drawer back. A feature never has two drawers.
+- One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon in the middle of the icon rail; click it, press `Ctrl+Alt+B`, or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
 
 ## Left column and detail tabs (Flowise, Manual Testing)
 

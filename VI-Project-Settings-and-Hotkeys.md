@@ -126,6 +126,7 @@ Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang đ�
 | **Show / hide the Watch view** | `Ctrl+Alt+W` | Mọi chỗ trong tab Corestra (thanh icon) |
 | **Show / hide the Global Retry view** | `Ctrl+Alt+G` | Mọi chỗ trong tab Corestra (thanh icon) |
 | **Show / hide the Log view** | `Ctrl+Alt+N` | Mọi chỗ trong tab Corestra (thanh icon) |
+| **Show / hide the Sessions view** | `Ctrl+Alt+U` | Mọi chỗ trong tab Corestra (thanh icon) |
 | **Hide / bring back the side drawer** | `Ctrl+Alt+B` | Mọi chỗ trong tab Corestra (giữ nguyên trạng thái drawer) |
 | **Save the open editor** | `Ctrl+S` | Drawer Auth Provider / Auth Profile |
 
