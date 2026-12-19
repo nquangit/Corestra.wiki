@@ -52,7 +52,7 @@ Các tab xuất hiện theo thứ tự sau:
 | **Access Testing** | Các tab con **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: dựng và chạy matrix kiểm thử phân quyền. | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
 | **Project** | Thông tin project, HTTP send mode, import/export, cài đặt extension và phím tắt, theo dõi scheduler, dọn dữ liệu. | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
 
-Thanh icon rộng 32 px ở mép phải Corestra, có ở mọi tab, mở các view phụ thành drawer (xem [Workspace](VI-Workspace#thanh-icon-bên-phải)):
+Thanh icon rộng 36 px ở mép phải Corestra, có ở mọi tab, mở các view phụ thành drawer (Flowise còn đặt Target, If/Then, Trigger của step đang chọn ở đây; Manual Testing đặt If/Then và Compare) (xem [Workspace](VI-Workspace#thanh-icon-bên-phải)):
 
 | View | Làm gì ở đây | Đọc thêm |
 |---|---|---|

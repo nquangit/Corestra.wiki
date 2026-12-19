@@ -18,7 +18,8 @@ Open **Corestra > Flowise**.
 | Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
 | Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
 | Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then one line per step in execution order: enable checkbox, position, method, name, status code and time of the last run, badges. |
-| Left column, bottom | The detail tabs of the selected step: **Rules**, **Target**, **If/Then**, **Trigger** (see [Step detail tabs](#step-detail-tabs)). ⧉ pops them out to their own window. |
+| Left column, bottom | The **Rules** tab of the selected step (see [Step details](#step-details)). ⧉ pops it out to its own window. |
+| Icon rail (far right) | **Target**, **If/Then** and **Trigger** of the selected step, each with a number badge (see [Step details](#step-details)). |
 | Right, full height | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Editor \| ◉ Highlight** shows where rules read and write (see [Highlight view](#highlight-view)). **Flow Log** shows everything that was actually sent and received. |
 
 The column is about 450 px wide; drag the divider to change it, **«** hides it. ⤢ maximizes the detail tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), ▾ or **Ctrl+Alt+D** collapses them; the mode and divider are kept per flow. See [Workspace](Workspace).
@@ -71,7 +72,7 @@ Step row (one line):
 | Number, method, name | Position, request method and step name. Hover for the endpoint, rule counts and the step's note; right-click > **Clear note** removes a note. |
 | Status (right) | Status code and time of the last run in this session; updated live while a run is going (running / done / failed). |
 | **E**n / **I**n | Number of extract and inject rules. |
-| **⑂ If** | The step has If/Then rules; click it to open the **If/Then** tab. |
+| **⑂ If** | The step has If/Then rules; click it to open the **If/Then** view. |
 | **⚡** | Auto Trigger is enabled on this step. |
 
 ## Manage flows## Manage flows
@@ -135,7 +136,7 @@ The pinned **⚙ Flow settings** row above step 1 holds settings for the whole f
 
 Blank keys are ignored; with duplicate keys the first one counts.
 
-**Target** page: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own **Target** tab overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
+**Target** page: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own target rule (its **Target** view on the icon rail) overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
 
 **Aggregation** page: see [Aggregation](#aggregation-and-session-handling-registration). **Flow** page: **Enable this flow**, **Register as session-handling prerequisite** and the flow's **Organizer log** mode.
 
@@ -181,18 +182,20 @@ Results:
 
 **Run step** does not run earlier steps, so variables those steps would extract must be supplied in **Context ▾** (or use **Run from here** after a full run). Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
 
-## Step detail tabs
+## Step details
 
-| Tab | What it shows |
+Only **Rules** stays in the left column. **Target**, **If/Then** and **Trigger** are views on the icon rail at Corestra's right edge; they open as a drawer over the request | response area and follow the selected step. Their badges: Target `1` when a target rule applies to the step (its own or a matching flow rule), If/Then = enabled rules, Trigger `1` when the auto trigger is on.
+
+| Tab / view | What it shows |
 | --- | --- |
 | **Rules** | **Inject** above **Extract**, one sentence per rule with a pill for the last run's result (the value, `no match`, `missing x`), then the shared rules under **⚙ From flow settings**. Editing opens an inline page in the tab. See [Extract and Inject](Flowise-Extract-and-Inject). |
 | **Target** | The step's effective target in one line with a pill; **Override…** adds the step's own target rule. See [Target Rules](Flowise-Target-Rules). |
 | **If/Then** | Condition/action rules as sentences, each with `fired ×N` from the last run. See [Conditions and Errors](Flowise-Conditions-and-Errors). |
-| **Trigger** | A summary card (when it fires, what runs, as whom, problems) with **Auto trigger On/Off**; **Edit…** shows the full form (**Done** returns). The step's *Include this step's response in the live response* box is here. See [Auto Trigger](Auto-Trigger). |
+| **Trigger** | A summary card (when it fires, what runs, as whom, problems) with **Auto trigger On/Off**; **Edit…** shows the full form inside the drawer, in two columns when the drawer is wide (**Done** returns). The step's *Include this step's response in the live response* box is here (the same setting as the step's box on **⚙ Flow settings → Aggregation**). See [Auto Trigger](Auto-Trigger). |
 
 There is no Execution or Notes tab.
 
-**Pop-out window.** ⧉ on the tab strip moves the detail tabs to a separate window (one per workspace, title `Corestra · flow › Step n: name`), for example on a second screen. It follows the selected step; the column keeps the step list over a **Bring back · Focus** bar. **Bring back**, the window's close button or Esc dock the tabs again with their tab, divider and maximized state. The window position is remembered and moved back onto a connected screen if needed.
+**Pop-out window.** ⧉ on the tab strip moves the Rules tab to a separate window (one per workspace, title `Corestra · flow › Step n: name`), for example on a second screen. It follows the selected step; the column keeps the step list over a **Bring back · Focus** bar. **Bring back**, the window's close button or Esc dock the tabs again with their tab, divider and maximized state. The window position is remembered and moved back onto a connected screen if needed.
 
 ## Highlight view
 
@@ -227,13 +230,13 @@ The logged request is the final one: after injection, session handling and `Cont
 
 ## Aggregation and session-handling registration
 
-Flow-level settings are on the **Aggregation** and **Flow** pages of **⚙ Flow settings**; the per-step box is on the step's **Trigger** tab:
+Flow-level settings are on the **Aggregation** and **Flow** pages of **⚙ Flow settings**; the **Aggregation** page lists every step with a check box (`n · METHOD · name`, "k of N steps included"), so you pick exactly which steps' responses are aggregated:
 
 | Control | Effect |
 | --- | --- |
 | **Enable this flow** | Same as the tab menu Enable/Disable. |
 | **Register as session-handling prerequisite** | The flow runs whenever a Burp session handling rule invokes the action **Corestra: run prerequisite flows** (configure it in Burp Settings > Sessions). The live request is returned unchanged; the flow only refreshes state through its own requests. |
-| **Include this step's response in the live response** | Per step, on the **Trigger** tab. |
+| **Steps in the aggregation** | One check box per step; the same setting as *Include this step's response in the live response* in the step's **Trigger** view. |
 | **Mode:** | `APPEND_RAW_RESPONSES` (bodies one after another), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` then the body), `APPEND_SELECTED_EXTRACTS` (one `name=value` line per variable extracted by each included step; **Variables (comma-separated):** limits the list, blank = all). |
 | **Final step:** | **Triggered step (relative)**, **— none —**, or a specific step. Aggregation is on when this is not "none". |
 

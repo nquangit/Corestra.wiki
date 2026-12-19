@@ -52,7 +52,7 @@ The tabs appear in this order:
 | **Access Testing** | Sub-tabs **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: build and run authorization test matrices. | [Access Testing Overview](Access-Testing-Overview) |
 | **Project** | Project details, HTTP send mode, import/export, extension settings and hotkeys, scheduler monitor, data cleanup. | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
 
-A 32 px icon rail at Corestra's right edge, on every tab, opens side views as drawers (see [Workspace](Workspace#icon-rail)):
+A 36 px icon rail at Corestra's right edge, on every tab, opens side views as drawers (Flowise also puts the selected step's Target, If/Then and Trigger there; Manual Testing its If/Then and Compare) (see [Workspace](Workspace#icon-rail)):
 
 | View | What you do there | Read |
 |---|---|---|

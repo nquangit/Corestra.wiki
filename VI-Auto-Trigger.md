@@ -24,7 +24,7 @@ Mỗi request live có context riêng biệt. Các payload Scanner chạy song s
 ## Bật trigger
 
 1. Trong **Flowise**, chọn step mà request live sẽ thay thế.
-2. Mở tab **Trigger** của step. Thẻ tóm tắt cho biết trigger hiện tại (khi nào chạy, chạy gì, với session nào, lỗi cấu hình) và **Auto trigger On/Off**; bấm **Edit…** để mở form đầy đủ (**Done** quay lại thẻ).
+2. Mở view **Trigger** của step trên thanh icon. Thẻ tóm tắt cho biết trigger hiện tại (khi nào chạy, chạy gì, với session nào, lỗi cấu hình) và **Auto trigger On/Off**; bấm **Edit…** để mở form đầy đủ (**Done** quay lại thẻ).
 3. Tick **Enable auto-trigger for this step**.
 4. Ở **Source tools:** tick các tool được phép kích hoạt: **Proxy**, **Repeater**, **Scanner**, **Intruder**, **Target**, **Logger**, **Extensions / Extender**.
 5. Ở **When triggered, execute:** chọn:
@@ -62,7 +62,7 @@ Chuột phải bảng **Match rules:** > **Add match rule** (double-click để 
 
 ## Cung cấp input từ profile
 
-Bộ chọn **Auth Profile:** và **Data Profile:** trong form của tab **Trigger** (**Edit…**) là nguồn biến tuỳ chọn, chỉ dành cho trigger này:
+Bộ chọn **Auth Profile:** và **Data Profile:** trong form của view **Trigger** (**Edit…**) là nguồn biến tuỳ chọn, chỉ dành cho trigger này:
 
 | Lựa chọn | Cung cấp |
 | --- | --- |
@@ -87,7 +87,7 @@ Những gì làm request live bị dừng:
 
 Nếu Scanner đang fuzz `accountId` trong khi step khớp inject `data.accountId`, injection sẽ ghi đè mọi payload.
 
-1. Trong tab **Trigger** > **Edit…**, bấm **Target inject rules…** (dialog **Auto-trigger target inject rules**).
+1. Trong view **Trigger** > **Edit…**, bấm **Target inject rules…** (dialog **Auto-trigger target inject rules**).
 2. Bỏ tick **Apply on live target** cho rule `accountId`; giữ tick các rule token và processor ID.
 3. Xác nhận.
 
@@ -98,7 +98,7 @@ Thay đổi này chỉ áp cho request live của trigger này. Rule đã lưu v
 Khi request Repeater mang `X-User: user-x`, Session Handler chọn Session Profile X cho nó, nhưng các step đã lưu của flow không có header đó. Để mọi step dùng X:
 
 1. Cấu hình Session Profile X và Y (liên kết với Auth Profile, scope theo header) và chạy authentication một lần; xem [Session Handler](VI-Session-Handler) và [Chọn session](VI-Choosing-a-Session).
-2. Trong tab **Trigger** > **Edit…**, tick **Use session from triggering request for the entire execution**.
+2. Trong view **Trigger** > **Edit…**, tick **Use session from triggering request for the entire execution**.
 3. Để trống **Extra session origins (comma-separated):** trừ khi các step gọi tới origin khác. Nhập origin chính xác (scheme, host, port), ví dụ `https://api.example.test, https://files.example.test:8443`, rồi nhấn **Enter**. Không wildcard, không path, không thông tin đăng nhập.
 4. Gửi từ Repeater với `X-User: user-x`; lần chạy sau với `user-y` sẽ dùng Y. Child flow chạy bởi `TRIGGER_FLOW` thừa hưởng ràng buộc.
 
@@ -121,7 +121,7 @@ Burp chỉ báo loại tool `EXTENSIONS`, không cho biết extension nào, nên
 
 ## Hiện response của prerequisite và downstream trong response live
 
-Trong **⚙ Flow settings > Aggregation**, đặt **Final step:** là **Triggered step (relative)** và chọn **Mode:**; rồi tick **Include this step's response in the live response** ở tab **Trigger** của từng step muốn hiện. Khi đó body response live mà Burp hiển thị được thay bằng các response đã chọn theo thứ tự step. Nếu downstream có đóng góp, Burp chờ chúng (tối đa 60 giây); khi timeout hoặc lỗi, một dòng `[Corestra] ...` được nối vào phần đã hoàn tất. Xem [Flow và Step](VI-Flowise-Flows-and-Steps).
+Trong **⚙ Flow settings > Aggregation**, đặt **Final step:** là **Triggered step (relative)** và chọn **Mode:**; rồi tick các step muốn hiện ở mục **Steps in the aggregation** của cùng trang (cũng chính là ô **Include this step's response in the live response** trong view **Trigger** của từng step). Khi đó body response live mà Burp hiển thị được thay bằng các response đã chọn theo thứ tự step. Nếu downstream có đóng góp, Burp chờ chúng (tối đa 60 giây); khi timeout hoặc lỗi, một dòng `[Corestra] ...` được nối vào phần đã hoàn tất. Xem [Flow và Step](VI-Flowise-Flows-and-Steps).
 
 ## Ví dụ: scan step 3 của flow 4 step
 
@@ -134,7 +134,7 @@ Flow `Transfer - Create` trên `app.example.com`:
 4. GET  /api/transfer/last kiểm tra kết quả của step 3
 ```
 
-1. Chọn step 3 > tab **Trigger** > **Edit…** > **Enable auto-trigger for this step**.
+1. Chọn step 3 > view **Trigger** > **Edit…** > **Enable auto-trigger for this step**.
 2. **Source tools:** chỉ **Repeater** và **Scanner**.
 3. **When triggered, execute:** **Full flow** (step 4 cần response của step 3).
 4. **Auth Profile:** Alice; **Data Profile:** Account A (chỉ vì step 3 dùng `data.accountId`).

@@ -18,7 +18,7 @@ You have a flow that runs; see [Flows and Steps](Flowise-Flows-and-Steps).
 
 ## Add a condition/action rule
 
-1. Select the step and open its **If/Then** tab (or click the step's **⑂ If** badge).
+1. Select the step and open its **If/Then** view on the icon rail (or click the step's **⑂ If** badge).
 2. Right-click the list > **Add rule**. The dialog **Add Condition & Actions** opens.
 3. Set **Name**, **Enabled** and the match switch (**All conditions** = AND; **Any condition** = OR).
 4. Under **When**, right-click > **Add condition** and fill **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, and optionally **Case** and **Negate**.

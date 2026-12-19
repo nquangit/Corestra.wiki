@@ -24,7 +24,7 @@ Each live request gets its own isolated context. Concurrent Scanner payloads nev
 ## Enable a trigger
 
 1. In **Flowise**, select the step that the live request should replace.
-2. Open its **Trigger** tab. A summary card shows the current trigger (when it fires, what runs, as whom, problems) and **Auto trigger On/Off**; click **Edit…** for the full form (**Done** returns to the card).
+2. Open its **Trigger** view on the icon rail. A summary card shows the current trigger (when it fires, what runs, as whom, problems) and **Auto trigger On/Off**; click **Edit…** for the full form (**Done** returns to the card).
 3. Tick **Enable auto-trigger for this step**.
 4. Under **Source tools:** tick the tools whose requests may trigger: **Proxy**, **Repeater**, **Scanner**, **Intruder**, **Target**, **Logger**, **Extensions / Extender**.
 5. Under **When triggered, execute:** choose:
@@ -62,7 +62,7 @@ Right-click the **Match rules:** table > **Add match rule** (double-click edits,
 
 ## Supply profile inputs
 
-The **Auth Profile:** and **Data Profile:** selectors in the **Trigger** tab's form (**Edit…**) are optional sources of variables for this trigger only:
+The **Auth Profile:** and **Data Profile:** selectors in the **Trigger** view's form (**Edit…**) are optional sources of variables for this trigger only:
 
 | Selection | Supplies |
 | --- | --- |
@@ -87,7 +87,7 @@ What stops the live request:
 
 If Scanner fuzzes `accountId` while the matched step injects `data.accountId`, the injection would overwrite every payload.
 
-1. In the **Trigger** tab > **Edit…**, click **Target inject rules…** (dialog **Auto-trigger target inject rules**).
+1. In the **Trigger** view > **Edit…**, click **Target inject rules…** (dialog **Auto-trigger target inject rules**).
 2. Untick **Apply on live target** for the `accountId` rule; keep the token and processor-ID rules ticked.
 3. Confirm.
 
@@ -98,7 +98,7 @@ This only affects the live request of this trigger. The saved rule stays enabled
 When a Repeater request carries `X-User: user-x`, the Session Handler picks Session Profile X for it, but the flow's stored steps do not carry that header. To make every step use X:
 
 1. Configure Session Profiles X and Y (linked to Auth Profiles, scoped by the header) and run authentication once; see [Session Handler](Session-Handler) and [Choosing a Session](Choosing-a-Session).
-2. In the **Trigger** tab > **Edit…**, tick **Use session from triggering request for the entire execution**.
+2. In the **Trigger** view > **Edit…**, tick **Use session from triggering request for the entire execution**.
 3. Leave **Extra session origins (comma-separated):** empty unless steps call other origins. Enter exact origins (scheme, host, port), for example `https://api.example.test, https://files.example.test:8443`, and press **Enter**. No wildcards, paths or credentials.
 4. Send from Repeater with `X-User: user-x`; the next run with `user-y` uses Y. Child flows started by `TRIGGER_FLOW` inherit the binding.
 
@@ -121,7 +121,7 @@ Burp reports only the tool type `EXTENSIONS`, not which extension, so the checkb
 
 ## Show prerequisite and downstream responses in the live response
 
-In **⚙ Flow settings > Aggregation** set **Final step:** to **Triggered step (relative)** and pick a **Mode:**; then tick **Include this step's response in the live response** on the **Trigger** tab of each step to show. The live response body that Burp displays is then replaced by the included responses in step order. If downstream steps contribute, Burp waits for them (up to 60 seconds); on timeout or failure a `[Corestra] ...` line is appended to what completed. See [Flows and Steps](Flowise-Flows-and-Steps).
+In **⚙ Flow settings > Aggregation** set **Final step:** to **Triggered step (relative)** and pick a **Mode:**; then tick the steps to show under **Steps in the aggregation** on the same page (the same box as **Include this step's response in the live response** in each step's **Trigger** view). The live response body that Burp displays is then replaced by the included responses in step order. If downstream steps contribute, Burp waits for them (up to 60 seconds); on timeout or failure a `[Corestra] ...` line is appended to what completed. See [Flows and Steps](Flowise-Flows-and-Steps).
 
 ## Worked example: scan step 3 of a 4-step flow
 
@@ -134,7 +134,7 @@ Flow `Transfer - Create` on `app.example.com`:
 4. GET  /api/transfer/last checks the result of step 3
 ```
 
-1. Select step 3 > **Trigger** tab > **Edit…** > **Enable auto-trigger for this step**.
+1. Select step 3 > **Trigger** view > **Edit…** > **Enable auto-trigger for this step**.
 2. **Source tools:** **Repeater** and **Scanner** only.
 3. **When triggered, execute:** **Full flow** (step 4 needs step 3's response).
 4. **Auth Profile:** Alice; **Data Profile:** Account A (only because step 3 uses `data.accountId`).

@@ -16,18 +16,19 @@ Enter / → để mở, Esc để đóng. Phím tắt chỉ có hiệu lực khi
 
 ## Thanh icon bên phải
 
-Dải icon rộng 32 px ở mép phải ngoài cùng của Corestra, có ở mọi tab:
+Dải icon rộng 36 px, nền xám xanh riêng, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
 
-- **Nhóm trên**: view của tab đang mở (Manual Testing: **Compare**).
+- **Nhóm trên**: view của tab đang mở (Flowise: **Target**, **If/Then**, **Trigger** của step đang chọn; Manual Testing: **If/Then**, **Compare**).
 - **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`). Ba mục này không còn là tab. Phím đổi được trong Project > Hotkeys.
-- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái); view đang ẩn có icon viền rỗng. Chấm trên icon = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
+- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). View đang hiện có ô tô màu nhấn và vạch màu nhấn bên cạnh; view đang ẩn có viền màu nhấn.
+- Số ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
 - View mở thành drawer từ mép phải: kéo mép trái để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
 - Esc hoặc bấm ra ngoài là ẩn view chưa ghim. Watch, Global Retry, Log vẫn mở khi chuyển tab.
 
-## Drawer (panel trượt)
+## Drawer (panel bên phải)
 
 Auth Provider, Auth Profile, **⚙ Flow settings** của Flowise và các trình sửa trong Access Testing
-mở thành panel đè lên bên phải tab thay vì dialog:
+mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ rộng ngay, không có hiệu ứng trượt):
 
 - Đóng drawer (Close hoặc Esc) là **lưu**; **Ctrl+S** lưu ngay mà không đóng.
 - Bản ghi chưa hợp lệ (ví dụ Flow Contract còn lỗi) sẽ hỏi **Discard and close** hoặc
@@ -35,12 +36,13 @@ mở thành panel đè lên bên phải tab thay vì dialog:
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
 - Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn.
 - Mỗi lúc chỉ một drawer. Drawer bị ẩn (ví dụ **⚙ Flow settings**) hiện thành một icon tạm ở giữa
-  thanh icon bên phải; bấm icon đó hoặc `Ctrl+Alt+B` để mở lại.
+  thanh icon bên phải; bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng chức năng đó (ví dụ bấm lại
+  **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi chức năng chỉ có một drawer.
 
 ## Cột trái và tab chi tiết (Flowise, Manual Testing)
 
-- Cột trái (~450 px): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules · Target ·
-  If/Then · Trigger**; Manual Testing **Variables · Rules · If/Then**; Compare nằm trên thanh icon). Request |
+- Cột trái (~450 px): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules**; Manual Testing
+  **Variables · Rules**; Target, If/Then, Trigger và Compare nằm trên thanh icon). Request |
   response bên phải chiếm hết chiều cao.
 - **⤢** phóng to vùng tab (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`); **▾** thu gọn
   (Ctrl+Alt+D); double-click tên tab cũng phóng to. Chế độ và divider được nhớ theo từng flow.

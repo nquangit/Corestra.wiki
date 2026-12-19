@@ -18,7 +18,8 @@ Mở **Corestra > Flowise**.
 | Tab flow (phía trên) | Mỗi flow một tab, có thể xếp vào [nhóm flow](#nhóm-flow-trên-dải-tab) có màu. **+** (tooltip "Add new flow") tạo flow; chuột phải tab để mở menu flow. |
 | Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
 | Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó mỗi step một dòng theo thứ tự chạy: checkbox bật/tắt, số thứ tự, method, tên, status code và thời gian của lần chạy gần nhất, badge. |
-| Cột trái, phía dưới | Các tab chi tiết của step đang chọn: **Rules**, **Target**, **If/Then**, **Trigger** (xem [Tab chi tiết của step](#tab-chi-tiết-của-step)). ⧉ đưa chúng ra cửa sổ riêng. |
+| Cột trái, phía dưới | Tab **Rules** của step đang chọn (xem [Chi tiết của step](#chi-tiết-của-step)). ⧉ đưa nó ra cửa sổ riêng. |
+| Thanh icon (mép phải) | **Target**, **If/Then** và **Trigger** của step đang chọn, mỗi view có badge số (xem [Chi tiết của step](#chi-tiết-của-step)). |
 | Bên phải, hết chiều cao | **Editor** hiện request và response của step đang chọn: mặc định là **Template** / **Saved** đã lưu, hoặc **Last sent** / **Last run** lấy từ Flow Log (xem [Last sent và Last run](#xem-request-gửi-gần-nhất-và-response-lần-chạy-gần-nhất)); **Editor \| ◉ Highlight** cho thấy rule đọc/ghi ở đâu (xem [Highlight view](#highlight-view)). **Flow Log** hiện mọi request/response thực tế đã gửi/nhận. |
 
 Cột trái rộng khoảng 450 px; kéo divider để đổi, **«** ẩn cả cột. ⤢ phóng to vùng tab chi tiết (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`), ▾ hoặc **Ctrl+Alt+D** thu gọn; chế độ và divider được nhớ theo từng flow. Xem [Workspace](VI-Workspace).
@@ -71,7 +72,7 @@ Dòng step (một dòng):
 | Số, method, tên | Vị trí, method của request và tên step. Hover để xem endpoint, số rule và ghi chú của step; chuột phải > **Clear note** xoá ghi chú. |
 | Trạng thái (bên phải) | Status code và thời gian của lần chạy gần nhất trong phiên; cập nhật trực tiếp khi đang chạy (đang chạy / xong / lỗi). |
 | **E**n / **I**n | Số extract rule và inject rule. |
-| **⑂ If** | Step có rule If/Then; bấm để mở tab **If/Then**. |
+| **⑂ If** | Step có rule If/Then; bấm để mở view **If/Then**. |
 | **⚡** | Step đang bật Auto Trigger. |
 
 ## Quản lý flow## Quản lý flow
@@ -135,7 +136,7 @@ Trang **Default variables**: bảng `key = value`, sửa trực tiếp trong ô.
 
 Key trống bị bỏ qua; key trùng thì lấy giá trị đầu tiên.
 
-Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod). Tab **Target** của step ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
+Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod). Target rule riêng của step (view **Target** trên thanh icon) ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
 
 Trang **Aggregation**: xem [Aggregation](#aggregation-và-đăng-ký-session-handling). Trang **Flow**: **Enable this flow**, **Register as session-handling prerequisite** và chế độ **Organizer log** của flow.
 
@@ -181,18 +182,20 @@ Kết quả:
 
 **Run step** không chạy các step trước, nên biến mà các step đó lẽ ra extract phải được cung cấp trong **Context ▾** (hoặc dùng **Run from here** sau một lần chạy đủ). Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
 
-## Tab chi tiết của step
+## Chi tiết của step
 
-| Tab | Nội dung |
+Cột trái chỉ còn tab **Rules**. **Target**, **If/Then** và **Trigger** là view trên thanh icon ở mép phải Corestra; chúng mở thành drawer đè lên vùng request | response và đi theo step đang chọn. Badge: Target `1` khi có target rule áp cho step (của step hoặc rule flow khớp), If/Then = số rule đang bật, Trigger `1` khi auto trigger bật.
+
+| Tab / view | Nội dung |
 | --- | --- |
 | **Rules** | **Inject** ở trên **Extract**, mỗi rule một câu kèm pill kết quả lần chạy gần nhất (giá trị, `no match`, `missing x`), rồi rule chung dưới **⚙ From flow settings**. Sửa rule mở một trang ngay trong tab. Xem [Extract và Inject](VI-Flowise-Extract-and-Inject). |
 | **Target** | Target thực tế của step trong một dòng kèm pill; **Override…** thêm target rule riêng của step. Xem [Target rule](VI-Flowise-Target-Rules). |
 | **If/Then** | Rule điều kiện/hành động dạng câu, mỗi rule kèm `fired ×N` của lần chạy gần nhất. Xem [Điều kiện và lỗi](VI-Flowise-Conditions-and-Errors). |
-| **Trigger** | Thẻ tóm tắt (khi nào chạy, chạy gì, với session nào, lỗi cấu hình) kèm **Auto trigger On/Off**; **Edit…** hiện form đầy đủ (**Done** để quay lại). Ô *Include this step's response in the live response* của step nằm ở đây. Xem [Auto Trigger](VI-Auto-Trigger). |
+| **Trigger** | Thẻ tóm tắt (khi nào chạy, chạy gì, với session nào, lỗi cấu hình) kèm **Auto trigger On/Off**; **Edit…** hiện form đầy đủ ngay trong drawer, chia hai cột khi drawer rộng (**Done** để quay lại). Ô *Include this step's response in the live response* của step nằm ở đây (cùng thiết lập với ô của step ở **⚙ Flow settings → Aggregation**). Xem [Auto Trigger](VI-Auto-Trigger). |
 
 Không còn tab Execution và Notes.
 
-**Cửa sổ pop-out.** ⧉ trên dải tab đưa các tab chi tiết sang cửa sổ riêng (mỗi workspace một cửa sổ, tiêu đề `Corestra · flow › Step n: tên`), ví dụ để trên màn hình thứ hai. Cửa sổ đi theo step đang chọn; cột trái giữ danh sách step và thanh **Bring back · Focus**. **Bring back**, nút đóng cửa sổ hoặc Esc gắn các tab lại với đúng tab, divider và chế độ phóng to cũ. Vị trí cửa sổ được nhớ và tự đưa về màn hình đang nối nếu cần.
+**Cửa sổ pop-out.** ⧉ trên dải tab đưa tab Rules sang cửa sổ riêng (mỗi workspace một cửa sổ, tiêu đề `Corestra · flow › Step n: tên`), ví dụ để trên màn hình thứ hai. Cửa sổ đi theo step đang chọn; cột trái giữ danh sách step và thanh **Bring back · Focus**. **Bring back**, nút đóng cửa sổ hoặc Esc gắn các tab lại với đúng tab, divider và chế độ phóng to cũ. Vị trí cửa sổ được nhớ và tự đưa về màn hình đang nối nếu cần.
 
 ## Highlight view
 
@@ -227,13 +230,13 @@ Request trong log là bản cuối cùng: sau inject, session handling và tính
 
 ## Aggregation và đăng ký session handling
 
-Thiết lập cấp flow nằm ở trang **Aggregation** và **Flow** của **⚙ Flow settings**; ô cấp step nằm ở tab **Trigger** của step:
+Thiết lập cấp flow nằm ở trang **Aggregation** và **Flow** của **⚙ Flow settings**; trang **Aggregation** liệt kê mọi step, mỗi step một ô tick (`n · METHOD · tên`, kèm "k of N steps included"), nên chọn đúng response của step nào được gộp:
 
 | Điều khiển | Tác dụng |
 | --- | --- |
 | **Enable this flow** | Giống Enable/Disable trong menu tab. |
 | **Register as session-handling prerequisite** | Flow chạy mỗi khi một session handling rule của Burp gọi action **Corestra: run prerequisite flows** (cấu hình trong Burp Settings > Sessions). Request live được trả lại nguyên vẹn; flow chỉ làm mới trạng thái qua chính các request của nó. |
-| **Include this step's response in the live response** | Theo từng step, ở tab **Trigger**. |
+| **Steps in the aggregation** | Mỗi step một ô tick; cùng thiết lập với *Include this step's response in the live response* trong view **Trigger** của step. |
 | **Mode:** | `APPEND_RAW_RESPONSES` (nối các body), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` rồi body), `APPEND_SELECTED_EXTRACTS` (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; **Variables (comma-separated):** giới hạn danh sách, để trống = tất cả). |
 | **Final step:** | **Triggered step (relative)**, **— none —** hoặc một step cụ thể. Aggregation bật khi mục này khác "none". |
 

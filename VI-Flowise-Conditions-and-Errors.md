@@ -18,7 +18,7 @@ Condition/action rule cho phép một step phản ứng với kết quả vừa 
 
 ## Thêm condition/action rule
 
-1. Chọn step và mở tab **If/Then** (hoặc bấm badge **⑂ If** trên dòng step).
+1. Chọn step và mở view **If/Then** trên thanh icon (hoặc bấm badge **⑂ If** trên dòng step).
 2. Chuột phải danh sách > **Add rule**. Dialog **Add Condition & Actions** mở ra.
 3. Đặt **Name**, **Enabled** và công tắc khớp (**All conditions** = AND; **Any condition** = OR).
 4. Ở phần **When**, chuột phải > **Add condition** rồi điền **Source**, **Selector**, **Operator**, **Value Source**, **Expected**, và tuỳ chọn **Case**, **Negate**.
