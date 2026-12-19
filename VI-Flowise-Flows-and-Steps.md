@@ -120,7 +120,7 @@ Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó 
 
 ## Flow settings: rule dùng chung và biến mặc định
 
-Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Bấm dòng này thì Flow settings mở thành drawer với các trang **Shared rules**, **Default variables**, **Target**, **Aggregation** và **Flow**. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
+Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Bấm dòng này thì Flow settings mở thành drawer với các trang **Shared rules**, **Default variables**, **Target** và **Flow**. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
 
 Trang **Shared rules**:
 
@@ -136,9 +136,9 @@ Trang **Default variables**: bảng `key = value`, sửa trực tiếp trong ô.
 
 Key trống bị bỏ qua; key trùng thì lấy giá trị đầu tiên.
 
-Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod). Target rule riêng của step (view **Target** trên thanh icon) ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
+Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod): bảng rule ở trên, form của rule đang chọn ở dưới (tự lưu). Target rule riêng của step (view **Target** trên thanh icon) ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
 
-Trang **Aggregation**: xem [Aggregation](#aggregation-và-đăng-ký-session-handling). Trang **Flow**: **Enable this flow**, **Register as session-handling prerequisite** và chế độ **Organizer log** của flow.
+Không còn trang Aggregation: mỗi trigger tự tổng hợp output (xem [Aggregation](#aggregation-và-đăng-ký-session-handling)). Trang **Flow**: **Enable this flow**, **Register as session-handling prerequisite** và chế độ **Organizer log** của flow.
 
 Flow settings áp dụng trên mọi đường chạy flow: **Run flow** / **Run step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. Export đã làm sạch che giá trị literal của inject rule chung và giá trị biến mặc định giống như giá trị của step; placeholder như `{{credentials.password}}` được giữ nguyên.
 
@@ -189,9 +189,9 @@ Cột trái chỉ còn tab **Rules**. **Target**, **If/Then** và **Trigger** l�
 | Tab / view | Nội dung |
 | --- | --- |
 | **Rules** | **Inject** ở trên **Extract**, mỗi rule một câu kèm pill kết quả lần chạy gần nhất (giá trị, `no match`, `missing x`), rồi rule chung dưới **⚙ From flow settings**. Sửa rule mở một trang ngay trong tab. Xem [Extract và Inject](VI-Flowise-Extract-and-Inject). |
-| **Target** | Target thực tế của step trong một dòng kèm pill; **Override…** thêm target rule riêng của step. Xem [Target rule](VI-Flowise-Target-Rules). |
+| **Target** | Target thực tế của step trong một dòng kèm pill; tick **Override the target for this step** để sửa target rule riêng của step ngay trong view. Xem [Target rule](VI-Flowise-Target-Rules). |
 | **If/Then** | Rule điều kiện/hành động dạng câu, mỗi rule kèm `fired ×N` của lần chạy gần nhất. Xem [Điều kiện và lỗi](VI-Flowise-Conditions-and-Errors). |
-| **Trigger** | Thẻ tóm tắt (khi nào chạy, chạy gì, với session nào, lỗi cấu hình) kèm **Auto trigger On/Off**; **Edit…** hiện form đầy đủ ngay trong drawer, chia hai cột khi drawer rộng (**Done** để quay lại). Ô *Include this step's response in the live response* của step nằm ở đây (cùng thiết lập với ô của step ở **⚙ Flow settings → Aggregation**). Xem [Auto Trigger](VI-Auto-Trigger). |
+| **Trigger** | Form hiện sẵn (không còn nút Edit): đầu view là **Auto trigger On/Off** kèm một dòng tóm tắt và pill cảnh báo, rồi When · What runs · As whom · Where · **Live response** (aggregation của trigger này). Hẹp hơn 760 px thì một cột, từ 760 px thì When nằm cạnh phần còn lại. Xem [Auto Trigger](VI-Auto-Trigger). |
 
 Không còn tab Execution và Notes.
 
@@ -230,17 +230,16 @@ Request trong log là bản cuối cùng: sau inject, session handling và tính
 
 ## Aggregation và đăng ký session handling
 
-Thiết lập cấp flow nằm ở trang **Aggregation** và **Flow** của **⚙ Flow settings**; trang **Aggregation** liệt kê mọi step, mỗi step một ô tick (`n · METHOD · tên`, kèm "k of N steps included"), nên chọn đúng response của step nào được gộp:
+**Enable this flow** và đăng ký session handling nằm ở trang **Flow** của **⚙ Flow settings**. Aggregation thuộc về từng trigger: mục **Live response** trong view **Trigger** của step.
 
 | Điều khiển | Tác dụng |
 | --- | --- |
 | **Enable this flow** | Giống Enable/Disable trong menu tab. |
 | **Register as session-handling prerequisite** | Flow chạy mỗi khi một session handling rule của Burp gọi action **Corestra: run prerequisite flows** (cấu hình trong Burp Settings > Sessions). Request live được trả lại nguyên vẹn; flow chỉ làm mới trạng thái qua chính các request của nó. |
-| **Steps in the aggregation** | Mỗi step một ô tick; cùng thiết lập với *Include this step's response in the live response* trong view **Trigger** của step. |
-| **Mode:** | `APPEND_RAW_RESPONSES` (nối các body), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` rồi body), `APPEND_SELECTED_EXTRACTS` (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; **Variables (comma-separated):** giới hạn danh sách, để trống = tất cả). |
-| **Final step:** | **Triggered step (relative)**, **— none —** hoặc một step cụ thể. Aggregation bật khi mục này khác "none". |
+| **Add the output of these steps to the live response** | Bật aggregation của trigger này; danh sách bên dưới có một ô tick cho mỗi step trong phạm vi chạy của trigger ("k of N steps included"; lần bật đầu tick tất cả). |
+| Mode | **Raw responses** (nối các body), **Summaries** (step, status code rồi body), **Extracted variables** (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; chip **Variables** giới hạn danh sách, không có = tất cả). |
 
-Aggregation chỉ ảnh hưởng Auto Trigger: khi step live được trigger chính là final step, Burp nhận response có body ghép từ prerequisite, step live và downstream đã chọn, theo thứ tự và theo mode đã chọn. Xem [Auto Trigger](VI-Auto-Trigger).
+Aggregation chỉ ảnh hưởng Auto Trigger: khi trigger này chạy, Burp nhận response live có ghép thêm prerequisite, step live và downstream đã chọn, theo thứ tự và theo mode đã chọn (chỉ chờ downstream khi có step downstream được chọn). Mỗi trigger trong flow có thể tổng hợp khác nhau. Aggregation cấp flow của project cũ được chuyển vào các trigger nó từng áp dụng khi mở project. Xem [Auto Trigger](VI-Auto-Trigger).
 
 ## Ví dụ xuyên suốt
 

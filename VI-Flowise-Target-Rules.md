@@ -28,9 +28,11 @@ Path và các header khác (Origin, Referer…) vẫn sửa bằng inject rule (
 
 Rule riêng của step bị tắt thì step dùng lại rule của flow. **Use flow target** xoá rule riêng của step.
 
-Bảng ở tầng flow, chuột phải: **Add target rule**, **Edit** (double-click hoặc Enter), **Exclude steps…**, **Duplicate**, **Move up** / **Move down** (thứ tự = độ ưu tiên), **Remove**, **Clear all**. Checkbox **On** bật/tắt rule.
+Trang Target của flow: bảng rule ở trên, form của rule đang chọn ở dưới. Chuột phải: **Add target rule**, **Edit** (double-click hoặc Enter: nhảy tới form), **Exclude steps…** (mở **Steps using '…'** ngay dưới bảng; mỗi lần tick lưu luôn, **Done** để đóng), **Duplicate**, **Move up** / **Move down** (thứ tự = độ ưu tiên), **Remove**, **Clear all**. Checkbox **On** bật/tắt rule.
 
-View **Target** của step: một pill (**Captured**, **Flow rule** hoặc **Own rule**), một dòng cho biết step gửi đi đâu ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), phần preview và nút **Override…** / **Edit override…**. Menu **⋯** có **Enable override** / **Disable override** và **Use flow target (remove override)…**.
+View **Target** của step: một pill (**Captured**, **Flow rule** hoặc **Own rule**), một dòng cho biết step gửi đi đâu ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), và ô **Override the target for this step**. Tick để tạo rule riêng của step (từ rule flow đang khớp, hoặc origin đã capture) và hiện form ngay trong view; bỏ tick sẽ hỏi **Use the flow target instead?** rồi xoá rule. Ô **Enabled** trong form tắt override mà không xoá.
+
+Cả hai form tự lưu: ô text khi rời ô hoặc nhấn Enter, combo và checkbox lưu ngay, chỉ khi rule hợp lệ (cần tên). Dòng trạng thái báo **Saved · …** hoặc lỗi; preview cập nhật theo.
 
 Danh sách step hiện badge `→ host` trên mỗi step có target rule áp vào; rê chuột để xem rule và nguồn của nó.
 

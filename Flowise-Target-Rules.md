@@ -28,9 +28,11 @@ Path and other headers (Origin, Referer…) are still changed with inject rules 
 
 A disabled step rule means the step uses the flow's rules again. **Use flow target** deletes the step's own rule.
 
-Flow table, right-click: **Add target rule**, **Edit** (double-click or Enter), **Exclude steps…**, **Duplicate**, **Move up** / **Move down** (order = priority), **Remove**, **Clear all**. The **On** checkbox enables a rule.
+Flow page: the rule table on top, the selected rule's form below. Right-click: **Add target rule**, **Edit** (double-click or Enter: jumps to the form), **Exclude steps…** (opens **Steps using '…'** under the table; each tick saves, **Done** closes), **Duplicate**, **Move up** / **Move down** (order = priority), **Remove**, **Clear all**. The **On** checkbox enables a rule.
 
-Step **Target** view: a pill (**Captured**, **Flow rule** or **Own rule**), one line saying where the step goes ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), the preview, and **Override…** / **Edit override…**. The **⋯** menu has **Enable override** / **Disable override** and **Use flow target (remove override)…**.
+Step **Target** view: a pill (**Captured**, **Flow rule** or **Own rule**), one line saying where the step goes ("Uses flow rule 'X'.", "Override 'X' (replaces the flow's rules).", "Sends to the captured origin."), and the check box **Override the target for this step**. Ticking it creates the step's own rule (from the matching flow rule, or the captured origin) and shows its form in the view; unticking asks **Use the flow target instead?** and removes the rule. The form's **Enabled** box turns the override off without deleting it.
+
+Both forms save as you go: text fields when you leave the field or press Enter, combos and check boxes at once, and only when the rule is valid (a name is required). The state line shows **Saved · …** or the error; the preview follows.
 
 The step list shows a `→ host` badge on every step a target rule applies to; hover it for the rule and its source.
 

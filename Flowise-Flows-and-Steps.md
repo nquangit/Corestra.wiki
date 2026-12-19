@@ -120,7 +120,7 @@ A flow belongs to one group at most; **Remove from group** takes it out, and **A
 
 ## Flow settings: shared rules and default variables
 
-The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Click it and Flow settings opens in a drawer with the pages **Shared rules**, **Default variables**, **Target**, **Aggregation** and **Flow**. The row cannot be dragged or deleted. Manual Testing flows have the same row.
+The pinned **⚙ Flow settings** row above step 1 holds settings for the whole flow. Its badge counts the enabled shared rules plus the default variables. Click it and Flow settings opens in a drawer with the pages **Shared rules**, **Default variables**, **Target** and **Flow**. The row cannot be dragged or deleted. Manual Testing flows have the same row.
 
 **Shared rules** page:
 
@@ -136,9 +136,9 @@ The pinned **⚙ Flow settings** row above step 1 holds settings for the whole f
 
 Blank keys are ignored; with duplicate keys the first one counts.
 
-**Target** page: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod). A step's own target rule (its **Target** view on the icon rail) overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
+**Target** page: ordered target rules that change where matching steps connect, their Host header and TLS SNI (for example a dev-captured flow run on prod): the rule table on top, the selected rule's form below (saves as you go). A step's own target rule (its **Target** view on the icon rail) overrides them. See [Target Rules](Flowise-Target-Rules). Manual Testing ignores target rules.
 
-**Aggregation** page: see [Aggregation](#aggregation-and-session-handling-registration). **Flow** page: **Enable this flow**, **Register as session-handling prerequisite** and the flow's **Organizer log** mode.
+There is no Aggregation page: each trigger aggregates on its own (see [Aggregation](#aggregation-and-session-handling-registration)). **Flow** page: **Enable this flow**, **Register as session-handling prerequisite** and the flow's **Organizer log** mode.
 
 Flow settings apply on every path that runs the flow: **Run flow** / **Run step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
 
@@ -189,9 +189,9 @@ Only **Rules** stays in the left column. **Target**, **If/Then** and **Trigger**
 | Tab / view | What it shows |
 | --- | --- |
 | **Rules** | **Inject** above **Extract**, one sentence per rule with a pill for the last run's result (the value, `no match`, `missing x`), then the shared rules under **⚙ From flow settings**. Editing opens an inline page in the tab. See [Extract and Inject](Flowise-Extract-and-Inject). |
-| **Target** | The step's effective target in one line with a pill; **Override…** adds the step's own target rule. See [Target Rules](Flowise-Target-Rules). |
+| **Target** | The step's effective target in one line with a pill; tick **Override the target for this step** to edit the step's own target rule right there. See [Target Rules](Flowise-Target-Rules). |
 | **If/Then** | Condition/action rules as sentences, each with `fired ×N` from the last run. See [Conditions and Errors](Flowise-Conditions-and-Errors). |
-| **Trigger** | A summary card (when it fires, what runs, as whom, problems) with **Auto trigger On/Off**; **Edit…** shows the full form inside the drawer, in two columns when the drawer is wide (**Done** returns). The step's *Include this step's response in the live response* box is here (the same setting as the step's box on **⚙ Flow settings → Aggregation**). See [Auto Trigger](Auto-Trigger). |
+| **Trigger** | The form itself (no Edit button): a header **Auto trigger On/Off** with a one-line summary and warning pills, then When · What runs · As whom · Where · **Live response** (this trigger's aggregation). One column below 760 px, When beside the rest from 760 px. See [Auto Trigger](Auto-Trigger). |
 
 There is no Execution or Notes tab.
 
@@ -230,17 +230,16 @@ The logged request is the final one: after injection, session handling and `Cont
 
 ## Aggregation and session-handling registration
 
-Flow-level settings are on the **Aggregation** and **Flow** pages of **⚙ Flow settings**; the **Aggregation** page lists every step with a check box (`n · METHOD · name`, "k of N steps included"), so you pick exactly which steps' responses are aggregated:
+**Enable this flow** and session-handling registration are on the **Flow** page of **⚙ Flow settings**. Aggregation belongs to each trigger: the **Live response** section of the step's **Trigger** view.
 
 | Control | Effect |
 | --- | --- |
 | **Enable this flow** | Same as the tab menu Enable/Disable. |
 | **Register as session-handling prerequisite** | The flow runs whenever a Burp session handling rule invokes the action **Corestra: run prerequisite flows** (configure it in Burp Settings > Sessions). The live request is returned unchanged; the flow only refreshes state through its own requests. |
-| **Steps in the aggregation** | One check box per step; the same setting as *Include this step's response in the live response* in the step's **Trigger** view. |
-| **Mode:** | `APPEND_RAW_RESPONSES` (bodies one after another), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` then the body), `APPEND_SELECTED_EXTRACTS` (one `name=value` line per variable extracted by each included step; **Variables (comma-separated):** limits the list, blank = all). |
-| **Final step:** | **Triggered step (relative)**, **— none —**, or a specific step. Aggregation is on when this is not "none". |
+| **Add the output of these steps to the live response** | Turns this trigger's aggregation on; the list below has one check box per step in this trigger's run range ("k of N steps included"; the first enable ticks them all). |
+| Mode | **Raw responses** (bodies one after another), **Summaries** (step, status code, then the body), **Extracted variables** (one `name=value` line per variable extracted by each included step; **Variables** chips limit the list, none = all). |
 
-Aggregation only affects Auto Trigger: when the live triggered step is the final step, Burp receives a response whose body combines the included prerequisite, live and downstream steps in the chosen mode. See [Auto Trigger](Auto-Trigger).
+Aggregation only affects Auto Trigger: when this trigger fires, Burp receives the live response with the included prerequisite, live and downstream steps appended in the chosen mode (it waits for downstream steps only when one is included). Each trigger of a flow can aggregate differently. A flow-level aggregation from an older project is moved into the triggers it applied to when the project loads. See [Auto Trigger](Auto-Trigger).
 
 ## Worked example
 

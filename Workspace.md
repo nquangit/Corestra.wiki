@@ -15,13 +15,13 @@ Enter / → opens, Esc closes. The key works only while the Corestra tab is show
 
 ## Icon rail
 
-A 36 px strip of icons with its own slate background at Corestra's far right edge, on every tab:
+A 36 px strip of icons in Burp's panel colour, a shade darker, at Corestra's far right edge, on every tab:
 
 - **Top group**: views of the current tab (Flowise: **Target**, **If/Then** and **Trigger** of the selected step; Manual Testing: **If/Then** and **Compare**).
 - **Bottom group** (always there): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`) and **Log** (`Ctrl+Alt+N`). They are not tabs any more. The keys are customizable on Project > Hotkeys.
-- Click an icon to open its view, click it again to hide it (its state is kept). The view on screen has a tinted square with an accent bar; a hidden one has an accent outline.
-- A number at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings).
-- A view opens as a drawer from the right edge: drag its left edge to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
+- Click an icon to open its view, click it again to hide it (its state is kept). Every icon sits on a grey tile; the view on screen has a Burp-orange tile with a white icon, a hidden one an orange outline.
+- A neutral number pill at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings).
+- A view opens as a drawer from the right edge: drag its left edge (the grip; only it shows the resize cursor) to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
 - Esc or a click outside hides an unpinned view. Watch, Global Retry and Log stay open when you switch tabs.
 
 ## Drawers
@@ -31,7 +31,7 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - Closing the drawer (Close or Esc) **saves**; **Ctrl+S** saves without closing.
 - A record that cannot be saved yet (for example the Flow Contract still has errors) asks **Discard and close** or **Keep editing**.
 - The left menu lists the sections; a badge next to a section shows its error or rule count.
-- Switching to another Corestra tab hides the drawer; coming back shows it again.
+- Switching to another Corestra tab hides the drawer; coming back shows it again. A drawer page that was hidden while you switched Burp's theme is redrawn in the new theme when it opens.
 - One drawer is open at a time. A hidden drawer (for example **⚙ Flow settings**) leaves a temporary icon in the middle of the icon rail; click it, press `Ctrl+Alt+B`, or open the same thing again (for example click **⚙ Flow settings** again) to bring that drawer back. A feature never has two drawers.
 
 ## Left column and detail tabs (Flowise, Manual Testing)

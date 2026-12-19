@@ -16,13 +16,13 @@ Enter / → để mở, Esc để đóng. Phím tắt chỉ có hiệu lực khi
 
 ## Thanh icon bên phải
 
-Dải icon rộng 36 px, nền xám xanh riêng, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
+Dải icon rộng 36 px, màu nền panel của Burp đậm hơn một chút, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
 
 - **Nhóm trên**: view của tab đang mở (Flowise: **Target**, **If/Then**, **Trigger** của step đang chọn; Manual Testing: **If/Then**, **Compare**).
 - **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`). Ba mục này không còn là tab. Phím đổi được trong Project > Hotkeys.
-- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). View đang hiện có ô tô màu nhấn và vạch màu nhấn bên cạnh; view đang ẩn có viền màu nhấn.
-- Số ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
-- View mở thành drawer từ mép phải: kéo mép trái để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
+- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon nằm trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
+- Số (pill trung tính) ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
+- View mở thành drawer từ mép phải: kéo mép trái (thanh grip, chỉ ở đó có con trỏ resize) để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
 - Esc hoặc bấm ra ngoài là ẩn view chưa ghim. Watch, Global Retry, Log vẫn mở khi chuyển tab.
 
 ## Drawer (panel bên phải)
@@ -34,7 +34,7 @@ mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ 
 - Bản ghi chưa hợp lệ (ví dụ Flow Contract còn lỗi) sẽ hỏi **Discard and close** hoặc
   **Keep editing**.
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
-- Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn.
+- Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn. Trang drawer đang ẩn lúc đổi theme Burp sẽ được vẽ lại theo theme mới khi mở.
 - Mỗi lúc chỉ một drawer. Drawer bị ẩn (ví dụ **⚙ Flow settings**) hiện thành một icon tạm ở giữa
   thanh icon bên phải; bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng chức năng đó (ví dụ bấm lại
   **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi chức năng chỉ có một drawer.
