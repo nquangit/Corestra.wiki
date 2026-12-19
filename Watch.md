@@ -215,6 +215,27 @@ A placeholder that is not a request variable of this watch only gives a save war
 | **Settle max (ms, 0 = no re-capture)** | 6000 | 0-300000 | Stop re-probing after this long and report `settled=no`. |
 | **Downstream flow wait (ms)** | 60000 | 1000-600000 | When the request starts an Auto Trigger, max wait for its downstream steps before AFTER. |
 
+## Board, several accounts, Run and Transfers (v0.43–v0.44)
+
+The view has two modes at the top: **Board** (default once a watch exists) and **Configure** (one tab per watch over the editor; `+` new, double-click rename, drag to reorder, right-click Duplicate / Delete). With no watch it shows **+ New watch**.
+
+**Board.** One row per enabled watch. The left cell shows status, last run time and the triggering request (`POST /api/transfer (alice)`), **▶** Check now and **⟳** auto refresh (Off / 5 s / 30 s / 1 min, off by default, one watch at a time). Then one tile per observation, one line per account: the value after the last request and that request's own change (`▲ +3` / `▼ -50` / `=`), `➜` marking the sender, a sparkline per account, a green/red edge from the expectations and a short flash on change. A later poll that reads a different value adds `now X`. Above the tiles, chips show that request's parameters (request variables first, then query/body parameters; cookies left out).
+
+**Several accounts.** General › **Accounts** ticks up to 8 Auth Profiles. Each run probes once per account, in turn, with the session of the account's linked Session profile (enable it in Session Handler), like a fixed Manual Testing lane. The sender is recognised from `X-Corestra-User` or the session the Session Handler applied. Expectations get **Applies to**: All accounts / Triggering account / Other accounts.
+
+**Run and Transfers.** Click a Board row to open, under it, Console · **Run** · **Transfers** · History.
+- **Run**: the newest request (or the History row you pick): one line per account with before, after and Δ per observation.
+- **Transfers**: one line per request, newest first: time, request, sender, parameters, then a signed Δ per account and observation (`alice Δ balance_khr -10`, `bob Δ balance_usd +0.0024`). **Hide unchanged columns** is on by default; sort by any column; right-click **Copy all as CSV**.
+
+Corestra never converts currencies or decides whether a transfer was right. Read the parameters as "what was asked" and the Δ columns as "what each account actually lost or gained":
+
+| Request | Transfers row | What it shows |
+| --- | --- | --- |
+| alice → bob 10 KHR as USD | alice −10, bob +0.0024 USD | compare with your own rate: rounding loss? |
+| alice → bob 10 KHR | alice −10, carol +10 | money landed on the wrong account |
+| alice → bob 10 KHR | alice −20, bob +10 | double debit |
+| alice → bob 10 KHR | alice −10, bob +9.5 | a fee nobody asked for |
+
 ## Manage watches
 
 Right-click the **Watches** list: **Add watch**, **Edit** (jumps to **General**), **Duplicate** (copies the last saved version, disabled, named "(copy)"), **Delete** and **Clear all…**. Rows in the **Request variables**, **Observations** and **Expectations** tables are edited in place (double-click a cell); right-click for **Add variable** / **Add observation** / **Add expectation**, **Move up**, **Move down**, **Remove** (or the Delete key) and **Clear all…**. Switching to another watch with unsaved edits asks "Discard unsaved changes...?". **Revert** reloads the saved version.
