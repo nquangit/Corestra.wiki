@@ -14,20 +14,22 @@
 
 Pick one:
 
-- **From a Flowise flow:** in **Flowise**, right-click the flow's tab and choose **Copy to Manual Testing** (it copies the tab you right-clicked, even if another tab is selected). Or in **Manual Testing** right-click the **Flows** pane, choose **Copy from Flowise…** and pick the source flow.
-- **From Proxy, Repeater or Logger:** select one or more requests, right-click **Corestra > Send to Manual Testing**, then pick an existing manual flow or **New manual flow…** (asks for a name; default `METHOD /path`).
+- **From a Flowise flow:** in **Flowise**, right-click the flow's tab and choose **Copy to Manual Testing** (it copies the tab you right-clicked, even if another tab is selected). Or in **Manual Testing** click the **+** tab > **Copy from Flowise…** and pick the source flow.
+- **A whole Flowise group:** **+** tab > **Copy Flowise group…**, or in Flowise right-click the group label > **Copy group to Manual Testing**. Every flow of the group (and the flows they trigger, copied once) lands in a new Manual Testing group.
+- **From Proxy, Repeater or Logger:** select one or more requests, right-click **Corestra > Send to Manual Testing**, then pick an existing manual flow or **New manual flow…** (asks for a name; default `METHOD /path`). With several requests selected, **One flow per request, in a new group…** makes one manual flow per request, all in a new group you name.
 - **Hotkey:** **Ctrl+Alt+J** opens the same chooser at the cursor (current manual flow first, **New manual flow…** last; arrow keys + Enter). Change it in **Project > Extension**, see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
-- **From scratch:** right-click the **Flows** pane (empty area too) → **New flow…**, then **+** to add a request.
+- **From scratch:** **+** tab > **New flow…** (with no flow yet, the start card offers the same three choices), then right-click the request list > **Add request**.
 
-When you send several requests at once, each becomes a step and Corestra analyses them and applies safe extract/inject rules automatically (including values from an earlier request reused in a later one). Review them in **Extract / Inject Rules**. For requests added one by one, right-click the flow in the **Flows** pane → **Analyze & apply rules…**; if new rules could overwrite or duplicate existing ones, Corestra lists them and asks first.
+When you send several requests at once, each becomes a step and Corestra analyses them and applies safe extract/inject rules automatically (including values from an earlier request reused in a later one). Review them in the **Rules** tab. For requests added one by one, right-click the flow tab → **Analyze & apply rules…**; if new rules could overwrite or duplicate existing ones, Corestra lists them and asks first.
 
 Copying a Flowise flow also copies the child flows that its enabled **TRIGGER_FLOW** actions call, and points those actions at the new manual copies. A missing child flow is reported before anything is saved. One copy takes at most 64 flows, dependencies included. Copying sends no traffic and enables no trigger.
 
 ## The workspace
 
 - Toolbar: two split buttons (**▶ Run ▾** and **⏩ Run all ▾**, see [Run](#run)), one chip per actor (see [Multiple actors](#multiple-actors-lanes)) and **⚙ Options…** on the right (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; applied on OK).
-- Left sidebar: the **Flows** pane on top (**Filter flows…**; **Ctrl+Alt+P** opens a quick flow switcher anywhere in the tab; right-click for **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; double-click or F2 renames; drag to reorder), and below it the request list with **Run progress** and **+**. The pinned **⚙ Flow settings** row at the top of the request list holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels).
-- Right: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor; below them the tabs **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** and **Watch**.
+- Flow tabs (top): one tab per manual flow, as in Flowise. Click to open, double-click to rename, drag to reorder; right-click for **Rename…**, **Duplicate** (unsaved editor text included; runtime variables and session binding are not copied), **Add to group ▸** / **Remove from group**, **Analyze & apply rules…** and **Delete…**. Groups work as in Flowise (coloured label, collapse, **Add flow…**, **Duplicate group**, **Rename…**, **Ungroup**) and are saved in the project. The dot on a tab is the flow's last run in this session (green done, red failed, yellow running, gray not run/stopped). **Ctrl+Alt+P** anywhere in the tab opens a quick flow switcher. While a run is active you cannot switch to or edit another flow: the tab snaps back and the status line says why.
+- Left column (about 450 px): the request list on top, with **Run progress**; the pinned **⚙ Flow settings** row at its top holds the flow's shared rules and default variables (see [Shared rules and default variables](#shared-rules-and-default-variables)). Right-click a request for **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** and **Delete…**. Drag a row to reorder; double-click a name to rename inline (Enter or click away saves, Esc cancels). Below the list are the tabs **Variables** and **Rules** (the open tab is kept per flow); **If/Then** (badge = enabled rules; rules are edited on the same inline card page as Flowise, see [Conditions and errors](Flowise-Conditions-and-Errors)) and **Compare** are on the icon rail at the right edge. ⤢ maximizes them, ▾ or **Ctrl+Alt+D** collapses them, **«** hides the column, and ⧉ pops them out to a separate window (`Corestra · Manual · flow › Step n: name`; **Bring back** or closing the window docks them again). See [Workspace](Workspace).
+- Right, full height: the request editor and the response viewer, each with a view dropdown (Template / Rendered / Response, see [Rendered requests](#rendered-requests)); **Target…** above the request editor.
 - **Editor / Flow Log** toggle above the right side switches between editing and the run log; **Send via** sits at the right end of that strip, as in Flowise.
 
 ## Edit a request
@@ -110,10 +112,10 @@ The toolbar has two split buttons. **▶ Run** (orange) runs the selected reques
 
 | Button | What it does |
 | --- | --- |
-| ▶ **Run selected** | Runs only the selected request, even if disabled. Its **Conditions & Actions** do **not** run, so no surprise retries or child flows. Extraction still updates variables. |
-| \|▶ **Run from here** | Runs enabled steps from the selected one to the end with current variables. Conditions & Actions run. |
-| ▶\| **Run to here** | Runs enabled steps from the first request up to and including the selected one. Conditions & Actions run. |
-| ▶▶ **Run all** | Runs all enabled steps from the start with the current variables. Conditions & Actions run. |
+| ▶ **Run selected** | Runs only the selected request, even if disabled. Its **If/Then** rules do **not** run, so no surprise retries or child flows. Extraction still updates variables. |
+| \|▶ **Run from here** | Runs enabled steps from the selected one to the end with current variables. If/Then rules run. |
+| ▶\| **Run to here** | Runs enabled steps from the first request up to and including the selected one. If/Then rules run. |
+| ▶▶ **Run all** | Runs all enabled steps from the start with the current variables. If/Then rules run. |
 | ■ **Stop** (red) | Stops before the next send and closes a waiting prompt. A request already sent, or a login waiting on the network, cannot be recalled. |
 | **Render** | Sends the enabled requests before the selected one, then renders the selected one **without sending it** (see below). |
 | **Reset runtime…** (Run ▾) | Asks, then clears variables, session binding and progress for this manual flow. Templates and rules are kept. |
@@ -232,7 +234,7 @@ With one actor, a breakpoint is just a chance to edit variables before sending. 
 
 ### Compare actors and promote to Access Testing
 
-- The **Compare** tab shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
+- The **Compare** view (icon rail, right edge, while Manual Testing is shown) shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
 - **⚑n**: n values of the Reference actor (its variables and identifiers from its own responses) appear in the other actor's response. Values that were also in the other actor's request (just echoed) are gray.
 - Click a cell for the Reference ↔ actor detail: summary (status, size, time, field count), JSON diff per field (Changed / Same / Ignored; arrays matched by `id`/`uuid` when present), headers, leaked values and where they are, and whether the two requests' Authorization / session cookie / token parameter **differ or match**, to catch an actor that still carries another actor's session (false positive).
 - **Ignore rules…** (per project): built-in volatile fields (`*At`, timestamps, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) plus your own (JSON key, JSON path, header, body regex), with match counts. Ignored fields are still shown (struck through), they just do not count for grouping.
@@ -246,11 +248,11 @@ With one actor, a breakpoint is just a chance to edit variables before sending. 
 
 ### Watch on manual sends
 
-The **Watch** tab next to the response runs your [Watch](Watch) definitions around a manual request:
+The [Watch](Watch) view (icon rail, `Ctrl+Alt+W`) → **Console** runs your Watch definitions around a manual request:
 
-- Tick **Run Watch on manual sends** (off by default, not saved). The first enabled Watch whose scope matches probes BEFORE, the request is sent, then it probes AFTER.
+- Tick **Run on manual sends** (off by default, not saved). The first enabled Watch whose scope matches probes BEFORE, the request is sent, then it probes AFTER.
 - **Probe as**: the sending actor's own headers, or the headers of the latest request the owner actor sent to the same origin. So when Bob acts on Alice's data, the probe reads the state with Alice's rights.
-- Table Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL only comes from the expectation you wrote in the Watch. A probe error becomes a note and does not block the request.
+- Results appear in the Console with the source `Manual · <actor>`; PASS/FAIL only comes from the expectation you wrote in the Watch. A probe error becomes a note and does not block the request.
 - AFTER waits for the Watch's settle time, so Stop takes effect after the probe finishes.
 
 ## Inject rules after copying
@@ -268,9 +270,9 @@ When you copy from Flowise, safe inject rules become part of the request text:
 
 Transforms on VARIABLE values are kept in the placeholder when they can be expressed. Unrelated query text stays as it was.
 
-Regex replacements, interactive input, templates with complex transforms and other mutations that cannot be converted safely stay as **retained** rules in **Extract / Inject Rules**; so do the rules after them, to keep the order. A dialog lists them after the copy. Retained rules run **after** the template and can overwrite what you typed.
+Regex replacements, interactive input, templates with complex transforms and other mutations that cannot be converted safely stay as **retained** rules in the **Rules** tab; so do the rules after them, to keep the order. A dialog lists them after the copy. Retained rules run **after** the template and can overwrite what you typed.
 
-To pause retained rules, untick **Apply inject rules for this request** in **Extract / Inject Rules**; tick it again to run the rules whose **Enabled** is on. The checkbox does not change individual Enabled flags, does not stop inline templates, extractors or session injection, is saved per request in the manual flow (duplicate, export/import and reopen included), and is locked during a run. New requests and older projects default to applying inject rules. An unticked request also skips the flow's shared inject rules.
+To pause retained rules, untick **Apply inject rules for this request** in the **Rules** tab; tick it again to run the rules whose **Enabled** is on. The checkbox does not change individual Enabled flags, does not stop inline templates, extractors or session injection, is saved per request in the manual flow (duplicate, export/import and reopen included), and is locked during a run. New requests and older projects default to applying inject rules. An unticked request also skips the flow's shared inject rules.
 
 ## Shared rules and default variables
 
@@ -278,14 +280,14 @@ Select the pinned **⚙ Flow settings** row at the top of the request list to se
 
 ## Copy rules between requests
 
-In **Extract / Inject Rules**, select one or more rules and right-click > **Copy rule(s) to steps…** to copy them to other requests of the flow, or use **Ctrl+Alt+C** / **Ctrl+V** to copy and paste them as JSON through the clipboard (also on the request list: **Copy all rules of step** / **Paste rules**). The request editor is saved first. Details: [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard).
+In the **Rules** tab, select one or more rules and right-click > **Copy rule(s) to steps…** to copy them to other requests of the flow, or use **Ctrl+Alt+C** / **Ctrl+V** to copy and paste them as JSON through the clipboard (also on the request list: **Copy all rules of step** / **Paste rules**). The request editor is saved first. Details: [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard).
 
 ## Suggest extractors from a response
 
 Available in both Flowise and Manual Testing:
 
 1. Select a request with a response displayed (run it first in Manual Testing).
-2. In **Extract / Inject Rules**, click **Auto extract** (or right-click the extract table, **Auto-extract from response…**). Only the response is analysed; nothing is sent.
+2. In the **Rules** tab, click **Auto extract** (or right-click the extract table, **Auto-extract from response…**). Only the response is analysed; nothing is sent.
 3. The **Auto extract — response only** dialog lists cookies (one per `Set-Cookie`), headers, status code, JSON values and text body. Cache, CDN and browser-policy headers are hidden.
 4. Tick **Use** on the fields you want, check **Sample value**, rename the variable. **Select all** / **Clear selection** help.
 5. **Apply selected** creates normal extract rules for that request.

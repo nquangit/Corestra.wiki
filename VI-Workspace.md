@@ -10,26 +10,51 @@ Hướng dẫn ngắn về các thành phần giao diện dùng chung ở mọi 
 Gõ vài chữ để:
 
 - chuyển tới một tab, flow, Auth/Session profile hay trang cài đặt;
-- chạy nhanh: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Log.
+- chạy nhanh: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Watch / Open Global Retry / Open Log.
 
 Enter / → để mở, Esc để đóng. Phím tắt chỉ có hiệu lực khi tab Corestra đang hiện.
 
-## Drawer (panel trượt)
+## Thanh icon bên phải
+
+Dải icon rộng 36 px, màu nền panel của Burp đậm hơn một chút, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
+
+- **Nhóm trên**: view của tab đang mở (Flowise: **Target**, **If/Then**, **Trigger** của step đang chọn; Manual Testing: **If/Then**, **Compare**).
+- **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`), **Sessions** (icon chìa khoá, `Ctrl+Alt+U`, xem [Session Handler](VI-Session-Handler#thao-tác-nhanh-view-sessions-trên-rail)). Các mục này không phải tab. Phím đổi được trong Project > Hotkeys.
+- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon nằm trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
+- Số (pill trung tính) ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
+- View mở thành drawer từ mép phải: kéo mép trái (thanh grip, chỉ ở đó có con trỏ resize) để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
+- Esc hoặc bấm ra ngoài một view chưa ghim: nếu **không có gì chưa lưu** thì view **đóng hẳn** (icon không còn viền); nếu đang sửa dở (ví dụ trang sửa rule If/Then, Auth Provider chưa lưu) thì view được **cất tạm (stash)**, icon có viền cam.
+- Mỗi **loại** drawer giữ được một bản cất tạm cùng lúc: một Flow settings, một Auth Provider, một Auth Profile, một If/Then… có thể cùng chờ, mỗi bản một ô trên rail. Mở cùng loại cho bản ghi khác khi bản cũ còn sửa dở sẽ hỏi **Back to …** (quay lại) hay **Close it and open …** (đóng nó rồi mở cái mới).
+- Watch, Global Retry, Log, Sessions vẫn mở khi chuyển tab.
+
+## Drawer (panel bên phải)
 
 Auth Provider, Auth Profile, **⚙ Flow settings** của Flowise và các trình sửa trong Access Testing
-mở thành panel đè lên bên phải tab thay vì dialog:
+mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ rộng ngay, không có hiệu ứng trượt):
 
 - Đóng drawer (Close hoặc Esc) là **lưu**; **Ctrl+S** lưu ngay mà không đóng.
 - Bản ghi chưa hợp lệ (ví dụ Flow Contract còn lỗi) sẽ hỏi **Discard and close** hoặc
   **Keep editing**.
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
-- Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn.
+- Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn. Trang drawer đang ẩn lúc đổi theme Burp sẽ được vẽ lại theo theme mới khi mở.
+- Mỗi lúc chỉ một drawer trên màn hình. Drawer được cất tạm (ví dụ **⚙ Flow settings** còn sửa dở) hiện thành một icon tạm ở giữa
+  thanh icon bên phải; bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng bản ghi đó (ví dụ bấm lại
+  **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi bản ghi chỉ có một drawer.
 
-## Vùng chi tiết (Flowise, Manual Testing)
+## Cột trái và tab chi tiết (Flowise, Manual Testing)
 
-- **⤢** phóng to vùng tab Rules/Target/… ; **▾** thu gọn (Ctrl+Alt+D); double-click tên tab cũng
-  phóng to.
-- Nút **«** ở đầu danh sách step thu sidebar thành dải hẹp.
+- Cột trái (~450 px): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules**; Manual Testing
+  **Variables · Rules**; Target, If/Then, Trigger và Compare nằm trên thanh icon). Request |
+  response bên phải chiếm hết chiều cao.
+- **⤢** phóng to vùng tab (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`); **▾** thu gọn
+  (Ctrl+Alt+D); double-click tên tab cũng phóng to. Chế độ và divider được nhớ theo từng flow.
+- Nút **«** thu cả cột thành dải hẹp.
+- **⧉** đưa các tab chi tiết sang cửa sổ riêng (mỗi workspace một cửa sổ), ví dụ để trên màn hình
+  thứ hai. Cửa sổ đi theo step đang chọn; cột trái còn danh sách step và thanh **Bring back ·
+  Focus**. Đóng cửa sổ (X, Esc) hoặc **Bring back** là gắn lại như cũ. Vị trí cửa sổ được nhớ; màn
+  hình cũ không còn thì cửa sổ ra giữa màn hình của Burp.
+- Flowise: **Editor | ◉ Highlight** (Ctrl+Alt+I) cho thấy extract rule đọc và inject rule ghi ở
+  đâu; xem [Highlight view](VI-Flowise-Flows-and-Steps#highlight-view).
 - Request template trong Flowise chỉ xem: step mới lấy từ capture, **+ Add step → Paste raw
   request…** hoặc **From Proxy history…**.
 
@@ -44,8 +69,9 @@ mở thành panel đè lên bên phải tab thay vì dialog:
 
 ## Watch console
 
-Tab Watch → **Console**: **Snapshot baseline** lưu lần probe hiện tại, **Check now** (F5) probe
+View **Watch** (thanh icon, `Ctrl+Alt+W`) → **Console**: **Snapshot baseline** lưu lần probe hiện tại, **Check now** (F5) probe
 lại, **Poll** 5 s / 30 s / 1 min. So sánh **vs baseline**, **vs previous** hoặc **pick 2** điểm trên
 timeline (Ctrl+click điểm thứ hai). Bảng Observed keys hiện Baseline / Now / Δ / Expect / Result;
 khung diff (JSON/Raw) liệt kê mọi path đổi, **Watch this JSON path** biến một dòng diff thành
-observation. Probe dùng lại header của request sống gần nhất mà Watch thấy.
+observation. Probe dùng lại header của request sống gần nhất mà Watch thấy. Kết quả từ Manual
+Testing hiện ở đây với nguồn `Manual · <actor>`.

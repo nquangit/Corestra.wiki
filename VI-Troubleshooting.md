@@ -27,7 +27,7 @@ Các thông báo này vẫn được ghi vào log extension của Burp như trư
 | `Corestra retry [profile]:` | Global Retry | Retry rule đã làm gì: rule nào khớp, response có được thay hay không. |
 | `Corestra: Burp did not register hotkey ...` / `Corestra: could not register hotkey ...` | Phím tắt | Burp từ chối một phím tắt, thường do trùng phím tắt khác. |
 
-Lần chạy flow khởi động từ UI báo kết quả trong tab con **Execution** và **Flow Log** của Flowise, không ghi vào log của extension; lần chạy thất bại cũng được liệt kê trong tab **Errors** của Corestra. Muốn xem response gần nhất của một step mà không rời editor, chọn **Last run** phía trên response editor. Tóm tắt lỗi dài bị cắt trong panel; rê chuột lên để xem toàn bộ.
+Lần chạy flow khởi động từ UI báo kết quả trên toolbar Flowise (bấm trạng thái của lần chạy lỗi để chọn step lỗi), trên các dòng step và trong **Flow Log**, không ghi vào log của extension; lần chạy thất bại cũng được liệt kê trong tab **Errors** của Corestra. Muốn xem response gần nhất của một step mà không rời editor, chọn **Last run** phía trên response editor. Tóm tắt lỗi dài bị cắt trong panel; rê chuột lên để xem toàn bộ.
 
 ## Cài đặt, phím tắt và UI
 
@@ -51,7 +51,7 @@ Lần chạy flow khởi động từ UI báo kết quả trong tab con **Execut
 | Extractor không tìm thấy gì | Sai **Source side**, regex tìm sai phần, sai JSON selector | Dùng **Test extraction** / **Test regex** trên message đã capture. Với regex chọn BODY, HEADERS hoặc FULL_MESSAGE. Bấm **Ctrl+Space** trong **Selector** để chọn JSON path có thật. |
 | Header thành `Bearer Bearer ...` | Token đã chứa prefix và template lại thêm lần nữa | Bỏ prefix trong template, hoặc thêm transform `stripPrefix:Bearer ` khi extract. |
 | Không retry khi timeout | Condition kiểm tra HTTP status, nhưng timeout thì không có response | Dùng `FAILURE_TYPE IN TIMEOUT,CONNECTION_ERROR,CONNECTION_REFUSED,NO_RESPONSE,TRANSPORT_ERROR` hoặc `EXECUTION_FAILURE EQUALS true`. `RESPONSE_STATUS EQUALS 0` không bao giờ khớp. Kết hợp với condition 403/429 bằng **Match = ANY**. |
-| Retry hoặc sleep bị bỏ qua trong Manual Testing | **Run selected** không chạy Conditions & Actions | Dùng **Run from here** hoặc **Run all**. |
+| Retry hoặc sleep bị bỏ qua trong Manual Testing | **Run selected** không chạy rule If/Then | Dùng **Run from here** hoặc **Run all**. |
 | Flow dừng trước khi gửi dù có retry rule | Thiếu input bắt buộc, bị hủy và lỗi ràng buộc session làm dừng flow trước khi xét condition | Sửa input hoặc session; retry không vượt qua được các kiểm tra này. |
 | Flow vẫn lỗi sau khi retry | Hết giới hạn retry (0 tới 10, mặc định 1) | Log nêu HTTP status hoặc loại lỗi cuối cùng; kiểm tra endpoint có thật sự phục hồi không. |
 

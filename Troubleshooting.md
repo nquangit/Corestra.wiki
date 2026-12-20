@@ -27,7 +27,7 @@ The same messages still go to Burp's extension log, which also holds load failur
 | `Corestra retry [profile]:` | Global Retry | What a retry rule did: which rule matched, whether the response was replaced. |
 | `Corestra: Burp did not register hotkey ...` / `Corestra: could not register hotkey ...` | Hotkeys | Burp refused a hotkey, usually a clash with another shortcut. |
 
-Flow runs started from the UI report their result in the Flowise **Execution** sub-tab and **Flow Log**, not in the extension log; a failed run is also listed in the Corestra **Errors** tab. Use **Last run** above the response editor to see the last response of a step without leaving the editor. A long error summary is truncated in the panel; hover over it to see the complete text.
+Flow runs started from the UI report their result on the Flowise toolbar (click a failed run's status to select the failed step), on the step rows and in the **Flow Log**, not in the extension log; a failed run is also listed in the Corestra **Errors** tab. Use **Last run** above the response editor to see the last response of a step without leaving the editor. A long error summary is truncated in the panel; hover over it to see the complete text.
 
 ## Install, hotkeys and UI
 
@@ -51,7 +51,7 @@ Flow runs started from the UI report their result in the Flowise **Execution** s
 | Extractor finds nothing | Wrong **Source side**, regex searches the wrong part, wrong JSON selector | Use **Test extraction** / **Test regex** on the captured message. For regex choose BODY, HEADERS or FULL_MESSAGE. Press **Ctrl+Space** in **Selector** to pick a real JSON path. |
 | Header becomes `Bearer Bearer ...` | Token already contains the prefix and the template adds it again | Remove the prefix from the template, or add the `stripPrefix:Bearer ` transform on extraction. |
 | Retry on timeout never happens | Condition checks the HTTP status, but a timeout has no response | Use `FAILURE_TYPE IN TIMEOUT,CONNECTION_ERROR,CONNECTION_REFUSED,NO_RESPONSE,TRANSPORT_ERROR` or `EXECUTION_FAILURE EQUALS true`. `RESPONSE_STATUS EQUALS 0` never matches. Combine with a 403/429 condition using **Match = ANY**. |
-| Retry or sleep ignored in Manual Testing | **Run selected** does not run Conditions & Actions | Use **Run from here** or **Run all**. |
+| Retry or sleep ignored in Manual Testing | **Run selected** does not run If/Then rules | Use **Run from here** or **Run all**. |
 | Flow stops before sending despite a retry rule | Missing required input, cancellation and session-binding errors stop the flow before conditions are evaluated | Fix the input or session; retry cannot bypass these checks. |
 | Flow keeps failing after retries | Retry limit reached (0 to 10, default 1) | The log names the last HTTP status or failure type; check whether the endpoint really recovers. |
 

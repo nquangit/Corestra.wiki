@@ -118,9 +118,16 @@ These work while the Corestra tab (or the named area) has focus and are listed o
 | Action | Default | Where |
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Anywhere in the Corestra tab: go to a tab, flow, profile or settings page, or run an action |
-| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing rules/HTTP area |
-| **Save step notes** | `Ctrl+S` | Flowise Notes (also saved when focus leaves) |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing detail tabs (brings a popped-out window to the front) |
+| **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Flowise request/response editors |
+| **Save the open extract/inject rule editor** | `Ctrl+S` | Flowise Rules tab, inline rule editor page |
+| **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |
 | **Check now** | `F5` | Watch > Console |
+| **Show / hide the Watch view** | `Ctrl+Alt+W` | Anywhere in the Corestra tab (icon rail) |
+| **Show / hide the Global Retry view** | `Ctrl+Alt+G` | Anywhere in the Corestra tab (icon rail) |
+| **Show / hide the Log view** | `Ctrl+Alt+N` | Anywhere in the Corestra tab (icon rail) |
+| **Show / hide the Sessions view** | `Ctrl+Alt+U` | Anywhere in the Corestra tab (icon rail) |
+| **Hide / bring back the side drawer** | `Ctrl+Alt+B` | Anywhere in the Corestra tab (keeps the drawer's state) |
 | **Save the open editor** | `Ctrl+S` | Auth Provider / Auth Profile drawer |
 
 ### Change a hotkey
@@ -131,11 +138,11 @@ These work while the Corestra tab (or the named area) has focus and are listed o
 
 Format rules: one or more modifiers from `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd` (keys used inside the Corestra tab need `Ctrl`, `Alt` or `Meta` unless they are `F1`–`F24`), then exactly one key. Duplicates are allowed, so check that two actions you use in the same place do not share a key.
 
-If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Log](Log) tab (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
+If Burp itself refuses a combination (for example it clashes with another shortcut), Corestra writes `Corestra: Burp did not register hotkey ...` to the Corestra [Log](Log) view (area **Hotkeys**) and to Burp's extension **Errors** output. Pick another combination.
 
 ### Rule copy and paste keys
 
-Two fixed keys work on rule tables (Flowise **Rules**, Manual Testing **Extract / Inject Rules**, the **Header & rules** tab of Flow settings) and on the step list, only while one of them has focus:
+Two fixed keys work on rule tables (Flowise and Manual Testing **Rules**, the **Shared rules** page of Flow settings) and on the step list, only while one of them has focus:
 
 | Key | What it does |
 |---|---|

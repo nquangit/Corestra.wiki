@@ -2,7 +2,7 @@
 
 # Watch
 
-The **Watch** tab checks what a Repeater request really changed on the server. Before the request goes out, Corestra sends a read-only "probe" request (for example `GET /api/accounts`) and records some values; after the response arrives it probes again until the values stop changing, compares BEFORE with AFTER, and checks your expectations (for example "balance went down by exactly the amount plus a 1.1% fee"). Use it for business-logic tests: transfers, refunds, coupons, quotas, stock counts, anything where the HTTP response alone does not prove what happened.
+The **Watch** view (icon rail at Corestra's right edge, `Ctrl+Alt+W`) checks what a Repeater request really changed on the server. Before the request goes out, Corestra sends a read-only "probe" request (for example `GET /api/accounts`) and records some values; after the response arrives it probes again until the values stop changing, compares BEFORE with AFTER, and checks your expectations (for example "balance went down by exactly the amount plus a 1.1% fee"). Use it for business-logic tests: transfers, refunds, coupons, quotas, stock counts, anything where the HTTP response alone does not prove what happened.
 
 ## Before you start
 
@@ -84,7 +84,7 @@ The bank charges a 1.1% fee with a minimum of 5000, so account `1001` should go 
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    The Repeater item is highlighted green and the same result appears on the **History** tab of the Watch tab.
+    The Repeater item is highlighted green and the same result appears on the **History** tab of the Watch view.
 
 ## Check the probe before enabling
 
@@ -99,7 +99,7 @@ On **Definition → Probe** click **Test probe**. It sends the probe as currentl
 
 The **Console** tab probes whenever you want, without sending a Repeater request:
 
-- **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends.
+- **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends (results show the source `Manual · <actor>`; **Probe as** picks whose headers the probe inherits).
 - **Snapshot baseline** records the current values; **Check now** (`F5`, customizable) probes again; **Poll** repeats every 5 s, 30 s or 1 min (Off stops).
 - The **Timeline** shows every capture (baseline, changed, same, failed). Compare **vs baseline**, **vs previous** or **pick 2** (click a point, Ctrl+click the second).
 - **Observed keys** lists Baseline / Now / Δ / Expect / Result for your observations (**Changed** or **All** rows).
@@ -214,6 +214,27 @@ A placeholder that is not a request variable of this watch only gives a save war
 | **Stable captures needed** | 2 | 1-10 | Identical AFTER captures in a row to call it settled. 1 = take the first AFTER. |
 | **Settle max (ms, 0 = no re-capture)** | 6000 | 0-300000 | Stop re-probing after this long and report `settled=no`. |
 | **Downstream flow wait (ms)** | 60000 | 1000-600000 | When the request starts an Auto Trigger, max wait for its downstream steps before AFTER. |
+
+## Board, several accounts, Run and Transfers (v0.43–v0.44)
+
+The view has two modes at the top: **Board** (default once a watch exists) and **Configure** (one tab per watch over the editor; `+` new, double-click rename, drag to reorder, right-click Duplicate / Delete). With no watch it shows **+ New watch**.
+
+**Board.** One row per enabled watch. The left cell shows status, last run time and the triggering request (`POST /api/transfer (alice)`), **▶** Check now and **⟳** auto refresh (Off / 5 s / 30 s / 1 min, off by default, one watch at a time). Then one tile per observation, one line per account: the value after the last request and that request's own change (`▲ +3` / `▼ -50` / `=`), `➜` marking the sender, a sparkline per account, a green/red edge from the expectations and a short flash on change. A later poll that reads a different value adds `now X`. Above the tiles, chips show that request's parameters (request variables first, then query/body parameters; cookies left out).
+
+**Several accounts.** General › **Accounts** ticks up to 8 Auth Profiles. Each run probes once per account, in turn, with the session of the account's linked Session profile (enable it in Session Handler), like a fixed Manual Testing lane. The sender is recognised from `X-Corestra-User` or the session the Session Handler applied. Expectations get **Applies to**: All accounts / Triggering account / Other accounts.
+
+**Run and Transfers.** Click a Board row to open, under it, Console · **Run** · **Transfers** · History.
+- **Run**: the newest request (or the History row you pick): one line per account with before, after and Δ per observation.
+- **Transfers**: one line per request, newest first: time, request, sender, parameters, then a signed Δ per account and observation (`alice Δ balance_khr -10`, `bob Δ balance_usd +0.0024`). **Hide unchanged columns** is on by default; sort by any column; right-click **Copy all as CSV**.
+
+Corestra never converts currencies or decides whether a transfer was right. Read the parameters as "what was asked" and the Δ columns as "what each account actually lost or gained":
+
+| Request | Transfers row | What it shows |
+| --- | --- | --- |
+| alice → bob 10 KHR as USD | alice −10, bob +0.0024 USD | compare with your own rate: rounding loss? |
+| alice → bob 10 KHR | alice −10, carol +10 | money landed on the wrong account |
+| alice → bob 10 KHR | alice −20, bob +10 | double debit |
+| alice → bob 10 KHR | alice −10, bob +9.5 | a fee nobody asked for |
 
 ## Manage watches
 

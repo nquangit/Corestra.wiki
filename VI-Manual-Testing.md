@@ -14,20 +14,22 @@
 
 Chọn một cách:
 
-- **Từ flow Flowise:** trong **Flowise**, chuột phải vào tab của flow, chọn **Copy to Manual Testing** (lấy đúng tab bạn chuột phải, kể cả khi đang chọn tab khác). Hoặc trong **Manual Testing** chuột phải ngăn **Flows**, chọn **Copy from Flowise…** rồi chọn flow nguồn.
-- **Từ Proxy, Repeater hoặc Logger:** chọn một hoặc nhiều request, chuột phải **Corestra > Send to Manual Testing**, rồi chọn manual flow có sẵn hoặc **New manual flow…** (hỏi tên; mặc định `METHOD /path`).
+- **Từ flow Flowise:** trong **Flowise**, chuột phải vào tab của flow, chọn **Copy to Manual Testing** (lấy đúng tab bạn chuột phải, kể cả khi đang chọn tab khác). Hoặc trong **Manual Testing** bấm tab **+** > **Copy from Flowise…** rồi chọn flow nguồn.
+- **Cả một group Flowise:** tab **+** > **Copy Flowise group…**, hoặc trong Flowise chuột phải nhãn group > **Copy group to Manual Testing**. Mọi flow của group (kèm các flow chúng trigger, chép một lần) vào một group Manual Testing mới.
+- **Từ Proxy, Repeater hoặc Logger:** chọn một hoặc nhiều request, chuột phải **Corestra > Send to Manual Testing**, rồi chọn manual flow có sẵn hoặc **New manual flow…** (hỏi tên; mặc định `METHOD /path`). Khi chọn nhiều request, **One flow per request, in a new group…** tạo mỗi request một manual flow, tất cả trong một group mới do bạn đặt tên.
 - **Phím tắt:** **Ctrl+Alt+J** mở cùng danh sách chọn ngay tại con trỏ (manual flow đang mở đứng đầu, **New manual flow…** ở cuối; dùng phím mũi tên + Enter). Đổi phím ở **Project > Extension**, xem [Project Settings and Hotkeys](VI-Project-Settings-and-Hotkeys).
-- **Từ đầu:** chuột phải ngăn **Flows** (cả vùng trống) → **New flow…**, rồi **+** để thêm request.
+- **Từ đầu:** tab **+** > **New flow…** (khi chưa có flow nào, thẻ khởi đầu có cùng ba lựa chọn), rồi chuột phải danh sách request > **Add request**.
 
-Khi gửi nhiều request cùng lúc, mỗi request thành một step và Corestra tự phân tích, áp các extract/inject rule an toàn (kể cả giá trị từ request trước được dùng lại ở request sau). Xem lại trong **Extract / Inject Rules**. Với request thêm từng cái một, chuột phải flow trong ngăn **Flows** → **Analyze & apply rules…**; nếu rule mới có thể ghi đè hoặc trùng rule đang có, Corestra liệt kê và hỏi trước.
+Khi gửi nhiều request cùng lúc, mỗi request thành một step và Corestra tự phân tích, áp các extract/inject rule an toàn (kể cả giá trị từ request trước được dùng lại ở request sau). Xem lại trong tab **Rules**. Với request thêm từng cái một, chuột phải tab flow → **Analyze & apply rules…**; nếu rule mới có thể ghi đè hoặc trùng rule đang có, Corestra liệt kê và hỏi trước.
 
 Chép một flow Flowise cũng chép các child flow mà action **TRIGGER_FLOW** đang bật của nó gọi tới, và trỏ các action đó sang bản manual mới. Child flow bị thiếu được báo lỗi trước khi lưu. Mỗi lần chép tối đa 64 flow, tính cả dependency. Việc chép không gửi traffic và không bật trigger nào.
 
 ## Bố cục workspace
 
 - Toolbar: hai nút tách đôi (**▶ Run ▾** và **⏩ Run all ▾**, xem [Chạy](#chạy)), mỗi actor một chip (xem [Nhiều actor](#nhiều-actor-lanes)) và **⚙ Options…** ở góc phải (**Rule tool**, **Extra origins**, **Keep variables when changing session**, **Breakpoint opens on**; áp dụng khi bấm OK).
-- Sidebar trái: ngăn **Flows** ở trên (**Filter flows…**; **Ctrl+Alt+P** mở bộ chuyển flow nhanh ở bất kỳ đâu trong tab; chuột phải có **New flow…**, **Duplicate**, **Analyze & apply rules…**, **Move up/down** (Alt+↑/↓), **Delete**; nháy đúp hoặc F2 để đổi tên; kéo thả để sắp xếp), bên dưới là danh sách request với **Run progress** và **+**. Dòng **⚙ Flow settings** ghim ở đầu danh sách request chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ).
-- Bên phải: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request; bên dưới là các tab **Variables**, **Extract / Inject Rules**, **Conditions & Actions**, **Compare** và **Watch**.
+- Tab flow (phía trên): mỗi manual flow một tab, giống Flowise. Bấm để mở, nháy đúp để đổi tên, kéo để sắp xếp; chuột phải có **Rename…**, **Duplicate** (gồm cả nội dung editor chưa lưu; biến runtime và session binding không được copy), **Add to group ▸** / **Remove from group**, **Analyze & apply rules…** và **Delete…**. Group dùng như Flowise (nhãn màu, thu gọn, **Add flow…**, **Duplicate group**, **Rename…**, **Ungroup**), lưu trong project. Chấm trên tab là kết quả lần chạy gần nhất trong phiên (xanh lá xong, đỏ lỗi, vàng đang chạy, xám chưa chạy/đã dừng). **Ctrl+Alt+P** ở bất kỳ đâu trong tab mở bộ chuyển flow nhanh. Khi đang chạy, không chuyển hay sửa flow khác được: tab tự quay lại và thanh trạng thái báo lý do.
+- Cột trái (khoảng 450 px): danh sách request ở trên, có **Run progress**; dòng **⚙ Flow settings** ghim ở đầu danh sách chứa rule dùng chung và biến mặc định của flow (xem [Rule dùng chung và biến mặc định](#rule-dùng-chung-và-biến-mặc-định)). Chuột phải một request để có **Add request**, **Rename…**, **Duplicate**, **Enable/Disable**, **Toggle breakpoint**, **Promote to Access Testing…** và **Delete…**. Kéo dòng để đổi thứ tự; nháy đúp vào tên để đổi tên trực tiếp (Enter hoặc bấm ra ngoài để lưu, Esc để huỷ). Bên dưới danh sách là các tab **Variables** và **Rules** (tab đang mở được nhớ theo flow); **If/Then** (badge = số rule đang bật; sửa rule trên cùng trang thẻ inline như Flowise, xem [Condition và lỗi](VI-Flowise-Conditions-and-Errors)) và **Compare** nằm trên thanh icon ở mép phải. ⤢ phóng to, ▾ hoặc **Ctrl+Alt+D** thu gọn, **«** ẩn cả cột, ⧉ đưa các tab ra cửa sổ riêng (`Corestra · Manual · flow › Step n: tên`; **Bring back** hoặc đóng cửa sổ để gắn lại). Xem [Workspace](VI-Workspace).
+- Bên phải, hết chiều cao: editor request và vùng xem response, mỗi bên có dropdown chọn nội dung (Template / Rendered / Response, xem [Request đã render](#request-đã-render)); nút **Target…** phía trên editor request.
 - Nút chuyển **Editor / Flow Log** phía trên vùng bên phải để chuyển giữa chế độ sửa và log chạy; **Send via** nằm ở đầu phải dải này, giống Flowise.
 
 ## Sửa request
@@ -110,10 +112,10 @@ Toolbar có hai nút tách đôi. **▶ Run** (cam) chạy request đang chọn;
 
 | Nút | Hành vi |
 | --- | --- |
-| ▶ **Run selected** | Chỉ chạy request đang chọn, kể cả khi nó đang tắt. **Conditions & Actions** của nó **không** chạy, nên không có retry hay child flow bất ngờ. Extract vẫn cập nhật biến. |
-| \|▶ **Run from here** | Chạy các step đang bật từ step đang chọn tới cuối, dùng biến hiện có. Conditions & Actions có chạy. |
-| ▶\| **Run to here** | Chạy các step đang bật từ request đầu tới request đang chọn, gửi cả request đang chọn. Conditions & Actions có chạy. |
-| ▶▶ **Run all** | Chạy mọi step đang bật từ đầu, dùng biến hiện có. Conditions & Actions có chạy. |
+| ▶ **Run selected** | Chỉ chạy request đang chọn, kể cả khi nó đang tắt. rule **If/Then** của nó **không** chạy, nên không có retry hay child flow bất ngờ. Extract vẫn cập nhật biến. |
+| \|▶ **Run from here** | Chạy các step đang bật từ step đang chọn tới cuối, dùng biến hiện có. Rule If/Then có chạy. |
+| ▶\| **Run to here** | Chạy các step đang bật từ request đầu tới request đang chọn, gửi cả request đang chọn. Rule If/Then có chạy. |
+| ▶▶ **Run all** | Chạy mọi step đang bật từ đầu, dùng biến hiện có. Rule If/Then có chạy. |
 | ■ **Stop** (đỏ) | Dừng trước lần gửi tiếp theo và đóng prompt đang chờ. Request đã gửi hoặc login đang chờ network thì không thu hồi được. |
 | **Render** | Gửi các request đang bật trước request đang chọn, rồi render request đang chọn **mà không gửi** (xem bên dưới). |
 | **Reset runtime…** (Run ▾) | Hỏi trước, rồi xoá biến, session binding và tiến trình của manual flow này. Template và rule được giữ. |
@@ -232,7 +234,7 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 
 ### So sánh actor và đưa sang Access Testing
 
-- Tab **Compare** hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
+- View **Compare** (thanh icon mép phải, khi đang ở Manual Testing) hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
 - **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị cũng có trong request của actor kia (chỉ là echo) hiện màu xám.
 - Bấm một ô để xem chi tiết cặp Reference ↔ actor đó: tóm tắt (status, kích thước, thời gian, số field), diff JSON theo field (Changed / Same / Ignored; mảng ghép theo `id`/`uuid` nếu có), header, các giá trị bị lộ và vị trí, và Authorization / cookie session / token param của hai request **khác nhau hay giống nhau**, để bắt trường hợp actor vẫn mang session của actor khác (dương tính giả).
 - **Ignore rules…** (theo project): các field hay thay đổi có sẵn (`*At`, timestamp, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) và rule của bạn (JSON key, JSON path, header, regex body), kèm số lần khớp. Field bị bỏ qua vẫn hiện (gạch ngang), chỉ không tính khi xếp nhóm.
@@ -246,11 +248,11 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 
 ### Watch khi gửi request Manual
 
-Tab **Watch** cạnh response chạy các [Watch](VI-Watch) đã định nghĩa quanh request Manual:
+View [Watch](VI-Watch) (thanh icon, `Ctrl+Alt+W`) → **Console** chạy các Watch đã định nghĩa quanh request Manual:
 
-- Tick **Run Watch on manual sends** (mặc định tắt, không lưu). Watch bật đầu tiên có scope khớp sẽ probe BEFORE, gửi request, rồi probe AFTER.
+- Tick **Run on manual sends** (mặc định tắt, không lưu). Watch bật đầu tiên có scope khớp sẽ probe BEFORE, gửi request, rồi probe AFTER.
 - **Probe as**: dùng header của chính actor đang gửi, hoặc header của request gần nhất mà actor chủ (owner) đã gửi tới cùng origin. Nhờ vậy khi Bob thao tác trên dữ liệu của Alice, probe đọc trạng thái bằng quyền của Alice.
-- Bảng Actor / Key / Before / After / Δ / Expectation / Result; PASS/FAIL chỉ đến từ expectation bạn viết trong Watch. Lỗi probe thành ghi chú, không chặn request.
+- Kết quả hiện trong Console với nguồn `Manual · <actor>`; PASS/FAIL chỉ đến từ expectation bạn viết trong Watch. Lỗi probe thành ghi chú, không chặn request.
 - AFTER chờ thời gian settle của Watch, nên Stop có hiệu lực sau khi probe xong.
 
 ## Inject rule sau khi chép
@@ -268,9 +270,9 @@ Khi chép từ Flowise, các inject rule an toàn trở thành một phần nộ
 
 Transform của giá trị VARIABLE được giữ trong placeholder khi biểu diễn được. Phần query không liên quan giữ nguyên.
 
-Regex replacement, interactive input, template có transform phức tạp và các thay đổi khác không chuyển an toàn được sẽ ở lại dưới dạng rule **retained** trong **Extract / Inject Rules**; các rule phía sau chúng cũng vậy, để giữ đúng thứ tự. Một hộp thoại liệt kê chúng sau khi chép. Retained rule chạy **sau** template và có thể ghi đè nội dung bạn gõ.
+Regex replacement, interactive input, template có transform phức tạp và các thay đổi khác không chuyển an toàn được sẽ ở lại dưới dạng rule **retained** trong tab **Rules**; các rule phía sau chúng cũng vậy, để giữ đúng thứ tự. Một hộp thoại liệt kê chúng sau khi chép. Retained rule chạy **sau** template và có thể ghi đè nội dung bạn gõ.
 
-Muốn tạm ngưng retained rule, bỏ tick **Apply inject rules for this request** trong **Extract / Inject Rules**; tick lại để chạy các rule có **Enabled** đang bật. Checkbox không đổi Enabled của từng rule, không dừng template inline, extractor hay session injection, được lưu theo từng request trong manual flow (giữ khi duplicate, export/import và mở lại project), và bị khoá trong lúc chạy. Request mới và project cũ mặc định áp dụng inject rule. Request đã bỏ tick cũng bỏ qua inject rule dùng chung của flow.
+Muốn tạm ngưng retained rule, bỏ tick **Apply inject rules for this request** trong tab **Rules**; tick lại để chạy các rule có **Enabled** đang bật. Checkbox không đổi Enabled của từng rule, không dừng template inline, extractor hay session injection, được lưu theo từng request trong manual flow (giữ khi duplicate, export/import và mở lại project), và bị khoá trong lúc chạy. Request mới và project cũ mặc định áp dụng inject rule. Request đã bỏ tick cũng bỏ qua inject rule dùng chung của flow.
 
 ## Rule dùng chung và biến mặc định
 
@@ -278,14 +280,14 @@ Chọn dòng **⚙ Flow settings** ghim ở đầu danh sách request để đ�
 
 ## Copy rule giữa các request
 
-Trong **Extract / Inject Rules**, chọn một hoặc nhiều rule rồi chuột phải > **Copy rule(s) to steps…** để copy sang các request khác của flow, hoặc dùng **Ctrl+Alt+C** / **Ctrl+V** để copy và paste dưới dạng JSON qua clipboard (trên danh sách request cũng có **Copy all rules of step** / **Paste rules**). Nội dung request editor được lưu trước khi copy. Chi tiết: [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard).
+Trong tab **Rules**, chọn một hoặc nhiều rule rồi chuột phải > **Copy rule(s) to steps…** để copy sang các request khác của flow, hoặc dùng **Ctrl+Alt+C** / **Ctrl+V** để copy và paste dưới dạng JSON qua clipboard (trên danh sách request cũng có **Copy all rules of step** / **Paste rules**). Nội dung request editor được lưu trước khi copy. Chi tiết: [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard).
 
 ## Gợi ý extractor từ response
 
 Có trong cả Flowise và Manual Testing:
 
 1. Chọn request đang hiển thị response (trong Manual Testing, chạy nó trước).
-2. Trong **Extract / Inject Rules**, bấm **Auto extract** (hoặc chuột phải bảng extract, **Auto-extract from response…**). Chỉ response được phân tích; không gửi gì.
+2. Trong tab **Rules**, bấm **Auto extract** (hoặc chuột phải bảng extract, **Auto-extract from response…**). Chỉ response được phân tích; không gửi gì.
 3. Hộp thoại **Auto extract — response only** liệt kê cookie (mỗi `Set-Cookie` một dòng), header, status code, giá trị JSON và body text. Header về cache, CDN và chính sách trình duyệt bị ẩn.
 4. Tick **Use** ở các field cần lấy, xem **Sample value**, đổi tên biến. **Select all** / **Clear selection** giúp chọn nhanh.
 5. **Apply selected** tạo các extract rule bình thường cho request đó.

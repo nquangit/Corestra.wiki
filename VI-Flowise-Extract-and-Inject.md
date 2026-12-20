@@ -7,8 +7,13 @@ Extract rule đọc một giá trị từ request hoặc response của step và
 ## Trước khi bắt đầu
 
 - Đã có flow với request và response được capture; xem [Flow và Step](VI-Flowise-Flows-and-Steps).
-- Rule nằm ở sub-tab **Rules** của step đang chọn: **Extract Rules** bên trái, **Inject Rules** bên phải.
-- Mỗi rule là một dòng hai tầng: rule làm gì (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) và, chữ nhỏ hơn, tên, phía hoặc nguồn giá trị, transform, cách ghi. Rule đang tắt bắt đầu bằng "Off ·". Tick ô (hoặc Space) để bật/tắt ngay trên dòng. **▸ Details** dưới danh sách hiện mọi trường của rule đang chọn.
+- Rule nằm ở tab **Rules** của step đang chọn (cột trái): **Inject Rules** ở trên **Extract Rules**.
+- Mỗi rule một dòng: checkbox · rule làm gì (`AccessToken ← JSON pointer:/AccessToken`, `Header Authorization = Bearer {{auth.AccessToken}}`) · pill kết quả lần chạy gần nhất (giá trị extract/inject, `no match`, `missing x`). Hover dòng để xem mọi trường (tên, phía hoặc nguồn giá trị, transform, cách ghi). Tick ô (hoặc Space) để bật/tắt ngay trên dòng. Rule chung từ **⚙ Flow settings** nằm dưới **⚙ From flow settings** (pill `flow`; `overridden` khi rule của step thay thế).
+- Chuyển editor sang **◉ Highlight** (**Ctrl+Alt+I**) để thấy mỗi rule đọc/ghi ở đâu trong message; xem [Highlight view](VI-Flowise-Flows-and-Steps#highlight-view).
+
+## Trang sửa rule
+
+Thêm hoặc sửa rule (double-click, Enter) mở rule thành một trang ngay trong tab **Rules**, không phải dialog, nên request và response vẫn hiện. Đầu trang là **← Rules · Extract rule** (hoặc **Inject rule**) với **Cancel** và **Save** (**Ctrl+S**). Lỗi hiện ngay trên trang; **Suggest from editor selection** đọc vùng chọn của editor lúc bạn bấm. Rời trang khi còn thay đổi chưa lưu (**← Rules**, Cancel, Esc, đổi step, flow hoặc tab chi tiết) sẽ hỏi **Save**, **Discard** hoặc **Keep editing**. Nếu rule hoặc step đã bị xoá trong lúc sửa, trang báo lại và có **Save as new rule**. Rule của **⚙ Flow settings** và của Manual Testing vẫn mở bằng dialog.
 
 ## Giá trị đi qua flow như thế nào
 
@@ -27,14 +32,14 @@ Biến là các key phẳng như `token`, `auth.accessToken`, `data.accountId`. 
 
 1. Chọn step nhận (hoặc gửi) giá trị.
 2. Chuột phải bảng **Extract Rules** > **Add extract rule**. Double-click hoặc Enter để sửa; Delete để xoá; chuột phải còn có **Duplicate**.
-3. Điền dialog **Extract Rule**:
+3. Điền trang extract rule:
    - **Name:** và **Enabled**.
    - **Source side:** `REQUEST` hoặc `RESPONSE`. **Type:** loại extractor (bảng dưới).
    - **Selector:** tên header/cookie, JSON selector hoặc regex, tuỳ loại.
    - **Target variable:** key để lưu, ví dụ `accessToken`.
    - **Transforms:** tuỳ chọn, mỗi dòng một phép; xem [Giá trị và Transform](VI-Flowise-Values-and-Transforms).
 4. Bấm nút test (**Test regex**, **Test / Preview JSON** hoặc **Test extraction**). Nút này chạy ngoài luồng UI trên response đang hiển thị hoặc đã lưu và request đã lưu, rồi hiện giá trị lấy được hoặc lỗi cụ thể. Không gửi gì.
-5. Bấm **OK**.
+5. Bấm **Save**.
 
 Phím tắt copy trên bảng Extract Rules: **Ctrl+C** (chuột phải **Copy placeholder**) copy `{{targetVariable}}`; **Ctrl+Shift+C** (**Copy selector**) copy selector.
 
@@ -58,7 +63,7 @@ Phím tắt copy trên bảng Extract Rules: **Ctrl+C** (chuột phải **Copy p
   - `FULL_MESSAGE`: start line, header, dòng trống và body.
   Áp dụng cho cả hai phía: rule REQUEST với `FULL_MESSAGE` đọc được method, path, query, mọi header và body.
 - **Capture group:** `0` trả về toàn bộ match; `1` trở lên trả về group tương ứng.
-- **Suggest from editor selection**: trước khi mở dialog, bôi chọn đúng giá trị trong response editor (hoặc request editor). Chọn type `REGEX` rồi bấm nút. Corestra lấy source side theo editor, chọn `HEADERS`, `BODY` hoặc `FULL_MESSAGE` theo vị trí vùng chọn, viết regex với group `1` và kiểm tra trên đúng phần văn bản mà rule sẽ tìm khi chạy. Nếu cả hai editor đều có vùng chọn, response được ưu tiên.
+- **Suggest from editor selection**: bôi chọn đúng giá trị trong response editor (hoặc request editor). Chọn type `REGEX` rồi bấm nút. Corestra lấy source side theo editor, chọn `HEADERS`, `BODY` hoặc `FULL_MESSAGE` theo vị trí vùng chọn, viết regex với group `1` và kiểm tra trên đúng phần văn bản mà rule sẽ tìm khi chạy. Nếu cả hai editor đều có vùng chọn, response được ưu tiên.
 
 Ví dụ (body response chứa `"csrf":"x9F2kq"`):
 
@@ -111,13 +116,13 @@ Mọi nơi chọn giá trị từ JSON đều dùng cùng một bộ chọn: ext
 
 1. Chọn step cần mang giá trị.
 2. Chuột phải bảng **Inject Rules** > **Add inject rule**.
-3. Điền dialog **Inject Rule**:
+3. Điền trang inject rule:
    - **Name:** và **Enabled**.
    - **Target:** nơi ghi (bảng dưới). **Selector:** tên header, cookie, parameter, field, JSON path hoặc regex.
    - **Value source:** `VARIABLE`, `STATIC`, `TEMPLATE` hoặc `INTERACTIVE`. **Write:** cách ghi.
    - **Variable key:** (VARIABLE và TEMPLATE) dropdown sửa được, liệt kê các key đã biết; **Value template:** hoặc **Static value:** cho các nguồn khác.
    - **Transforms:** tuỳ chọn, áp lên giá trị cuối cùng.
-4. Bấm **OK**.
+4. Bấm **Save**.
 
 ### Các target inject
 
@@ -162,7 +167,7 @@ Dùng `OVERWRITE` khi request bắt buộc phải mang giá trị mới.
 
 ## Copy rule sang step khác hoặc qua clipboard
 
-Có ở cả hai bảng rule: **Rules** của Flowise và **Extract / Inject Rules** của Manual Testing. Chọn nhiều rule bằng Ctrl+click hoặc Shift+click; **Edit** vẫn chỉ mở một rule, **Delete** xoá mọi rule đang chọn.
+Có ở cả hai bảng rule: **Rules** của Flowise và **Rules** của Manual Testing. Chọn nhiều rule bằng Ctrl+click hoặc Shift+click; **Edit** vẫn chỉ mở một rule, **Delete** xoá mọi rule đang chọn.
 
 **Copy sang các step khác trong flow**
 
@@ -189,15 +194,15 @@ Bản copy có ID mới và giữ trạng thái bật/tắt của rule gốc; n�
 | Mẫu key | Nguồn cung cấp |
 | --- | --- |
 | Tên bạn tự extract (`token`, `transferId`) | Extractor ở step trước trong cùng lần chạy. |
-| `credentials.*` | Auth Profile chọn trong **Run Context…**, input của Auto Trigger, hoặc actor mà Auth Provider đang chạy flow cho. |
+| `credentials.*` | Auth Profile chọn ở **Context ▾** trên toolbar, input của Auto Trigger, hoặc actor mà Auth Provider đang chạy flow cho. |
 | `auth.*`, `auth.header.*`, `auth.cookie.*` | Auth state đã lưu của Auth Profile đó (biến, header, cookie). |
 | `data.*` | Data Profile được chọn. |
 | `scenario.*`, `env.*` | Access Testing, khi flow chạy làm setup, target hoặc teardown; xem [Access Testing nâng cao](VI-Access-Testing-Advanced). |
-| Key khác | **Run Context… > Custom variables (key=value)**. |
+| Key khác | **Context ▾ > Custom variables…** (mỗi dòng một `key=value`). |
 
-Dropdown **Variable key:** nhóm các key đã biết từ extractor đang bật ở step trước, credentials và state của Auth Profile, và Data Profile. Chọn key lấy từ profile chỉ lưu key (`credentials.username`), không lưu profile, nên cùng flow dùng được cho Alice, Bob hay Admin. **Preview:** che credentials, token, header và cookie. Bạn cũng có thể gõ key tuỳ ý; dòng gợi ý bên dưới cho biết phải cung cấp key đó ở đâu.
+Dropdown **Variable key:** nhóm các key đã biết từ extractor đang bật ở step trước, credentials và state của Auth Profile, và Data Profile. Chọn key lấy từ profile chỉ lưu key (`credentials.username`), không lưu profile, nên cùng flow dùng được cho Alice, Bob hay Admin. **Preview:** hiện nguyên giá trị đã lưu (kể cả credentials, token, header và cookie). Bạn cũng có thể gõ key tuỳ ý; dòng gợi ý bên dưới cho biết phải cung cấp key đó ở đâu.
 
-**Save value to profile…** (với key `credentials.*` hoặc `data.*` mới) cho phép chọn hoặc tạo profile và lưu giá trị vào đó sau khi xác nhận. Bấm **OK** ở rule không bao giờ tự sửa profile.
+**Save value to profile…** (với key `credentials.*` hoặc `data.*` mới) cho phép chọn hoặc tạo profile và lưu giá trị vào đó sau khi xác nhận. Lưu rule không bao giờ tự sửa profile.
 
 Khi thiếu giá trị: trong **Run Flow** thông thường, rule có biến bị thiếu được bỏ qua và request giữ giá trị đã capture (có ghi diagnostic). Flow của Auth Provider, Auto Trigger và các đường "bắt buộc" khác thì dừng request, nên token cũ đã capture không bao giờ bị gửi nhầm.
 

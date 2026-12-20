@@ -45,15 +45,20 @@ Các tab xuất hiện theo thứ tự sau:
 
 | Tab | Làm gì ở đây | Đọc thêm |
 |---|---|---|
-| **Flowise** | Dựng và chạy flow HTTP nhiều bước: step, extract/inject rule, condition và action, auto-trigger rule, aggregation. | [Flowise: Flow và Step](VI-Flowise-Flows-and-Steps) |
+| **Flowise** | Dựng và chạy flow HTTP nhiều bước: step, extract/inject rule, rule If/Then, auto-trigger rule, aggregation; Highlight view và cửa sổ chi tiết pop-out. | [Flowise: Flow và Step](VI-Flowise-Flows-and-Steps) |
 | **Manual Testing** | Sửa các request template độc lập có placeholder `{{variable}}` và chạy thủ công với session đã chọn. | [Manual Testing](VI-Manual-Testing) |
 | **Authentication** | **Auth Providers** (cách login, refresh, validate và inject) và **Auth Profiles** (các actor: Alice, Bob, Admin, Anonymous). | [Authentication](VI-Authentication) |
 | **Session Handler** | Session profile cho toàn project: inject auth vào traffic Burp theo scope, xác thực lại theo lịch hoặc khi mất session. | [Session Handler](VI-Session-Handler) |
 | **Access Testing** | Các tab con **Data Profiles**, **Templates**, **Flow Targets**, **Evaluation Profiles**, **Matrix**, **Results**, **Guide**: dựng và chạy matrix kiểm thử phân quyền. | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
-| **Watch** | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
-| **Global Retry** | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
-| **Log** | Lỗi, cảnh báo và những gì Corestra đã làm lúc chạy (có trace id và mức debug), chỉ giữ trong bộ nhớ. | [Log](VI-Log) |
 | **Project** | Thông tin project, HTTP send mode, import/export, cài đặt extension và phím tắt, theo dõi scheduler, dọn dữ liệu. | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
+
+Thanh icon rộng 36 px ở mép phải Corestra, có ở mọi tab, mở các view phụ thành drawer (Flowise còn đặt Target, If/Then, Trigger của step đang chọn ở đây; Manual Testing đặt If/Then và Compare) (xem [Workspace](VI-Workspace#thanh-icon-bên-phải)):
+
+| View | Làm gì ở đây | Đọc thêm |
+|---|---|---|
+| **Watch** (`Ctrl+Alt+W`) | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
+| **Global Retry** (`Ctrl+Alt+G`) | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
+| **Log** (`Ctrl+Alt+N`) | Lỗi, cảnh báo và những gì Corestra đã làm lúc chạy (có trace id và mức debug), chỉ giữ trong bộ nhớ. | [Log](VI-Log) |
 
 Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
 
@@ -84,19 +89,19 @@ Ví dụ: `app.example.com` có `POST /api/login` trả về `{"token":"..."}` v
 2. Chọn cả hai request (login trước), chuột phải, chọn **Corestra > Add to Corestra Flow > New Flowise flow…** và đặt tên flow `Login + me`. Hoặc chọn chúng rồi bấm **Ctrl+Alt+F**, chọn **New Flowise flow…** trong hộp chọn.
    - Khi thêm nhiều request một lúc, Corestra đối chiếu giá trị giữa chúng và có thể tự tạo cặp extract/inject. Hộp thoại tóm tắt cho biết đã áp dụng gì. Nếu đã có, chuyển sang bước 6 và chỉ cần kiểm tra lại rule.
 3. Mở **Corestra > Flowise**, chọn tab flow `Login + me` rồi bấm vào step `POST /api/login`.
-4. Mở tab con **Rules**. Trong **Extract Rules**, chuột phải vào bảng và chọn **Add extract rule**. Điền:
+4. Mở tab **Rules** (cột trái, dưới danh sách step). Trong **Extract Rules**, chuột phải vào danh sách và chọn **Add extract rule**. Điền:
    - **Name:** `token`
    - **Source side:** `RESPONSE`, **Type:** `JSON_PATH`
    - **Selector:** `token` (bấm **Ctrl+Space** để chọn từ response đã capture)
    - **Target variable:** `accessToken`
-   - Bấm **Test extraction** để thử trên response đã capture, rồi bấm **OK**.
+   - Bấm **Test extraction** để thử trên response đã capture, rồi bấm **Save** (rule mở thành một trang ngay trong tab Rules).
 5. Bấm vào step `GET /api/me`. Trong **Inject Rules**, chuột phải và chọn **Add inject rule**:
    - **Name:** `bearer`
    - **Target:** `REQUEST_HEADER`, **Selector:** `Authorization`
    - **Value source:** `TEMPLATE`, **Value template:** `Bearer {{accessToken}}`
-   - Bấm **OK**.
-6. Mở tab con **Execution** và bấm **► Run Flow**. Corestra gửi login, extract `accessToken`, inject vào `/api/me` rồi gửi.
-7. Xem lần chạy trong **Flow Log** và kết quả từng step: `/api/me` giờ phải trả 200 với user đã đăng nhập.
+   - Bấm **Save**.
+6. Bấm **▶ Run flow** trên toolbar Flowise. Corestra gửi login, extract `accessToken`, inject vào `/api/me` rồi gửi.
+7. Xem lần chạy trong **Flow Log** và trên các dòng step (status code, thời gian); **◉ Highlight** (Ctrl+Alt+I) cho thấy token được đọc và ghi ở đâu: `/api/me` giờ phải trả 200 với user đã đăng nhập.
 
 Tiếp theo: dùng flow này làm login flow của một Auth Provider để mọi actor dùng lại ([Authentication](VI-Authentication)), hoặc gắn vào traffic thật ([Session Handler](VI-Session-Handler), [Auto Trigger](VI-Auto-Trigger)).
 

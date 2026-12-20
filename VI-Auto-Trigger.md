@@ -24,22 +24,22 @@ Mỗi request live có context riêng biệt. Các payload Scanner chạy song s
 ## Bật trigger
 
 1. Trong **Flowise**, chọn step mà request live sẽ thay thế.
-2. Mở sub-tab **Auto Trigger Flow**.
-3. Tick **Enable auto-trigger for this step**.
-4. Ở **Source tools:** tick các tool được phép kích hoạt: **Proxy**, **Repeater**, **Scanner**, **Intruder**, **Target**, **Logger**, **Extensions / Extender**.
-5. Ở **When triggered, execute:** chọn:
+2. Mở view **Trigger** của step trên thanh icon. Form hiện sẵn; đầu view ghi **Auto trigger On/Off** kèm một dòng tóm tắt và pill cảnh báo (ví dụ *Matches every request from the selected tools* khi chưa có match rule).
+3. Tick **Enable auto-trigger for this step**. Step chưa có match rule thì Corestra thêm rule **Method**, **Host**, **Path** chính xác từ request của step (toast báo số rule).
+4. Ở mục **When**, phần **Tools**, tick các tool được phép kích hoạt: **Proxy**, **Repeater**, **Scanner**, **Intruder**, **Target**, **Logger**, **Extensions**.
+5. Ở mục **What runs** chọn:
    - **Up to this step**: chỉ prerequisite và request live.
-   - **Up to step:** một step phía sau (downstream dừng ở đó).
+   - **Up to step…** một step phía sau (downstream dừng ở đó).
    - **Full flow**: chạy cả mọi step sau request live.
-6. Tuỳ chọn: chọn input **Auth Profile:** và **Data Profile:**, rồi **Check inputs…** (xem bên dưới).
-7. Xem lại **Match rules:** (mục tiếp theo). Thiết lập được lưu ngay khi thay đổi; step hiện badge **Trigger**.
+6. Tuỳ chọn, ở mục **As whom**: chọn input **Auth Profile:** và **Data Profile:**, rồi **Check inputs…** (xem bên dưới).
+7. Xem lại match rule (mục tiếp theo). Thiết lập được lưu ngay khi thay đổi; step hiện badge **Trigger**.
 8. Gửi một request khớp từ tool đã chọn và kiểm tra **Flow Log** (bật **All flows (incl. child flows)**) để thấy các lượt prerequisite và downstream.
 
-Step được capture đã có sẵn một trigger đang tắt với hai match rule: Host và Path của request đã capture.
+Step được capture đã có sẵn một trigger đang tắt với match rule Method, Host và Path chính xác của request đã capture (hiện là `Host is app.example.com`, `Path is /api/transfer`). **↻ From request** thêm rule nào còn thiếu.
 
 ## Match rule
 
-Chuột phải bảng **Match rules:** > **Add match rule** (double-click để sửa, **Duplicate**, Delete để xoá). Trong dialog, **Match on:** một phần của request:
+Chuột phải danh sách match rule > **Add match rule** (double-click để sửa; **Duplicate**, **Remove** (Delete), **Clear all**). Rule mở trong một thẻ ngay dưới danh sách: **Apply** (Enter) hoặc **Cancel** (Esc). **Match on:** một phần của request:
 
 | Match on | Đọc | Ghi chú |
 | --- | --- | --- |
@@ -58,11 +58,11 @@ Chuột phải bảng **Match rules:** > **Add match rule** (double-click để 
 - **Pattern (regex):** là regex Java, tìm ở bất kỳ vị trí nào trong giá trị; neo giá trị chính xác bằng `^...$`. Regex sai bị từ chối ngay trong editor.
 - **NOT (match when this does not match)** đảo rule, ví dụ `NOT Path ~ ^/logout`.
 - **Ignore case** làm regex không phân biệt hoa/thường.
-- Kết hợp bằng **All rules must match** (mặc định) hoặc **Any rule matches**. Không có rule nào thì mọi request từ các tool đã chọn đều khớp.
+- **Requests must match:** **All rules** (mặc định) hoặc **Any rule**. Không có rule nào thì mọi request từ các tool đã chọn đều khớp (đầu view có cảnh báo).
 
 ## Cung cấp input từ profile
 
-Bộ chọn **Auth Profile:** và **Data Profile:** trong tab **Auto Trigger Flow** là nguồn biến tuỳ chọn, chỉ dành cho trigger này:
+Bộ chọn **Auth Profile:** và **Data Profile:** trong mục **As whom** của view **Trigger** là nguồn biến tuỳ chọn, chỉ dành cho trigger này:
 
 | Lựa chọn | Cung cấp |
 | --- | --- |
@@ -87,7 +87,7 @@ Những gì làm request live bị dừng:
 
 Nếu Scanner đang fuzz `accountId` trong khi step khớp inject `data.accountId`, injection sẽ ghi đè mọi payload.
 
-1. Trong **Auto Trigger Flow**, bấm **Target inject rules…** (dialog **Auto-trigger target inject rules**).
+1. Trong view **Trigger**, bấm **Target inject rules…** (dialog **Auto-trigger target inject rules**).
 2. Bỏ tick **Apply on live target** cho rule `accountId`; giữ tick các rule token và processor ID.
 3. Xác nhận.
 
@@ -98,8 +98,8 @@ Thay đổi này chỉ áp cho request live của trigger này. Rule đã lưu v
 Khi request Repeater mang `X-User: user-x`, Session Handler chọn Session Profile X cho nó, nhưng các step đã lưu của flow không có header đó. Để mọi step dùng X:
 
 1. Cấu hình Session Profile X và Y (liên kết với Auth Profile, scope theo header) và chạy authentication một lần; xem [Session Handler](VI-Session-Handler) và [Chọn session](VI-Choosing-a-Session).
-2. Trong **Auto Trigger Flow**, tick **Use session from triggering request for the entire execution**.
-3. Để trống **Extra session origins (comma-separated):** trừ khi các step gọi tới origin khác. Nhập origin chính xác (scheme, host, port), ví dụ `https://api.example.test, https://files.example.test:8443`, rồi nhấn **Enter**. Không wildcard, không path, không thông tin đăng nhập.
+2. Trong view **Trigger** (mục **As whom**), tick **Use the session of the triggering request for the whole run**.
+3. Để trống mục **Where** trừ khi các step gọi tới origin khác. Nhập origin chính xác (scheme, host, port), ví dụ `https://api.example.test, https://files.example.test:8443`, rồi nhấn **Enter**. Không wildcard, không path, không thông tin đăng nhập.
 4. Gửi từ Repeater với `X-User: user-x`; lần chạy sau với `user-y` sẽ dùng Y. Child flow chạy bởi `TRIGGER_FLOW` thừa hưởng ràng buộc.
 
 Hành vi:
@@ -113,7 +113,7 @@ Hành vi:
 
 ## Kích hoạt từ extension khác
 
-1. Tick **Extensions / Extender** trong **Source tools:** (thêm **Scanner** nếu Burp báo traffic của extension đó là Scanner).
+1. Tick **Extensions** trong **Tools** (thêm **Scanner** nếu Burp báo traffic của extension đó là Scanner).
 2. Giữ match rule cụ thể. Với target JSON `POST`, thêm **Method** `^POST$`, vì các tool như Param Miner gửi biến thể với method và body khác.
 3. Khi có ràng buộc session, injection rule của Session Handler phải cho phép tool `EXTENSIONS`.
 
@@ -121,7 +121,7 @@ Burp chỉ báo loại tool `EXTENSIONS`, không cho biết extension nào, nên
 
 ## Hiện response của prerequisite và downstream trong response live
 
-Ở sub-tab **Aggregation**, đặt **Final step:** là **Triggered step (relative)**, chọn **Mode:**, và tick **Include this step's response in aggregation result** trên từng step muốn hiện. Khi đó body response live mà Burp hiển thị được thay bằng các response đã chọn theo thứ tự step. Nếu downstream có đóng góp, Burp chờ chúng (tối đa 60 giây); khi timeout hoặc lỗi, một dòng `[Corestra] ...` được nối vào phần đã hoàn tất. Xem [Flow và Step](VI-Flowise-Flows-and-Steps).
+Trong view **Trigger** của step, mục **Live response**, tick **Add the output of these steps to the live response**, chọn **Raw responses**, **Summaries** hoặc **Extracted variables** (có thể giới hạn **Variables**), rồi tick các step cần gộp; danh sách chỉ gồm các step mà trigger này chạy ("k of N steps included"; lần bật đầu tick tất cả). Mỗi trigger có thiết lập riêng, nên nhiều trigger trong một flow có thể tổng hợp khác nhau. Khi đó body response live mà Burp hiển thị được thay bằng các response đã chọn theo thứ tự step. Nếu có step downstream được chọn, Burp chờ chúng (tối đa 60 giây); khi timeout hoặc lỗi, một dòng `[Corestra] ...` được nối vào phần đã hoàn tất. Xem [Flow và Step](VI-Flowise-Flows-and-Steps).
 
 ## Ví dụ: scan step 3 của flow 4 step
 
@@ -134,12 +134,12 @@ Flow `Transfer - Create` trên `app.example.com`:
 4. GET  /api/transfer/last kiểm tra kết quả của step 3
 ```
 
-1. Chọn step 3 > **Auto Trigger Flow** > **Enable auto-trigger for this step**.
-2. **Source tools:** chỉ **Repeater** và **Scanner**.
-3. **When triggered, execute:** **Full flow** (step 4 cần response của step 3).
+1. Chọn step 3 > view **Trigger** > **Enable auto-trigger for this step** (thêm `Method is POST`, `Host is app.example.com`, `Path is /api/transfer`).
+2. **Tools:** chỉ **Repeater** và **Scanner**.
+3. **What runs:** **Full flow** (step 4 cần response của step 3).
 4. **Auth Profile:** Alice; **Data Profile:** Account A (chỉ vì step 3 dùng `data.accountId`).
 5. **Check inputs…**: mọi biến đều có nguồn; `processorId` hiện extractor của nó là nguồn.
-6. Match rule: **Method** `^POST$` và **Path** `^/api/transfer$`.
+6. Match rule: giữ các rule đã sinh.
 7. **Target inject rules…**: bỏ tick `accountId` để giữ payload của Scanner.
 8. Gửi step 3 sang Repeater và bấm gửi; sau đó chạy active scan trên nó.
 
@@ -148,8 +148,8 @@ Output `token` của step 1 dùng được ở các step sau dưới tên `token
 ## Giới hạn và lưu ý
 
 - Mỗi request live chỉ một trigger: step khớp đầu tiên trong flow đang bật đầu tiên sẽ thắng. Viết match rule cụ thể khi nhiều flow cùng theo dõi một host.
-- Match rule mặc định khi capture dùng host và path đã quote, tìm ở bất kỳ vị trí nào, nên `/api/users` cũng khớp `/api/users/5`. Neo bằng `^...$` nếu cần khớp chính xác.
-- Bỏ tick mọi ô **Source tools:** nghĩa là trigger không bao giờ chạy. **Extensions / Extender** luôn phải tick tường minh.
+- Rule được sinh tự động khớp chính xác (`^\Q…\E$`), nên `/api/users` không khớp `/api/users/5`. Sửa rule Path (ví dụ `^/api/users(/|$)`) nếu cần khớp rộng hơn.
+- Bỏ mọi chip **Tools** nghĩa là trigger không bao giờ chạy. **Extensions** luôn phải tick tường minh.
 - Condition/action rule của step khớp không chạy trên request live, và Corestra không bao giờ gửi lại request live; lỗi kết nối của nó do Burp xử lý. Prerequisite và downstream thì được retry. Muốn retry traffic live, xem [Global Retry](VI-Global-Retry).
 - Khi một prerequisite có action retry, các lượt prerequisite của flow đó được chạy tuần tự: payload khác chờ trong lúc Sleep và retry. Việc này làm scan chậm hơn nhưng tránh dồn request vào endpoint đang bị rate limit.
 - Lỗi xảy ra trước request live sẽ drop nó (Burp có thể hiện request bị huỷ hoặc response rỗng). Prerequisite đã gửi không được hoàn tác. Sau request live, lỗi chỉ dừng các step downstream.

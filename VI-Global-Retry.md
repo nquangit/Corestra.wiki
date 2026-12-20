@@ -2,7 +2,7 @@
 
 # Global Retry
 
-Tab **Global Retry** xử lý rate limit và chặn trên live traffic của Burp (Proxy, Repeater, Intruder, Scanner). Với mỗi response, nó quyết định: **retry** (chờ, gửi lại, đưa response mới cho công cụ Burp), **stop** (giao nguyên response và đánh dấu), hoặc không làm gì. Dùng khi target trả 429/503 lúc tải cao, hoặc khi bạn muốn trang chặn của WAF được đánh dấu rõ thay vì lẫn vào kết quả.
+View **Global Retry** (thanh icon ở mép phải Corestra, `Ctrl+Alt+G`) xử lý rate limit và chặn trên live traffic của Burp (Proxy, Repeater, Intruder, Scanner). Với mỗi response, nó quyết định: **retry** (chờ, gửi lại, đưa response mới cho công cụ Burp), **stop** (giao nguyên response và đánh dấu), hoặc không làm gì. Dùng khi target trả 429/503 lúc tải cao, hoặc khi bạn muốn trang chặn của WAF được đánh dấu rõ thay vì lẫn vào kết quả.
 
 ## Trước khi bắt đầu
 
@@ -13,7 +13,7 @@ Tab **Global Retry** xử lý rate limit và chặn trên live traffic của Bur
 ## Cách nó quyết định
 
 ```text
-Profile (request nào)              thử từ trên xuống; profile đầu tiên đang bật và bao phủ request được dùng
+Profile (request nào)              thử từ trái sang phải; profile đầu tiên đang bật và bao phủ request được dùng
  └─ Rule (làm gì)                  thử từ trên xuống trên mỗi response; rule khớp đầu tiên quyết định
      └─ Điều kiện                  cùng số Group = AND, khác Group = OR
 ```
@@ -27,15 +27,15 @@ Profile (request nào)              thử từ trên xuống; profile đầu ti�
 
 `api.example.com` trả `429` kèm `Retry-After` khi duyệt nhanh, đứng sau Cloudflare, và `/api/v2/orders` thỉnh thoảng trả `502`.
 
-1. Mở **Global Retry**. Danh sách **Profiles (first match wins)** đã có profile `Default` (Proxy, Repeater và Intruder, trong scope, retry 429/503).
-2. Chuột phải danh sách, chọn **Add profile**. Chọn profile đó và mở tab **Scope & limits**:
+1. Mở **Global Retry**. Các profile là **dải tab** phía trên form, theo thứ tự ưu tiên (tab trái nhất được thử trước); chấm xanh = profile bật, chấm xám = tắt. Đã có sẵn profile `Default` (Proxy, Repeater và Intruder, trong scope, retry 429/503). Chưa có profile nào thì view hiện thẻ **No retry profiles** với nút **+ New profile**.
+2. Bấm tab **+** để tạo profile (double-click tab để đổi tên tại chỗ: Enter lưu, Esc huỷ; chuột phải tab có Rename, Duplicate, Move left / right, Delete…, Clear all…). Mở tab **Scope & limits**:
    - **Name:** `API`, tick **Profile enabled**.
    - **Tools:** tick **PROXY**, **REPEATER**, **INTRUDER** (để tắt **SCANNER**, xem phần giới hạn).
    - Tick **Only requests in Burp's target scope**.
    - **Host regex:** `api\.example\.com` (khớp toàn bộ, không phân biệt hoa thường).
    - **Path regex:** để trống. **Methods:** để trống.
    - Phần chờ: **Max retries:** `3`, **Max total wait (s):** `60`, **Base delay (ms):** `1000`, **Max per wait (ms):** `30000`, **Multiplier:** `2`. Giữ tick **Honor Retry-After header (when the rule has no fixed delay)** và **Host cooldown: hold other requests to a host while it is being retried**.
-3. Chuột phải profile `API`, chọn **Move up** cho tới khi nó nằm trên `Default`. Profile cụ thể phải đặt trên profile bắt tất cả.
+3. Kéo tab `API` sang bên trái `Default` (hoặc chuột phải > **Move left**). Profile cụ thể phải đứng trước profile bắt tất cả.
 4. Mở tab **Rules**. Profile đã có `Rate limited (429/503)`. Bấm **Add preset...** và thêm theo thứ tự (rule mới được chèn dưới rule đang chọn):
    1. **Cloudflare challenge (stop)**
    2. **Cloudflare WAF block (stop)**

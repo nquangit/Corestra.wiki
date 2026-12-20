@@ -118,9 +118,16 @@ Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang đ�
 | Thao tác | Mặc định | Ở đâu |
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Mọi chỗ trong tab Corestra: chuyển tới tab, flow, profile, trang cài đặt hoặc chạy một thao tác |
-| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Vùng rules/HTTP của Flowise và Manual Testing |
-| **Save step notes** | `Ctrl+S` | Notes của Flowise (cũng tự lưu khi rời focus) |
+| **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Tab chi tiết của Flowise và Manual Testing (đưa cửa sổ pop-out lên trước) |
+| **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Editor request/response của Flowise |
+| **Save the open extract/inject rule editor** | `Ctrl+S` | Trang sửa rule trong tab Rules của Flowise |
+| **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |
 | **Check now** | `F5` | Watch > Console |
+| **Show / hide the Watch view** | `Ctrl+Alt+W` | Mọi chỗ trong tab Corestra (thanh icon) |
+| **Show / hide the Global Retry view** | `Ctrl+Alt+G` | Mọi chỗ trong tab Corestra (thanh icon) |
+| **Show / hide the Log view** | `Ctrl+Alt+N` | Mọi chỗ trong tab Corestra (thanh icon) |
+| **Show / hide the Sessions view** | `Ctrl+Alt+U` | Mọi chỗ trong tab Corestra (thanh icon) |
+| **Hide / bring back the side drawer** | `Ctrl+Alt+B` | Mọi chỗ trong tab Corestra (giữ nguyên trạng thái drawer) |
 | **Save the open editor** | `Ctrl+S` | Drawer Auth Provider / Auth Profile |
 
 ### Đổi phím tắt
@@ -131,11 +138,11 @@ Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang đ�
 
 Quy tắc định dạng: một hoặc nhiều modifier trong `Ctrl`, `Alt`, `Shift`, `Meta`, `Cmd` (phím dùng trong tab Corestra cần `Ctrl`, `Alt` hoặc `Meta` trừ khi là `F1`–`F24`), sau đó đúng một phím. Cho phép trùng phím, nên tự kiểm tra hai thao tác dùng cùng chỗ không bị trùng.
 
-Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào tab [Log](VI-Log) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
+Nếu chính Burp từ chối một tổ hợp (ví dụ trùng phím tắt khác), Corestra ghi `Corestra: Burp did not register hotkey ...` vào view [Log](VI-Log) của Corestra (area **Hotkeys**) và vào output **Errors** của extension trong Burp. Hãy chọn tổ hợp khác.
 
 ### Phím copy và paste rule
 
-Hai phím cố định dùng trên bảng rule (**Rules** của Flowise, **Extract / Inject Rules** của Manual Testing, tab **Header & rules** của Flow settings) và trên danh sách step, chỉ khi một trong các vùng đó đang được focus:
+Hai phím cố định dùng trên bảng rule (**Rules** của Flowise và Manual Testing, trang **Shared rules** của Flow settings) và trên danh sách step, chỉ khi một trong các vùng đó đang được focus:
 
 | Phím | Tác dụng |
 |---|---|

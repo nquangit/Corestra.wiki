@@ -2,7 +2,7 @@
 
 # Global Retry
 
-The **Global Retry** tab handles rate limits and blocks on live Burp traffic (Proxy, Repeater, Intruder, Scanner). For every response it decides: **retry** (wait, resend, give the Burp tool the new response), **stop** (deliver the response as is and mark it), or do nothing. Use it when a target throws 429/503 under load, or when you want WAF block pages flagged instead of silently mixed into your results.
+The **Global Retry** view (icon rail at Corestra's right edge, `Ctrl+Alt+G`) handles rate limits and blocks on live Burp traffic (Proxy, Repeater, Intruder, Scanner). For every response it decides: **retry** (wait, resend, give the Burp tool the new response), **stop** (deliver the response as is and mark it), or do nothing. Use it when a target throws 429/503 under load, or when you want WAF block pages flagged instead of silently mixed into your results.
 
 ## Before you start
 
@@ -13,7 +13,7 @@ The **Global Retry** tab handles rate limits and blocks on live Burp traffic (Pr
 ## How it decides
 
 ```text
-Profiles (which requests)          tried top to bottom; the first enabled profile that covers the request is used
+Profiles (which requests)          tried left to right; the first enabled profile that covers the request is used
  └─ Rules (what to do)             tried top to bottom on every response; the first match decides
      └─ Conditions                 same Group number = AND, different groups = OR
 ```
@@ -27,15 +27,15 @@ Profiles (which requests)          tried top to bottom; the first enabled profil
 
 `api.example.com` returns `429` with `Retry-After` when you browse fast, sits behind Cloudflare, and `/api/v2/orders` sometimes returns `502`.
 
-1. Open **Global Retry**. The list **Profiles (first match wins)** already has a `Default` profile (Proxy, Repeater and Intruder, in scope, retry 429/503).
-2. Right-click the list and choose **Add profile**. Select it and open the **Scope & limits** tab:
+1. Open **Global Retry**. The profiles are a **tab strip** above the form, in priority order (leftmost is tried first); the dot is green when the profile is enabled, grey when off. It already has a `Default` profile (Proxy, Repeater and Intruder, in scope, retry 429/503). With no profile at all the view shows a **No retry profiles** card with **+ New profile**.
+2. Click the **+** tab to add a profile (double-click a tab to rename it inline: Enter saves, Esc cancels; right-click a tab for Rename, Duplicate, Move left / right, Delete…, Clear all…). Open the **Scope & limits** tab:
    - **Name:** `API`, tick **Profile enabled**.
    - **Tools:** tick **PROXY**, **REPEATER**, **INTRUDER** (leave **SCANNER** off, see limits).
    - Tick **Only requests in Burp's target scope**.
    - **Host regex:** `api\.example\.com` (full match, case-insensitive).
    - **Path regex:** leave blank. **Methods:** leave blank.
    - Waiting: **Max retries:** `3`, **Max total wait (s):** `60`, **Base delay (ms):** `1000`, **Max per wait (ms):** `30000`, **Multiplier:** `2`. Keep **Honor Retry-After header (when the rule has no fixed delay)** and **Host cooldown: hold other requests to a host while it is being retried** ticked.
-3. Right-click the `API` profile and choose **Move up** until it is above `Default`. Specific profiles must be above catch-all ones.
+3. Drag the `API` tab left of `Default` (or right-click it > **Move left**). Specific profiles must come before catch-all ones.
 4. Open the **Rules** tab. The profile already has `Rate limited (429/503)`. Click **Add preset...** and add, in this order (each new rule goes below the selected one):
    1. **Cloudflare challenge (stop)**
    2. **Cloudflare WAF block (stop)**

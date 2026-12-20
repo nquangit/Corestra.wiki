@@ -2,7 +2,7 @@
 
 # Watch
 
-Tab **Watch** kiểm tra xem một request Repeater thực sự đã thay đổi gì trên server. Trước khi request được gửi, Corestra gửi một request "probe" chỉ đọc (ví dụ `GET /api/accounts`) và ghi lại một số giá trị; sau khi có response, nó probe lại cho tới khi giá trị ngừng thay đổi, so sánh BEFORE với AFTER và kiểm tra các expectation bạn đặt (ví dụ "số dư giảm đúng bằng số tiền chuyển cộng phí 1,1%"). Dùng cho test business logic: chuyển tiền, hoàn tiền, coupon, quota, tồn kho, bất cứ chỗ nào mà chỉ nhìn response HTTP không chứng minh được điều gì đã xảy ra.
+View **Watch** (thanh icon ở mép phải Corestra, `Ctrl+Alt+W`) kiểm tra xem một request Repeater thực sự đã thay đổi gì trên server. Trước khi request được gửi, Corestra gửi một request "probe" chỉ đọc (ví dụ `GET /api/accounts`) và ghi lại một số giá trị; sau khi có response, nó probe lại cho tới khi giá trị ngừng thay đổi, so sánh BEFORE với AFTER và kiểm tra các expectation bạn đặt (ví dụ "số dư giảm đúng bằng số tiền chuyển cộng phí 1,1%"). Dùng cho test business logic: chuyển tiền, hoàn tiền, coupon, quota, tồn kho, bất cứ chỗ nào mà chỉ nhìn response HTTP không chứng minh được điều gì đã xảy ra.
 
 ## Trước khi bắt đầu
 
@@ -84,7 +84,7 @@ Ngân hàng thu phí 1,1%, tối thiểu 5000, nên tài khoản `1001` phải g
     X-Corestra-Watch-2: balance[2002] 80,000 -> 80,000 d=0 [UNCHANGED: '80,000'] OK
     ```
 
-    Item trong Repeater được tô xanh lá và kết quả xuất hiện ở tab **History** của tab Watch.
+    Item trong Repeater được tô xanh lá và kết quả xuất hiện ở tab **History** của view Watch.
 
 ## Kiểm tra probe trước khi bật
 
@@ -99,7 +99,7 @@ Ngân hàng thu phí 1,1%, tối thiểu 5000, nên tài khoản `1001` phải g
 
 Tab **Console** cho probe bất cứ lúc nào, không cần gửi request Repeater:
 
-- **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing.
+- **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing (kết quả có nguồn `Manual · <actor>`; **Probe as** chọn header mà probe kế thừa).
 - **Snapshot baseline** lưu giá trị hiện tại; **Check now** (`F5`, đổi được) probe lại; **Poll** lặp mỗi 5 s, 30 s hoặc 1 min (Off để dừng).
 - **Timeline** hiện mọi lần capture (baseline, changed, same, failed). So sánh **vs baseline**, **vs previous** hoặc **pick 2** (bấm một điểm, Ctrl+click điểm thứ hai).
 - **Observed keys** liệt kê Baseline / Now / Δ / Expect / Result của các observation (lọc **Changed** hoặc **All**).
@@ -214,6 +214,27 @@ Placeholder không phải request variable của watch này chỉ cho cảnh bá
 | **Stable captures needed** | 2 | 1-10 | Số lần capture AFTER giống hệt liên tiếp để coi là ổn định. 1 = lấy AFTER đầu tiên. |
 | **Settle max (ms, 0 = no re-capture)** | 6000 | 0-300000 | Ngừng probe lại sau khoảng này và báo `settled=no`. |
 | **Downstream flow wait (ms)** | 60000 | 1000-600000 | Khi request kích hoạt Auto Trigger, thời gian tối đa chờ các bước downstream trước khi chụp AFTER. |
+
+## Board, nhiều account, Run và Transfers (v0.43–v0.44)
+
+Phía trên view có hai chế độ: **Board** (mặc định khi đã có watch) và **Configure** (mỗi watch một tab trên trình sửa; `+` tạo mới, double-click đổi tên, kéo để đổi thứ tự, chuột phải Duplicate / Delete). Chưa có watch: nút **+ New watch**.
+
+**Board.** Mỗi watch đang bật là một dòng. Ô trái: trạng thái, giờ chạy gần nhất, request kích hoạt (`POST /api/transfer (alice)`), **▶** Check now và **⟳** tự probe (Off / 5 s / 30 s / 1 min, mặc định Off, mỗi lúc một watch). Tiếp theo là một ô cho mỗi observation, mỗi account một dòng: giá trị sau request gần nhất và thay đổi before→after của chính request đó (`▲ +3` / `▼ -50` / `=`), `➜` = người gửi, sparkline theo từng account, viền xanh/đỏ theo expectation, nháy nhẹ khi đổi. Lần poll sau đọc ra giá trị khác thì thêm `now X`. Phía trên các ô là chip tham số của request (request variables trước, rồi tham số query/body; bỏ cookie).
+
+**Nhiều account.** General › **Accounts**: tick tối đa 8 Auth Profile. Mỗi lần chạy probe lần lượt từng account bằng session của Session profile liên kết (bật nó trong Session Handler), giống lane FIXED của Manual Testing. Người gửi được nhận ra qua `X-Corestra-User` hoặc session Session Handler đã áp. Expectation có **Applies to**: All accounts / Triggering account / Other accounts.
+
+**Run và Transfers.** Bấm một dòng Board để mở bên dưới: Console · **Run** · **Transfers** · History.
+- **Run**: request mới nhất (hoặc dòng History bạn chọn): mỗi account một dòng với before, after, Δ của từng observation.
+- **Transfers**: mỗi request một dòng, mới nhất trên cùng: giờ, request, người gửi, tham số, rồi cột Δ có dấu cho từng account × observation (`alice Δ balance_khr -10`, `bob Δ balance_usd +0.0024`). **Hide unchanged columns** bật sẵn; bấm tiêu đề để sắp xếp; chuột phải **Copy all as CSV**.
+
+Corestra không tự quy đổi tiền tệ hay tự kết luận đúng/sai. Đọc tham số là "yêu cầu gì", cột Δ là "thực tế mỗi account mất/nhận bao nhiêu":
+
+| Request | Dòng Transfers | Ý nghĩa |
+| --- | --- | --- |
+| alice → bob 10 KHR đổi sang USD | alice −10, bob +0.0024 USD | so với tỷ giá của bạn: có mất lẻ không? |
+| alice → bob 10 KHR | alice −10, carol +10 | tiền vào nhầm account |
+| alice → bob 10 KHR | alice −20, bob +10 | trừ hai lần |
+| alice → bob 10 KHR | alice −10, bob +9.5 | phí không ai yêu cầu |
 
 ## Quản lý watch
 

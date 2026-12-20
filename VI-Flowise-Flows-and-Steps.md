@@ -16,9 +16,13 @@ Mở **Corestra > Flowise**.
 | Khu vực | Nội dung |
 | --- | --- |
 | Tab flow (phía trên) | Mỗi flow một tab, có thể xếp vào [nhóm flow](#nhóm-flow-trên-dải-tab) có màu. **+** (tooltip "Add new flow") tạo flow; chuột phải tab để mở menu flow. |
-| Danh sách step (bên trái) | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó là các request của flow theo thứ tự chạy, có checkbox bật/tắt, badge và trạng thái. |
-| Nút chuyển **Editor / Flow Log** | **Editor** hiện request và response của step đang chọn: mặc định là **Template** / **Saved** đã lưu, hoặc **Last sent** / **Last run** lấy từ Flow Log (xem [Last sent và Last run](#xem-request-gửi-gần-nhất-và-response-lần-chạy-gần-nhất)); **Flow Log** hiện mọi request/response thực tế đã gửi/nhận. **Send via** nằm bên phải dải này. |
-| Các sub-tab chi tiết (phía dưới) | **Rules**, **Conditions & Actions**, **Execution**, **Auto Trigger Flow**, **Aggregation**, **Notes**, áp dụng cho step (hoặc flow) đang chọn. |
+| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
+| Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó mỗi step một dòng theo thứ tự chạy: checkbox bật/tắt, số thứ tự, method, tên, status code và thời gian của lần chạy gần nhất, badge. |
+| Cột trái, phía dưới | Tab **Rules** của step đang chọn (xem [Chi tiết của step](#chi-tiết-của-step)). ⧉ đưa nó ra cửa sổ riêng. |
+| Thanh icon (mép phải) | **Target**, **If/Then** và **Trigger** của step đang chọn, mỗi view có badge số (xem [Chi tiết của step](#chi-tiết-của-step)). |
+| Bên phải, hết chiều cao | **Editor** hiện request và response của step đang chọn: mặc định là **Template** / **Saved** đã lưu, hoặc **Last sent** / **Last run** lấy từ Flow Log (xem [Last sent và Last run](#xem-request-gửi-gần-nhất-và-response-lần-chạy-gần-nhất)); **Editor \| ◉ Highlight** cho thấy rule đọc/ghi ở đâu (xem [Highlight view](#highlight-view)). **Flow Log** hiện mọi request/response thực tế đã gửi/nhận. |
+
+Cột trái rộng khoảng 450 px; kéo divider để đổi, **«** ẩn cả cột. ⤢ phóng to vùng tab chi tiết (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`), ▾ hoặc **Ctrl+Alt+D** thu gọn; chế độ và divider được nhớ theo từng flow. Xem [Workspace](VI-Workspace).
 
 ## Tạo flow
 
@@ -61,18 +65,17 @@ Capture từ hai request trở lên cùng lúc thì Corestra còn tự correlate
 | Cách gửi | Chuột phải > **Send via** (xem bên dưới). |
 | Access Testing | Chuột phải > **Convert Step to Access Template**, **Add Step as Matrix Target**, **Suggest Setup from This Step**. Xem [Tổng quan Access Testing](VI-Access-Testing-Overview). |
 
-Badge trên dòng step:
+Dòng step (một dòng):
 
-| Badge | Ý nghĩa |
+| Phần | Ý nghĩa |
 | --- | --- |
-| Method + host/path | Request đã lưu. |
-| HTTP status (bên phải tên) | Status của response đã lưu (lúc capture). |
-| **E** n / **I** n / **C** n | Số extract rule, inject rule và condition/action rule. |
-| **Std** / **Proxy** | Request này ghi đè send mode của Project. |
-| **Trigger** | Step đang bật Auto Trigger. |
-| **Agg** | Response của step được đưa vào aggregation của flow. |
+| Số, method, tên | Vị trí, method của request và tên step. Hover để xem endpoint, số rule và ghi chú của step; chuột phải > **Clear note** xoá ghi chú. |
+| Trạng thái (bên phải) | Status code và thời gian của lần chạy gần nhất trong phiên; cập nhật trực tiếp khi đang chạy (đang chạy / xong / lỗi). |
+| **E**n / **I**n | Số extract rule và inject rule. |
+| **⑂ If** | Step có rule If/Then; bấm để mở view **If/Then**. |
+| **⚡** | Step đang bật Auto Trigger. |
 
-## Quản lý flow
+## Quản lý flow## Quản lý flow
 
 Chuột phải một tab flow:
 
@@ -117,25 +120,27 @@ Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó 
 
 ## Flow settings: rule dùng chung và biến mặc định
 
-Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Chọn dòng này thì khu vực editor của step được thay bằng ba tab. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
+Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Bấm dòng này thì Flow settings mở thành drawer với các trang **Shared rules**, **Default variables**, **Target** và **Flow**. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
 
-Tab **Header & rules**:
+Trang **Shared rules**:
 
 - **Inject rule dùng chung** chạy trên mọi step, *trước* inject rule riêng của step. Nếu step có rule riêng đang bật cùng target và selector (tên header không phân biệt hoa thường) thì rule của step được dùng, rule chung bị bỏ qua ở step đó. Ví dụ: `User-Agent: MyApp/5.2` cho cả flow, hoặc `Authorization: Bearer {{auth.accessToken}}` cho mọi step trừ step login.
 - **Extract rule dùng chung** chạy trên response của mọi step, *sau* extractor riêng của step. Extractor của step ghi cùng tên biến thì được ưu tiên. Ví dụ: lấy CSRF token mới nhất từ cookie `XSRF-TOKEN` sau mỗi request.
 - Chuột phải bảng để có **Add** / **Edit** (hoặc double-click, Enter), **Exclude steps…** (danh sách step có checkbox; bỏ chọn step nào thì step đó bỏ qua rule, hiện trong cột **Skips steps**), **Copy rule(s) to clipboard** / **Paste rules** (dùng chung clipboard rule với bảng rule của step, xem [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard)), **Duplicate**, **Remove** và **Clear all**. Checkbox **On** bật/tắt từng rule.
-- Sub-tab **Rules** của mỗi step có một dòng chỉ đọc "From Flow settings: …" liệt kê các rule chung đang áp cho step đó.
+- Tab **Rules** của mỗi step liệt kê các rule chung đang áp cho step đó dưới **⚙ From flow settings** (chữ nghiêng, pill `flow`; bị gạch và ghi `overridden` khi rule của step thay thế). Double-click để mở Flow settings.
 - [`REQUEST_REMOVE_HEADER`](VI-Flowise-Extract-and-Inject#các-target-inject) rất hợp để dùng ở đây, ví dụ bỏ `If-None-Match` hoặc `Accept-Encoding` khỏi mọi request.
 
-Tab **Default variables**: bảng `key = value`, sửa trực tiếp trong ô. Đây là giá trị khởi đầu của mỗi lần chạy, dùng được trong rule (`{{device}}`) và trong template Manual Testing. Thứ tự ưu tiên, thấp nhất trước:
+Trang **Default variables**: bảng `key = value`, sửa trực tiếp trong ô. Đây là giá trị khởi đầu của mỗi lần chạy, dùng được trong rule (`{{device}}`) và trong template Manual Testing. Thứ tự ưu tiên, thấp nhất trước:
 
 `biến mặc định < Run Context hoặc biến của lane Manual Testing (khác rỗng) < giá trị extract trong lần chạy`
 
 Key trống bị bỏ qua; key trùng thì lấy giá trị đầu tiên.
 
-Tab **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod). Sub-tab **Target** của step ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
+Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối, header Host và TLS SNI của các step khớp (ví dụ flow capture ở dev chạy trên prod): bảng rule ở trên, form của rule đang chọn ở dưới (tự lưu). Target rule riêng của step (view **Target** trên thanh icon) ghi đè chúng. Xem [Target rule](VI-Flowise-Target-Rules). Manual Testing không áp target rule.
 
-Flow settings áp dụng trên mọi đường chạy flow: **Run Flow** / **Run Step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. Export đã làm sạch che giá trị literal của inject rule chung và giá trị biến mặc định giống như giá trị của step; placeholder như `{{credentials.password}}` được giữ nguyên.
+Không còn trang Aggregation: mỗi trigger tự tổng hợp output (xem [Aggregation](#aggregation-và-đăng-ký-session-handling)). Trang **Flow**: **Enable this flow**, **Register as session-handling prerequisite** và chế độ **Organizer log** của flow.
+
+Flow settings áp dụng trên mọi đường chạy flow: **Run flow** / **Run step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. Export đã làm sạch che giá trị literal của inject rule chung và giá trị biến mặc định giống như giá trị của step; placeholder như `{{credentials.password}}` được giữ nguyên.
 
 ## Sửa request đã lưu
 
@@ -159,23 +164,48 @@ Không có thiết lập cho cả flow; một flow có thể trộn nhiều ch�
 
 ## Chạy flow hoặc một step
 
-Mở sub-tab **Execution**.
+Các nút nằm trên toolbar Flowise.
 
-1. Tuỳ chọn: bấm **Run Context…** (dialog **Configure Flowise Run Context**):
-   - **Auth Profile:** cung cấp `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` của actor đó.
-   - **Data Profile:** cung cấp `data.*`. Nếu Data Profile có owner, Auth Profile khác owner bị từ chối.
-   - **Custom variables (key=value)**: mỗi dòng một cặp; dòng bắt đầu bằng `#` bị bỏ qua; value được chứa thêm dấu `=`. Custom variable ghi đè giá trị từ profile.
-   Dòng chữ dưới các nút cho biết context hiện tại, ví dụ `Context: Alice (user) · 1 custom`. Run Context chỉ là trạng thái UI cục bộ, không lưu vào flow.
-2. Bấm **► Run Flow** để chạy mọi step đang bật từ đầu đến cuối, hoặc chọn một step rồi bấm **Run Step** để chỉ gửi step đó.
+1. Tuỳ chọn: đặt **Context ▾** (nút hiện lựa chọn hiện tại, ví dụ `Context: Alice · 1 custom`):
+   - **Auth Profile** cung cấp `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` của actor đó.
+   - **Data Profile** cung cấp `data.*`. Chọn Auth Profile khác owner thì Data Profile đang chọn bị bỏ.
+   - **Custom variables…** (dialog **Run Context · custom variables**): mỗi dòng một `key=value`; dòng bắt đầu bằng `#` bị bỏ qua; value được chứa thêm dấu `=`. Custom variable ghi đè giá trị từ profile.
+   - **Clear context** xoá cả ba.
+   Context chỉ là trạng thái UI cục bộ, không lưu vào flow.
+2. Bấm **▶ Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **▶ Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối, dùng lại giá trị lần chạy trước đã extract. **■ Stop** huỷ request đang gửi.
 3. Trước khi gửi, Corestra kiểm tra mọi key `credentials.*`, `auth.*`, `data.*` mà inject rule đang bật dùng đều có sẵn (từ context hoặc từ extractor đang bật ở step trước). Nếu thiếu, dialog **Incomplete Run Context** nêu tên các key thiếu.
 
 Kết quả:
 
-- Dòng tóm tắt hiện `Last run: SUCCESS — flow` hoặc `Last run: FAILED — lý do`.
-- Bảng liệt kê từng step đã chạy (mỗi lần thử một dòng, nên retry xuất hiện nhiều lần): **Step**, **Status** (`OK` / `FAIL`), **Code**, **Duration (ms)**, **Variables** (số giá trị extract được). Double-click một dòng để chọn step đó.
-- Khi đang chạy, dòng tóm tắt hiện `Running flow…` hoặc `Running step…` và các nút chạy bị khoá.
+- Mỗi dòng step hiện trạng thái trực tiếp (đang chạy, xong kèm status code và thời gian, lỗi). Không còn bảng kết quả riêng.
+- Trạng thái trên toolbar nêu kết quả; khi có step lỗi, bấm vào đó để chọn step. Mọi lần thử, kể cả retry, nằm trong [Flow Log](#xem-traffic-trong-flow-log); **Last sent** / **Last run** hiện lượt mới nhất của step đang chọn.
 
-**Run Step** không chạy các step trước, nên biến mà các step đó lẽ ra extract phải được cung cấp trong **Run Context…**. Dùng **Run Flow** khi các step phụ thuộc nhau. **Run Step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
+**Run step** không chạy các step trước, nên biến mà các step đó lẽ ra extract phải được cung cấp trong **Context ▾** (hoặc dùng **Run from here** sau một lần chạy đủ). Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
+
+## Chi tiết của step
+
+Cột trái chỉ còn tab **Rules**. **Target**, **If/Then** và **Trigger** là view trên thanh icon ở mép phải Corestra; chúng mở thành drawer đè lên vùng request | response và đi theo step đang chọn. Badge: Target `1` khi có target rule áp cho step (của step hoặc rule flow khớp), If/Then = số rule đang bật, Trigger `1` khi auto trigger bật.
+
+| Tab / view | Nội dung |
+| --- | --- |
+| **Rules** | **Inject** ở trên **Extract**, mỗi rule một câu kèm pill kết quả lần chạy gần nhất (giá trị, `no match`, `missing x`), rồi rule chung dưới **⚙ From flow settings**. Sửa rule mở một trang ngay trong tab. Xem [Extract và Inject](VI-Flowise-Extract-and-Inject). |
+| **Target** | Target thực tế của step trong một dòng kèm pill; tick **Override the target for this step** để sửa target rule riêng của step ngay trong view. Xem [Target rule](VI-Flowise-Target-Rules). |
+| **If/Then** | Rule điều kiện/hành động dạng câu, mỗi rule kèm `fired ×N` của lần chạy gần nhất. Xem [Điều kiện và lỗi](VI-Flowise-Conditions-and-Errors). |
+| **Trigger** | Form hiện sẵn (không còn nút Edit): đầu view là **Auto trigger On/Off** kèm một dòng tóm tắt và pill cảnh báo, rồi When · What runs · As whom · Where · **Live response** (aggregation của trigger này). Hẹp hơn 760 px thì một cột, từ 760 px thì When nằm cạnh phần còn lại. Xem [Auto Trigger](VI-Auto-Trigger). |
+
+Không còn tab Execution và Notes.
+
+**Cửa sổ pop-out.** ⧉ trên dải tab đưa tab Rules sang cửa sổ riêng (mỗi workspace một cửa sổ, tiêu đề `Corestra · flow › Step n: tên`), ví dụ để trên màn hình thứ hai. Cửa sổ đi theo step đang chọn; cột trái giữ danh sách step và thanh **Bring back · Focus**. **Bring back**, nút đóng cửa sổ hoặc Esc gắn các tab lại với đúng tab, divider và chế độ phóng to cũ. Vị trí cửa sổ được nhớ và tự đưa về màn hình đang nối nếu cần.
+
+## Highlight view
+
+**Editor | ◉ Highlight** cạnh combo Template / Saved (**Ctrl+Alt+I**, nhớ theo flow) thay hai editor Burp bằng bản xem chỉ đọc của cùng message:
+
+- Chỗ extract rule đọc: tô nền màu của biến. Chỗ inject rule ghi: viền đứt. Cùng màu = cùng biến trong cả flow.
+- Rule thêm header/field/param mới hiện phần thêm bằng chữ nghiêng đúng chỗ (dấu `+` ở gutter). Biến chưa có giá trị: đỏ; rule không tìm thấy chỗ được liệt kê ở banner.
+- JSON được pretty-print, dòng dài tự xuống dòng; gutter đánh dấu dòng có highlight (tooltip = chi tiết rule); legend liệt kê mọi biến, bấm chip để chỉ hiện biến đó. **Ctrl+F** để tìm.
+- Chọn dòng rule ở **Rules** thì viền chỗ của rule, hover thì tô nhẹ; bấm vào vùng highlight thì chọn rule tương ứng (rule chung mở Flow settings).
+- Đi theo Template / Last sent / Saved / Last run. Body trên 512 KB chỉ hiện thông báo. Về **Editor** khi cần Pretty / Hex của Burp.
 
 ## Xem request gửi gần nhất và response lần chạy gần nhất
 
@@ -200,35 +230,34 @@ Request trong log là bản cuối cùng: sau inject, session handling và tính
 
 ## Aggregation và đăng ký session handling
 
-Sub-tab **Aggregation** có thiết lập cấp flow và cấp step:
+**Enable this flow** và đăng ký session handling nằm ở trang **Flow** của **⚙ Flow settings**. Aggregation thuộc về từng trigger: mục **Live response** trong view **Trigger** của step.
 
 | Điều khiển | Tác dụng |
 | --- | --- |
 | **Enable this flow** | Giống Enable/Disable trong menu tab. |
 | **Register as session-handling prerequisite** | Flow chạy mỗi khi một session handling rule của Burp gọi action **Corestra: run prerequisite flows** (cấu hình trong Burp Settings > Sessions). Request live được trả lại nguyên vẹn; flow chỉ làm mới trạng thái qua chính các request của nó. |
-| **Include this step's response in aggregation result** | Theo từng step. |
-| **Mode:** | `APPEND_RAW_RESPONSES` (nối các body), `APPEND_NORMALIZED_SUMMARIES` (`[Step: id] Status: code` rồi body), `APPEND_SELECTED_EXTRACTS` (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; **Variables (comma-separated):** giới hạn danh sách, để trống = tất cả). |
-| **Final step:** | **Triggered step (relative)**, **— none —** hoặc một step cụ thể. Aggregation bật khi mục này khác "none". |
+| **Add the output of these steps to the live response** | Bật aggregation của trigger này; danh sách bên dưới có một ô tick cho mỗi step trong phạm vi chạy của trigger ("k of N steps included"; lần bật đầu tick tất cả). |
+| Mode | **Raw responses** (nối các body), **Summaries** (step, status code rồi body), **Extracted variables** (mỗi biến do các step được chọn extract ra thành một dòng `name=value`; chip **Variables** giới hạn danh sách, không có = tất cả). |
 
-Aggregation chỉ ảnh hưởng Auto Trigger: khi step live được trigger chính là final step, Burp nhận response có body ghép từ prerequisite, step live và downstream đã chọn, theo thứ tự và theo mode đã chọn. Xem [Auto Trigger](VI-Auto-Trigger).
+Aggregation chỉ ảnh hưởng Auto Trigger: khi trigger này chạy, Burp nhận response live có ghép thêm prerequisite, step live và downstream đã chọn, theo thứ tự và theo mode đã chọn (chỉ chờ downstream khi có step downstream được chọn). Mỗi trigger trong flow có thể tổng hợp khác nhau. Aggregation cấp flow của project cũ được chuyển vào các trigger nó từng áp dụng khi mở project. Xem [Auto Trigger](VI-Auto-Trigger).
 
 ## Ví dụ xuyên suốt
 
 Trang tài khoản của Alice trên `app.example.com` cần token đăng nhập.
 
 1. Trong Proxy history chọn `POST /api/login` và `GET /api/accounts/1001` (đều thực hiện bằng Alice), chuột phải > **Corestra** > **Add to Corestra Flow** > **New Flowise flow…**, đặt tên `Accounts - Read`.
-2. Tóm tắt correlate báo một extract rule (token trong response login) và một inject rule (header `Authorization` của step 2). Kiểm tra ở sub-tab **Rules**.
+2. Tóm tắt correlate báo một extract rule (token trong response login) và một inject rule (header `Authorization` của step 2). Kiểm tra ở tab **Rules** (hoặc bật **◉ Highlight** để xem rule đọc/ghi ở đâu).
 3. Đổi tên hai step thành `Login` và `Read account`.
-4. **Execution > Run Context…**: chọn Auth Profile **Alice** nếu step login inject `credentials.username` / `credentials.password`; nếu không thì để trống.
-5. **► Run Flow**. Cả hai dòng hiện `OK` và `200`; dòng login có `1` ở cột **Variables**.
+4. **Context ▾**: chọn Auth Profile **Alice** nếu step login inject `credentials.username` / `credentials.password`; nếu không thì để trống.
+5. **▶ Run flow**. Cả hai dòng step hiện `200` và thời gian; pill của extract rule ở step login hiện token.
 6. Mở **Flow Log** và xác nhận step 2 đã mang token mới.
 
 ## Giới hạn và lưu ý
 
 - Step chỉ tạo được bằng cách capture request; editor trong Flowise là chỉ đọc.
-- Response đã lưu là response capture cùng request. Chạy flow không thay nó; response thực tế nằm trong bảng Execution, Flow Log và chế độ xem **Last run**.
+- Response đã lưu là response capture cùng request. Chạy flow không thay nó; response thực tế nằm trong Flow Log và chế độ xem **Last run**.
 - Thông báo lỗi gọi step bằng tên, không hiện ID nội bộ. Hai step trùng tên được phân biệt bằng vị trí, ví dụ `Login (#2)`. Các lần chạy thất bại cũng được liệt kê trong tab [Log](VI-Log).
-- Step "thành công" khi nhận được bất kỳ HTTP response nào. HTTP 403 hay 500 vẫn là `OK`; dùng condition/action rule để xử lý theo status.
+- Step "thành công" khi nhận được bất kỳ HTTP response nào. HTTP 403 hay 500 vẫn tính là xong; dùng rule If/Then để xử lý theo status.
 - Request do Flowise gửi đi qua Session Handler giống traffic Proxy: Session Profile đang bật có scope khớp request có thể inject session của nó. Xem [Session Handler](VI-Session-Handler).
 - `Content-Length` được tính lại cho mọi request sinh ra sau khi inject; body được đóng khung rõ ràng mà trở thành rỗng sẽ gửi `Content-Length: 0`.
 
