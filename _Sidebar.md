@@ -4,6 +4,7 @@
 - [Getting Started](Getting-Started) · [VI](VI-Getting-Started)
 - [Workspace](Workspace) · [VI](VI-Workspace)
 - [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) · [VI](VI-Project-Settings-and-Hotkeys)
+- [FAQ](FAQ) · [VI](VI-FAQ)
 - [Troubleshooting](Troubleshooting) · [VI](VI-Troubleshooting)
 - [Log](Log) · [VI](VI-Log)
 

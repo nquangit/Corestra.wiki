@@ -27,6 +27,7 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Kiểm tra request Repeater đã thay đổi gì (số dư, tồn kho) bằng probe trước/sau | [Watch](VI-Watch) |
 | Đổi send mode, phím tắt, export project | [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys) |
 | Xem lỗi và những gì Corestra đã làm, lần ra nguyên nhân | [Log](VI-Log) |
+| Hiểu thiết kế: session, gửi lại, actor hoạt động thế nào | [Hỏi đáp nhanh](VI-FAQ) |
 | Xử lý khi có gì đó không chạy | [Xử lý sự cố](VI-Troubleshooting) |
 
 ## Tải về

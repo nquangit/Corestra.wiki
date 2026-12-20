@@ -27,6 +27,7 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |
 | Change send mode, hotkeys, export the project | [Project Settings and Hotkeys](Project-Settings-and-Hotkeys) |
 | See errors and what Corestra did, trace a cause | [Log](Log) |
+| Understand how sessions, retries and actors behave by design | [FAQ](FAQ) |
 | Fix something that does not work | [Troubleshooting](Troubleshooting) |
 
 ## Download
