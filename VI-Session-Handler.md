@@ -11,7 +11,7 @@ Tab **Session Handler** giữ cho live traffic của Burp (Proxy, Repeater, Intr
 
 ## Màn hình
 
-- Bên trái: danh sách **Session profiles**. Profile đang tắt hiển thị dạng `[off] Name`. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được.
+- Bên trái: danh sách **Session profiles**. Profile đang tắt hiển thị dạng `[off] Name`. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được. Danh sách rộng 300 px mặc định; kéo mép để đổi và độ rộng được nhớ. Profile **Anonymous - <provider>** của mỗi Auth Provider chỉ đổi được **Enabled**: chọn nó sẽ hiện những gì nó xoá thay cho các tab (xem [Authentication](VI-Authentication#profile-anonymous-của-mỗi-provider)).
 - Thanh trên cùng: **Run Auth Now** kèm menu **▾** chạy từng bước xác thực, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
 - Các tab của profile đang chọn: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection và Extraction bị ẩn với profile dạng linked.
 

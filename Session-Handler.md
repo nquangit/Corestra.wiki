@@ -11,7 +11,7 @@ The **Session Handler** tab keeps your live Burp traffic (Proxy, Repeater, Intru
 
 ## The screen
 
-- Left: **Session profiles** list. Disabled profiles show as `[off] Name`. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted.
+- Left: **Session profiles** list. Disabled profiles show as `[off] Name`. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted. The list starts 300 px wide; drag its edge to resize it and the width is remembered. Each Auth Provider's **Anonymous - <provider>** profile is read-only but for **Enabled**: selecting it shows what it removes instead of the tabs (see [Authentication](Authentication#anonymous-profile-of-each-provider)).
 - Top bar: **Run Auth Now** with its **▾** menu of single auth steps, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
 - Tabs for the selected profile: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection and Extraction are hidden for linked profiles.
 

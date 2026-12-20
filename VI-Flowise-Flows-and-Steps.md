@@ -120,15 +120,19 @@ Mỗi flow chỉ thuộc tối đa một nhóm; **Remove from group** đưa nó 
 
 ## Flow settings: rule dùng chung và biến mặc định
 
-Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Bấm dòng này thì Flow settings mở thành drawer với các trang **Shared rules**, **Default variables**, **Target** và **Flow**. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
+Dòng **⚙ Flow settings** ghim phía trên step 1 chứa thiết lập cho cả flow. Badge của nó là số rule dùng chung đang bật cộng với số biến mặc định. Bấm dòng này thì Flow settings mở thành drawer với các trang **Shared rules**, **If/Then**, **Default variables**, **Target** và **Flow**. Dòng này không kéo thả hay xoá được. Flow trong Manual Testing cũng có dòng này.
 
 Trang **Shared rules**:
 
 - **Inject rule dùng chung** chạy trên mọi step, *trước* inject rule riêng của step. Nếu step có rule riêng đang bật cùng target và selector (tên header không phân biệt hoa thường) thì rule của step được dùng, rule chung bị bỏ qua ở step đó. Ví dụ: `User-Agent: MyApp/5.2` cho cả flow, hoặc `Authorization: Bearer {{auth.accessToken}}` cho mọi step trừ step login.
 - **Extract rule dùng chung** chạy trên response của mọi step, *sau* extractor riêng của step. Extractor của step ghi cùng tên biến thì được ưu tiên. Ví dụ: lấy CSRF token mới nhất từ cookie `XSRF-TOKEN` sau mỗi request.
 - Chuột phải bảng để có **Add** / **Edit** (hoặc double-click, Enter), **Exclude steps…** (danh sách step có checkbox; bỏ chọn step nào thì step đó bỏ qua rule, hiện trong cột **Skips steps**), **Copy rule(s) to clipboard** / **Paste rules** (dùng chung clipboard rule với bảng rule của step, xem [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard)), **Duplicate**, **Remove** và **Clear all**. Checkbox **On** bật/tắt từng rule.
-- Tab **Rules** của mỗi step liệt kê các rule chung đang áp cho step đó dưới **⚙ From flow settings** (chữ nghiêng, pill `flow`; bị gạch và ghi `overridden` khi rule của step thay thế). Double-click để mở Flow settings.
+- Tab **Rules** của mỗi step liệt kê mọi rule chung đang bật dưới **⚙ From flow settings** (chữ nghiêng, pill `flow`; bị gạch và ghi `overridden` khi rule của step thay thế). Checkbox của dòng là *áp dụng cho step này*: bỏ tick thì riêng step đó bỏ qua rule (dòng vẫn hiện, bị gạch, pill `skipped here`). Double-click để mở Flow settings. **Enable all** / **Disable all** (có cả ở trang Target và If/Then) bật/tắt mọi rule của bảng cho cả flow.
 - [`REQUEST_REMOVE_HEADER`](VI-Flowise-Extract-and-Inject#các-target-inject) rất hợp để dùng ở đây, ví dụ bỏ `If-None-Match` hoặc `Accept-Encoding` khỏi mọi request.
+
+Trang **If/Then**: rule điều kiện/hành động (retry, sleep, dừng flow, chạy flow khác) kiểm tra trên response của **mọi** step, *sau* If/Then riêng của step (action của step đã Break/Retry thì rule chung không chạy). Ví dụ `status = 401 → Stop flow` cho cả flow. Add/Edit mở editor dạng thẻ như If/Then của step; **Exclude steps…** như trang Shared rules, dòng có pill `skips N steps`. View **If/Then** của step (thanh icon) liệt kê chúng dưới **⚙ From flow settings** với cùng checkbox *áp dụng cho step này*, badge đếm cả rule chung. *Retry current step* đếm riêng từng step; *Retry flow from start* của rule chung dùng một bộ đếm cho cả flow (tối đa 10).
+
+**Cả step một lần**: chuột phải step > **Skip all flow settings here** (mọi rule chung, target rule và If/Then hiện có) hoặc **Use all flow settings here**. Rule tạo sau đó vẫn áp cho step này. View **Target** của step có thêm **Use the flow target on this step**: bỏ tick để step gửi tới origin đã capture.
 
 Trang **Default variables**: bảng `key = value`, sửa trực tiếp trong ô. Đây là giá trị khởi đầu của mỗi lần chạy, dùng được trong rule (`{{device}}`) và trong template Manual Testing. Thứ tự ưu tiên, thấp nhất trước:
 

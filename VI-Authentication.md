@@ -207,6 +207,15 @@ Sửa một profile vẫn giữ credentials, state đã cache và expiry. Role c
 
 Khi một plan Access Testing đang chạy, việc chỉnh sửa Authentication bị khóa và có banner thông báo.
 
+### Profile Anonymous của mỗi provider
+
+Mỗi Auth Provider tự có một Auth Profile **Anonymous - <tên provider>** (role `anonymous`) và một Session Handler profile cùng tên, **bật sẵn**, scope theo `X-Corestra-User: Anonymous - <tên provider>`. Tạo, nhân bản hay đổi tên provider thì chúng được tạo/đổi tên theo; project cũ được tạo bù khi mở; xoá provider thì xoá luôn.
+
+Nó làm ngược profile thường: không login, không giữ session, và thay vì chèn auth thì **xoá** auth: mọi header, cookie, query param mà injection rule của provider ghi (AWS SigV4 → `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), cộng các tên identity mặc định mà Access Testing vẫn bỏ (`Authorization`, `X-API-Key`, `X-Auth-Token`…, query `access_token`/`api_key`, cookie kiểu session/sid/token/auth/jwt/remember; cookie CSRF/XSRF được giữ). Vẫn chạy khi provider bị tắt.
+
+- Dùng được ở mọi chỗ chọn actor: Matrix (chiến lược Anonymous tự nhận ra), lane Manual Testing, Watch accounts, Ctrl+Alt+S. Muốn bỏ auth khỏi traffic của profile khác thì **⇄ bind** profile đó sang Anonymous.
+- **Read-only**: chỉ đổi được **Enabled** (và bind). Không có Edit, Delete, Duplicate, credential hay auth action; **Clear all** bỏ qua nó. Drawer của nó và trang Session Handler liệt kê những gì nó xoá.
+
 ### Session Handler profile liên kết được tạo sẵn
 
 Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Duplicate** hoặc **Duplicate as blank template**) đồng thời tạo một Session Handler profile **đang tắt** cùng tên (`Alice (2)` nếu tên đã có), liên kết với actor mới, với scope Custom gồm một điều kiện: `HEADER X-Corestra-User` khớp `^Alice$`. Bật nó trong **Session Handler** và gửi request có `X-Corestra-User: Alice` để dùng session của Alice trong Proxy hoặc Repeater. Không tạo gì khi sửa profile, khi import project, hoặc khi đã có Session Profile liên kết Auth Profile đó. Khi đổi tên Auth Profile sau đó, Session profile này được đổi tên theo và điều kiện `X-Corestra-User` được viết lại, trừ khi bạn đã tự sửa tên hoặc điều kiện. Mỗi Auth Profile chỉ gắn với tối đa một Session profile: danh sách Auth Profile trong Session profile ẩn các profile đã được dùng, liên kết thứ hai bị từ chối (thông báo nêu tên profile đang giữ nó), và **Duplicate** một Session profile có liên kết sẽ cho bản sao không gắn Auth Profile. Chi tiết ở [Chọn session](VI-Choosing-a-Session).
