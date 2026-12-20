@@ -2,7 +2,7 @@
 
 # Session Handler
 
-The **Session Handler** tab keeps your live Burp traffic (Proxy, Repeater, Intruder, Scanner) authenticated. Each **Session Profile** says which requests it applies to (its scope), whose session to use, and how to inject it. Corestra logs in on demand, keeps sessions alive on a schedule, and re-logs in when a live response shows the session was lost.
+The **Session Handler** (third sub-tab of **Authentication**) keeps your live Burp traffic (Proxy, Repeater, Intruder, Scanner) authenticated. Each **Session Profile** says which requests it applies to (its scope), whose session to use, and how to inject it. Corestra logs in on demand, keeps sessions alive on a schedule, and re-logs in when a live response shows the session was lost.
 
 ## Before you start
 
@@ -252,7 +252,7 @@ The key icon in the bottom group of the right-edge icon rail (next to Watch, Glo
 - One row per Session profile, in match-priority order: enable box (turning off asks first), name, status (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = linked slot without a user, `disabled`), and a second line with the Auth Provider (or Standalone) and the last auth change, with time and trace id to find it in the Log.
 - **⇄** (linked profiles only): bind to another profile's session, same rules as the "⇄ Session" strip in Session Handler (one hop, runtime only); **↺** goes back to its own session. A profile another one uses shows "⇄ used by …".
 - **▶ Auth ▾**: the same menu as **Run Auth Now** (Login, Refresh, Validate, Keep-alive, …), run in the background; items that cannot run stay listed with the reason.
-- **Open**: switches to the Session Handler tab with that profile selected.
+- **Open**: switches to **Authentication > Session Handler** with that profile selected.
 
 ## Limits and gotchas
 

@@ -2,7 +2,7 @@
 
 # Session Handler
 
-Tab **Session Handler** giữ cho live traffic của Burp (Proxy, Repeater, Intruder, Scanner) luôn được xác thực. Mỗi **Session Profile** quy định nó áp dụng cho request nào (scope), dùng session của ai và inject như thế nào. Corestra đăng nhập khi cần, giữ session sống theo lịch, và đăng nhập lại khi một live response cho thấy session đã mất.
+**Session Handler** (sub-tab thứ ba của **Authentication**) giữ cho live traffic của Burp (Proxy, Repeater, Intruder, Scanner) luôn được xác thực. Mỗi **Session Profile** quy định nó áp dụng cho request nào (scope), dùng session của ai và inject như thế nào. Corestra đăng nhập khi cần, giữ session sống theo lịch, và đăng nhập lại khi một live response cho thấy session đã mất.
 
 ## Trước khi bắt đầu
 
@@ -252,7 +252,7 @@ Biểu tượng chìa khoá ở nhóm dưới của thanh icon bên phải (cạ
 - Mỗi Session profile một dòng, theo thứ tự ưu tiên match: ô bật/tắt (tắt sẽ hỏi lại), tên, trạng thái (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = slot linked chưa có user, `disabled`), dòng phụ ghi Auth Provider (hoặc Standalone) và lần đổi auth gần nhất kèm giờ và trace id để tìm trong Log.
 - **⇄** (chỉ profile Linked): bind nhanh sang session của profile khác, cùng luật với dải "⇄ Session" trong Session Handler (một bước, chỉ runtime); **↺** quay về session của chính nó. Profile đang được profile khác dùng hiện "⇄ used by …".
 - **▶ Auth ▾**: cùng menu **Run Auth Now** (Login, Refresh, Validate, Keep-alive, …), chạy nền; mục không chạy được vẫn hiện kèm lý do.
-- **Open**: chuyển sang tab Session Handler và chọn đúng profile đó.
+- **Open**: chuyển sang **Authentication > Session Handler** và chọn đúng profile đó.
 
 ## Giới hạn và lưu ý
 
