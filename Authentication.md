@@ -42,7 +42,8 @@ Optional flows:
 ## Create an Auth Provider
 
 1. Open **Authentication > Auth Providers**.
-2. Right-click the table and choose **Add provider**. The **Add Auth Provider** dialog opens.
+2. Right-click the provider cards (or the empty area) and choose **Add provider**. The **Add Auth Provider** dialog opens.
+   Each provider is a card: an icon for its login kind (token, cookie, SigV4 or flow, read from its injection rules), **Login / Refresh / Validate / Keep-alive** chips (green dot = a flow is set), the Health pill, TTL, Inject/OK/Fail rule counts and the avatars of the users on it (up to 5, then `+N`). Hover a card for the full flow names, fallback, retry and user list.
    Shortcut: in **Flowise**, right-click the login flow's tab and choose **Create Auth Provider from Flow…**. The same dialog opens with that flow as **Login Flow** and its name as provider name (disabled while an Access plan runs).
 3. Fill the top fields:
 
@@ -164,10 +165,11 @@ If Flow Contract warns about extractors named `auth.accessToken`, click **Fix au
 
 ## Create an Auth Profile per actor
 
-In the Auth Providers and Auth Profiles tables (also Data Profiles, Templates and Flow targets in Access Testing), click the **Enabled** cell or press Space to toggle it. Turning a record on saves at once; turning it off asks first and lists what stops working: profiles that can no longer log in, linked Session profiles that stop injecting, Matrix generation that skips it. The drawers have one **Enabled** checkbox, in the header.
+On an Auth Provider card or Auth Profile row, click the switch at its right (or select it and press Space); in the Data Profiles, Templates and Flow targets tables of Access Testing, click the **Enabled** cell or press Space. A double-click on the switch toggles once and does not open the editor. Turning a record on saves at once; turning it off asks first and lists what stops working: profiles that can no longer log in, linked Session profiles that stop injecting, Matrix generation that skips it. The drawers have one **Enabled** checkbox, in the header.
 
 1. Open **Authentication > Auth Profiles**.
-2. Right-click the table and choose **Add profile**. The **Add Auth Profile** dialog opens.
+2. Right-click the list and choose **Add profile**. The **Add Auth Profile** dialog opens.
+   The list is grouped by Auth Provider (the provider's Anonymous profile first, **Manual** last). Each row shows an avatar (initials, coloured by role; the same user keeps its colour in Session Handler), name, role and `TOTP` chips, the identifying credential (username, email, login…), a state pill with relative time (`Valid · 12 min left`, `Expired 5 min ago`; the exact time is in the tooltip) and the switch. Group headers cannot be selected; ↑/↓ skip them.
 3. Fill **Name** (for example `Alice`), **Enabled**, **Role** (for example `customer`) and **Provider** (`Retail Web Login`, or **Manual** for a profile with typed-in values and no flows).
 4. In the **Credentials** tab, add the stable login inputs as key/value rows: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Type the key without prefix; flows read it as `credentials.username`.
 5. Leave **Auth Variables**, **Headers** and **Cookies** empty for a provider-driven profile; Corestra fills Auth Variables after login. For a **Manual** profile, type the values here.

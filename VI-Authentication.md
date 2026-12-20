@@ -42,7 +42,8 @@ Flow tùy chọn:
 ## Tạo Auth Provider
 
 1. Mở **Authentication > Auth Providers**.
-2. Chuột phải vào bảng, chọn **Add provider**. Hộp thoại **Add Auth Provider** mở ra.
+2. Chuột phải vào các thẻ provider (hoặc vùng trống), chọn **Add provider**. Hộp thoại **Add Auth Provider** mở ra.
+   Mỗi provider là một thẻ: icon theo kiểu đăng nhập (token, cookie, SigV4 hay flow, suy ra từ injection rule), các chip **Login / Refresh / Validate / Keep-alive** (chấm xanh = đã gán flow), pill Health, TTL, số rule Inject/OK/Fail và avatar các user đang dùng (tối đa 5, sau đó `+N`). Rê chuột lên thẻ để xem đủ tên flow, fallback, retry và danh sách user.
    Cách nhanh: trong **Flowise**, chuột phải tab của login flow, chọn **Create Auth Provider from Flow…**. Hộp thoại trên mở ra với flow đó là **Login Flow** và tên provider lấy theo tên flow (bị tắt khi một Access plan đang chạy).
 3. Điền các trường phía trên:
 
@@ -164,10 +165,11 @@ Nếu Flow Contract cảnh báo extractor tên `auth.accessToken`, bấm **Fix a
 
 ## Tạo một Auth Profile cho mỗi actor
 
-Trong bảng Auth Providers và Auth Profiles (cả Data Profiles, Templates, Flow targets bên Access Testing), bấm ô **Enabled** hoặc Space để bật/tắt. Bật thì lưu ngay; tắt thì hỏi trước và liệt kê thứ sẽ ngừng hoạt động: profile không login được nữa, Session profile liên kết ngừng inject, Matrix generation bỏ qua. Drawer chỉ có một checkbox **Enabled**, ở header.
+Ở thẻ Auth Provider hay dòng Auth Profile, bấm công tắc bên phải (hoặc chọn rồi nhấn Space); trong bảng Data Profiles, Templates, Flow targets bên Access Testing, bấm ô **Enabled** hoặc Space. Double-click lên công tắc chỉ bật/tắt một lần, không mở editor. Bật thì lưu ngay; tắt thì hỏi trước và liệt kê thứ sẽ ngừng hoạt động: profile không login được nữa, Session profile liên kết ngừng inject, Matrix generation bỏ qua. Drawer chỉ có một checkbox **Enabled**, ở header.
 
 1. Mở **Authentication > Auth Profiles**.
-2. Chuột phải vào bảng, chọn **Add profile**. Hộp thoại **Add Auth Profile** mở ra.
+2. Chuột phải vào danh sách, chọn **Add profile**. Hộp thoại **Add Auth Profile** mở ra.
+   Danh sách nhóm theo Auth Provider (profile Anonymous của provider đứng đầu, **Manual** ở cuối). Mỗi dòng: avatar (chữ viết tắt, màu theo role; cùng user giữ màu đó ở Session Handler), tên, chip role và `TOTP`, credential nhận diện (username, email, login…), pill trạng thái với thời gian tương đối (`Valid · 12 min left`, `Expired 5 min ago`; giờ đầy đủ trong tooltip) và công tắc. Tiêu đề nhóm không chọn được; phím ↑/↓ nhảy qua.
 3. Điền **Name** (ví dụ `Alice`), **Enabled**, **Role** (ví dụ `customer`) và **Provider** (`Retail Web Login`, hoặc **Manual** cho profile dùng giá trị nhập tay, không chạy flow).
 4. Trong tab **Credentials**, thêm các đầu vào login ổn định dạng key/value: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Gõ key không prefix; flow đọc nó là `credentials.username`.
 5. Để trống **Auth Variables**, **Headers** và **Cookies** với profile dùng provider; Corestra tự điền Auth Variables sau khi login. Với profile **Manual**, nhập giá trị vào đây.
