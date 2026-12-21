@@ -18,15 +18,15 @@ Click the two-person icon in the bottom group of the right-edge icon rail. Like 
 
 | Setting | Meaning |
 | --- | --- |
-| **Replay as** | The Auth Profiles to replay as (up to 12, in column order). An Auth Provider's **Anonymous** profile sends the request with the auth removed. |
-| **Traffic from** | Source tools. Default: **Proxy** only. |
+| **Replay as** | One row per Auth Profile (avatar, name, role; "off" when the profile is disabled). Switch on the actors to replay as (up to 12); ↑/↓ set the column order. An Auth Provider's **Anonymous** profile sends the request with the auth removed. Saved as soon as you switch. |
+| **Traffic from** | Source tools, as chips. Default: **Proxy** only. Saved at once. |
 | **Scope** | **Burp's target scope**, or a host list (`*.example.com` also matches `example.com` and every subdomain). |
-| **Methods** | Default GET, HEAD, OPTIONS. Ticking POST/PUT/PATCH/DELETE asks first: every captured request of that method is sent again once per actor and can create, change or delete data. |
-| **Skip extensions** / **Skip content types** | Static assets, by file extension and by response `Content-Type` prefix (comma-separated). |
+| **Methods** | Chips; saved at once. Default GET, HEAD, OPTIONS. Selecting POST/PUT/PATCH/DELETE asks first: every captured request of that method is sent again once per actor and can create, change or delete data. |
+| **Skip extensions** / **Skip content types** | Static assets, by file extension and by response `Content-Type` prefix (type one, then Enter). |
 | **Compare** | Ignore rules for the body comparison, in the Manual Testing Compare format (**Edit ignore rules…**); the built-ins (timestamps, request ids, CSRF) always apply. |
-| **Throttle** | The same method + path template + body is replayed once per window (ids in the path and query values do not count); queue size (a full queue drops new requests and counts them); concurrency; delay between two sends to one host. |
+| **Dedupe** / **Queue** | The same method + path template + body is replayed once per window (ids in the path and query values do not count); queue size (a full queue drops new requests and counts them); concurrency; delay between two sends to one host. |
 
-Click **Save** (or **Ctrl+S**). While edits are not saved the view shows **Not saved**; **Revert** drops them. Then turn the **Shadow replay** switch on and browse.
+Scope, skip lists, Compare, Dedupe and Queue wait for **Save** (or **Ctrl+S**). While they are not saved the view shows **Not saved**; **Revert** drops them. Then turn the **Shadow replay** switch on and browse.
 
 ## What each replay does
 
@@ -51,7 +51,7 @@ One row per original request, newest first: method, URL, original status · leng
 
 There is **no automatic verdict** and no Burp issue: an `=` for a user who should not see that data is what you check.
 
-- Filters: host, actor, **Only same as original**.
+- Filters: host, actor, and **All | Same as original | Different** (Different = any mark other than `=` and `…`). Each actor cell is a coloured pill: mark, status · length.
 - Selecting a row shows the original and the chosen actor's request/response side by side in Burp editors.
 - Right-click: **Send to Repeater…** (the original or any actor's request), **Send to Manual Testing…**, **Remove**, **Clear all**.
 - The header shows queued, running, replayed and dropped counts, and **Pause / Resume** (paused replays wait in the queue).

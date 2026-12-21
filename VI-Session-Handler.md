@@ -11,7 +11,7 @@
 
 ## Màn hình
 
-- Bên trái: danh sách **Session profiles**. Mỗi dòng có avatar (Linked = avatar của Auth Profile, General = quả địa cầu, Standalone = phích cắm, Linked chưa gắn user = vòng nét đứt), dòng dưới ghi nguồn (`Linked · <provider>`, `Standalone`, `Default · matched last`) và pill trạng thái session (danh sách quá hẹp thì thành chấm màu trên avatar). Avatar mờ = profile tắt; viền xanh dương = đang tắt nhưng chạy nhờ có profile bật bind vào. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được. Danh sách rộng 300 px mặc định; kéo mép để đổi và độ rộng được nhớ. Profile **Anonymous - <provider>** của mỗi Auth Provider chỉ đổi được **Enabled**: chọn nó sẽ hiện những gì nó xoá thay cho các tab (xem [Authentication](VI-Authentication#profile-anonymous-của-mỗi-provider)).
+- Bên trái: danh sách **Session profiles**. Mỗi dòng có avatar (Linked = avatar của Auth Profile, General = quả địa cầu, Standalone = phích cắm, Linked chưa gắn user = vòng nét đứt), dòng dưới ghi nguồn (`Linked · <provider>`, `Standalone`, `Default · matched last`) và pill trạng thái session (danh sách quá hẹp thì thành chấm màu trên avatar). Nút gạt ở mép phải bật/tắt profile ngay (bấm vào, hoặc chọn dòng rồi nhấn Space; tắt thì hỏi trước). Avatar mờ = profile tắt; viền xanh dương = đang tắt nhưng chạy nhờ có profile bật bind vào. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được. Danh sách rộng 300 px mặc định; kéo mép để đổi và độ rộng được nhớ. Profile **Anonymous - <provider>** của mỗi Auth Provider chỉ đổi được **Enabled**: chọn nó sẽ hiện những gì nó xoá thay cho các tab (xem [Authentication](VI-Authentication#profile-anonymous-của-mỗi-provider)).
 - Thanh trên cùng: **Run Auth Now** kèm menu **▾** chạy từng bước xác thực, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
 - Các tab của profile đang chọn: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection và Extraction bị ẩn với profile dạng linked.
 
@@ -39,7 +39,7 @@ Ví dụ: Alice và Bob đăng nhập vào `app.example.com` qua provider `Retai
 2. Ở **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Bấm **Reload** nếu Alice được tạo khi tab này đang mở.
 3. Ở **Scope**, quyết định request nào dùng Alice (mục kế tiếp). Profile tự tạo đã có sẵn `HEADER X-Corestra-User ^Alice$`.
 4. Tùy chọn: ở **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
-5. Tick **Enabled** (cạnh ô tên) khi trạng thái đã là `Saved`.
+5. Bật **Enabled** (cạnh ô tên, hoặc nút gạt trong danh sách) khi trạng thái đã là `Saved`.
 6. Bấm **Run Auth Now**, rồi mở **State** để xem giá trị đã lấy được (hiện nguyên văn).
 7. Trong Repeater gửi:
 

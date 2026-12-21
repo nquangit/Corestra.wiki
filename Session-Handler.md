@@ -11,7 +11,7 @@ The **Session Handler** (third sub-tab of **Authentication**) keeps your live Bu
 
 ## The screen
 
-- Left: **Session profiles** list. Each row has an avatar (Linked = the Auth Profile's avatar, General = globe, Standalone = plug, Linked with no user = dashed ring), the source on the second line (`Linked · <provider>`, `Standalone`, `Default · matched last`) and the session-state pill (a coloured dot on the avatar when the list is too narrow). A faded avatar means the profile is off; a blue ring means it is off but runs because an enabled profile is bound to it. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted. The list starts 300 px wide; drag its edge to resize it and the width is remembered. Each Auth Provider's **Anonymous - <provider>** profile is read-only but for **Enabled**: selecting it shows what it removes instead of the tabs (see [Authentication](Authentication#anonymous-profile-of-each-provider)).
+- Left: **Session profiles** list. Each row has an avatar (Linked = the Auth Profile's avatar, General = globe, Standalone = plug, Linked with no user = dashed ring), the source on the second line (`Linked · <provider>`, `Standalone`, `Default · matched last`) and the session-state pill (a coloured dot on the avatar when the list is too narrow). The switch at the right edge turns a profile on or off at once (click it, or select the row and press Space; turning off asks first). A faded avatar means the profile is off; a blue ring means it is off but runs because an enabled profile is bound to it. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted. The list starts 300 px wide; drag its edge to resize it and the width is remembered. Each Auth Provider's **Anonymous - <provider>** profile is read-only but for **Enabled**: selecting it shows what it removes instead of the tabs (see [Authentication](Authentication#anonymous-profile-of-each-provider)).
 - Top bar: **Run Auth Now** with its **▾** menu of single auth steps, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
 - Tabs for the selected profile: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection and Extraction are hidden for linked profiles.
 
@@ -39,7 +39,7 @@ Example: Alice and Bob log in to `app.example.com` through the provider `Retail 
 2. On **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Click **Reload** if Alice was created while this tab was open.
 3. On **Scope**, decide which requests use Alice (next section). The auto-created profile already has `HEADER X-Corestra-User ^Alice$`.
 4. Optional: on **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
-5. Tick **Enabled** (next to the name) once the status shows `Saved`.
+5. Switch on **Enabled** (next to the name, or the switch in the list) once the status shows `Saved`.
 6. Click **Run Auth Now**, then open **State** to see the acquired values (shown raw).
 7. In Repeater send:
 

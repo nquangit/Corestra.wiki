@@ -18,15 +18,15 @@ Bấm icon hai người ở nhóm dưới của thanh icon bên phải. Giống 
 
 | Mục | Ý nghĩa |
 | --- | --- |
-| **Replay as** | Các Auth Profile dùng để gửi lại (tối đa 12, theo thứ tự cột). Profile **Anonymous** của một Auth Provider gửi request sau khi đã bỏ auth. |
-| **Traffic from** | Tool nguồn. Mặc định chỉ **Proxy**. |
+| **Replay as** | Mỗi Auth Profile một dòng (avatar, tên, role; "off" khi profile đang tắt). Bật nút gạt các actor cần gửi lại (tối đa 12); ↑/↓ đổi thứ tự cột. Lưu ngay khi gạt. Profile **Anonymous** của một Auth Provider gửi request sau khi đã bỏ auth. |
+| **Traffic from** | Tool nguồn, dạng chip. Mặc định chỉ **Proxy**. Lưu ngay. |
 | **Scope** | **Burp's target scope**, hoặc danh sách host (`*.example.com` khớp cả `example.com` và mọi subdomain). |
-| **Methods** | Mặc định GET, HEAD, OPTIONS. Tick POST/PUT/PATCH/DELETE sẽ hỏi lại: mỗi request của method đó bị gửi lại một lần cho **mỗi** actor và có thể tạo/sửa/xoá dữ liệu. |
-| **Skip extensions** / **Skip content types** | Bỏ qua static asset theo đuôi file và theo prefix `Content-Type` của response (phân tách bằng dấu phẩy). |
+| **Methods** | Dạng chip, lưu ngay. Mặc định GET, HEAD, OPTIONS. Chọn POST/PUT/PATCH/DELETE sẽ hỏi lại: mỗi request của method đó bị gửi lại một lần cho **mỗi** actor và có thể tạo/sửa/xoá dữ liệu. |
+| **Skip extensions** / **Skip content types** | Bỏ qua static asset theo đuôi file và theo prefix `Content-Type` của response (gõ từng giá trị rồi Enter). |
 | **Compare** | Ignore rule khi so body, theo định dạng Compare của Manual Testing (**Edit ignore rules…**); built-in (timestamp, request id, CSRF) luôn áp dụng. |
-| **Throttle** | Cùng method + path template + body chỉ gửi lại một lần trong mỗi cửa sổ (id trong path và giá trị query không tính); kích thước hàng đợi (đầy thì bỏ request mới và đếm); số request chạy cùng lúc; thời gian chờ giữa hai lần gửi tới cùng host. |
+| **Dedupe** / **Queue** | Cùng method + path template + body chỉ gửi lại một lần trong mỗi cửa sổ (id trong path và giá trị query không tính); kích thước hàng đợi (đầy thì bỏ request mới và đếm); số request chạy cùng lúc; thời gian chờ giữa hai lần gửi tới cùng host. |
 
-Bấm **Save** (hoặc **Ctrl+S**). Khi còn thay đổi chưa lưu, view hiện **Not saved**; **Revert** bỏ thay đổi. Sau đó bật công tắc **Shadow replay** và duyệt ứng dụng.
+Scope, danh sách bỏ qua, Compare, Dedupe và Queue chờ bấm **Save** (hoặc **Ctrl+S**). Khi còn thay đổi chưa lưu, view hiện **Not saved**; **Revert** bỏ thay đổi. Sau đó bật công tắc **Shadow replay** và duyệt ứng dụng.
 
 ## Mỗi lần gửi lại làm gì
 
@@ -51,7 +51,7 @@ Mỗi dòng là một request gốc, mới nhất ở trên: method, URL, status
 
 **Không có verdict tự động** và không tạo Burp issue: `=` ở một user lẽ ra không được xem dữ liệu đó là chỗ bạn cần kiểm tra.
 
-- Bộ lọc: host, actor, **Only same as original**.
+- Bộ lọc: host, actor, và **All | Same as original | Different** (Different = mọi ký hiệu khác `=` và `…`). Mỗi ô actor là một pill có màu: ký hiệu, status · length.
 - Chọn một dòng để xem request/response gốc và của actor đang chọn cạnh nhau trong editor của Burp.
 - Chuột phải: **Send to Repeater…** (bản gốc hoặc request của bất kỳ actor nào), **Send to Manual Testing…**, **Remove**, **Clear all**.
 - Thanh trên cùng hiện số request đang chờ, đang chạy, đã gửi lại và đã bỏ, cùng nút **Pause / Resume** (khi tạm dừng, request vẫn nằm trong hàng đợi).
