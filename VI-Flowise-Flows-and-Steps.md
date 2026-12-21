@@ -16,7 +16,7 @@ Mở **Corestra > Flowise**.
 | Khu vực | Nội dung |
 | --- | --- |
 | Tab flow (phía trên) | Mỗi flow một tab, có thể xếp vào [nhóm flow](#nhóm-flow-trên-dải-tab) có màu. **+** (tooltip "Add new flow") tạo flow; chuột phải tab để mở menu flow. |
-| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
+| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
 | Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó mỗi step một dòng theo thứ tự chạy: checkbox bật/tắt, số thứ tự, method, tên, status code và thời gian của lần chạy gần nhất, badge. |
 | Cột trái, phía dưới | Tab **Rules** của step đang chọn (xem [Chi tiết của step](#chi-tiết-của-step)). ⧉ đưa nó ra cửa sổ riêng. |
 | Thanh icon (mép phải) | **Target**, **If/Then** và **Trigger** của step đang chọn, mỗi view có badge số (xem [Chi tiết của step](#chi-tiết-của-step)). |
@@ -46,7 +46,8 @@ Hotkey: **Ctrl+Alt+F** (mặc định) mở bảng chọn ngay tại con trỏ, 
 
 Một step được capture chứa:
 
-- Request (method, path và query, header, body, host, port, scheme). Header `Host` được dựng lại từ host và port đã lưu.
+- Request (method, path và query, header, body, host, port, scheme). Dòng `Host` chỉ được giữ khi khác với đích (virtual host); nếu không thì dựng lại từ host và port đã lưu. HTTP version được giữ (HTTP/2 vẫn là HTTP/2), và body không phải text UTF-8 thuần được giữ nguyên byte, nên được gửi đúng từng byte chừng nào body chưa bị sửa. Cả hai được giữ qua export/import và khi chép sang Manual Testing.
+- Request không có host đích bị từ chối (không còn tự điền `example.com`). Khi capture nhiều request một lúc, step đi theo đúng thứ tự request đã được gửi.
 - Response đi kèm, lưu dạng Base64 trong project nên còn sau khi reload. Đây là "response đã lưu" dùng cho preview, gợi ý và badge status.
 - Một rule Auto Trigger **đang tắt**, điền sẵn tiêu chí Host và Path của request này.
 - Error strategy "fail flow" (xem [Condition và lỗi](VI-Flowise-Conditions-and-Errors)).
@@ -129,6 +130,7 @@ Trang **Shared rules**:
 - Chuột phải bảng để có **Add** / **Edit** (hoặc double-click, Enter), **Exclude steps…** (danh sách step có checkbox; bỏ chọn step nào thì step đó bỏ qua rule, hiện trong cột **Skips steps**), **Copy rule(s) to clipboard** / **Paste rules** (dùng chung clipboard rule với bảng rule của step, xem [Copy rule](VI-Flowise-Extract-and-Inject#copy-rule-sang-step-khác-hoặc-qua-clipboard)), **Duplicate**, **Remove** và **Clear all**. Checkbox **On** bật/tắt từng rule.
 - Tab **Rules** của mỗi step liệt kê mọi rule chung đang bật dưới **⚙ From flow settings** (chữ nghiêng, pill `flow`; bị gạch và ghi `overridden` khi rule của step thay thế). Checkbox của dòng là *áp dụng cho step này*: bỏ tick thì riêng step đó bỏ qua rule (dòng vẫn hiện, bị gạch, pill `skipped here`). Double-click để mở Flow settings. **Enable all** / **Disable all** (có cả ở trang Target và If/Then) bật/tắt mọi rule của bảng cho cả flow.
 - [`REQUEST_REMOVE_HEADER`](VI-Flowise-Extract-and-Inject#các-target-inject) rất hợp để dùng ở đây, ví dụ bỏ `If-None-Match` hoặc `Accept-Encoding` khỏi mọi request.
+- **Add** / **Edit** mở rule trên cùng trang sửa rule như rule của step ([Trang sửa rule](VI-Flowise-Extract-and-Inject#trang-sửa-rule)), thay chỗ các bảng. Trang lưu vào đúng flow mà drawer được mở cho; khi còn thay đổi chưa lưu, drawer hiện **Not saved**, Esc hay bấm ra ngoài chỉ ẩn drawer, **Ctrl+S** để lưu.
 
 Trang **If/Then**: rule điều kiện/hành động (retry, sleep, dừng flow, chạy flow khác) kiểm tra trên response của **mọi** step, *sau* If/Then riêng của step (action của step đã Break/Retry thì rule chung không chạy). Ví dụ `status = 401 → Stop flow` cho cả flow. Add/Edit mở editor dạng thẻ như If/Then của step; **Exclude steps…** như trang Shared rules, dòng có pill `skips N steps`. View **If/Then** của step (thanh icon) liệt kê chúng dưới **⚙ From flow settings** với cùng checkbox *áp dụng cho step này*, badge đếm cả rule chung. *Retry current step* đếm riêng từng step; *Retry flow from start* của rule chung dùng một bộ đếm cho cả flow (tối đa 10).
 
@@ -176,15 +178,20 @@ Các nút nằm trên toolbar Flowise.
    - **Custom variables…** (dialog **Run Context · custom variables**): mỗi dòng một `key=value`; dòng bắt đầu bằng `#` bị bỏ qua; value được chứa thêm dấu `=`. Custom variable ghi đè giá trị từ profile.
    - **Clear context** xoá cả ba.
    Context chỉ là trạng thái UI cục bộ, không lưu vào flow.
-2. Bấm **▶ Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **▶ Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối, dùng lại giá trị lần chạy trước đã extract. **■ Stop** huỷ request đang gửi.
+2. Bấm **▶ Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **▶ Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối. **Run step** và **Run from here** dùng lại các giá trị mà lần chạy trước của flow để lại. **■ Stop** không gửi thêm step nào; nút Run chỉ bật lại khi request đang bay đã xong. **Run flow** bị tắt khi flow chưa có step nào đang bật.
 3. Trước khi gửi, Corestra kiểm tra mọi key `credentials.*`, `auth.*`, `data.*` mà inject rule đang bật dùng đều có sẵn (từ context hoặc từ extractor đang bật ở step trước). Nếu thiếu, dialog **Incomplete Run Context** nêu tên các key thiếu.
 
 Kết quả:
 
 - Mỗi dòng step hiện trạng thái trực tiếp (đang chạy, xong kèm status code và thời gian, lỗi). Không còn bảng kết quả riêng.
+- Dòng step có pill **N not applied** khi inject rule hay extractor không áp được ở lần chạy gần nhất (thiếu biến, không khớp, giá trị JSON rỗng); rê chuột để xem danh sách.
 - Trạng thái trên toolbar nêu kết quả; khi có step lỗi, bấm vào đó để chọn step. Mọi lần thử, kể cả retry, nằm trong [Flow Log](#xem-traffic-trong-flow-log); **Last sent** / **Last run** hiện lượt mới nhất của step đang chọn.
 
-**Run step** không chạy các step trước, nên biến mà các step đó lẽ ra extract phải được cung cấp trong **Context ▾** (hoặc dùng **Run from here** sau một lần chạy đủ). Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
+**Run step** không chạy các step trước: biến mà các step đó lẽ ra extract lấy từ lần chạy trước của flow hoặc từ **Context ▾**. Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
+
+- **Render** hiện đúng request mà **Run step** sẽ gửi cho step đang chọn (target rule, inject session, ký AWS SigV4) trong một dialog chỉ đọc, không gửi đi. [Flow Log](#xem-traffic-trong-flow-log) ghi nó là `RENDERED` (chưa gửi), không phải lỗi.
+- **Strict** không cho chạy khi còn biến được tham chiếu mà chưa có giá trị, và dừng ở inject rule đầu tiên không áp được thay vì gửi request thiếu nó. Lựa chọn được nhớ theo từng flow trong lúc Burp còn chạy.
+- Flow rỗng hiện hướng dẫn capture request (chuột phải › Extensions › Corestra › Add to Corestra Flow, hoặc **Ctrl+Alt+F**).
 
 ## Chi tiết của step
 
@@ -228,6 +235,7 @@ Bấm **Flow Log** trên dải **Editor / Flow Log**.
 - Bảng liệt kê các lượt trao đổi: **Time**, **Flow**, **Request**, **Step**, **Status**, **Code**. Chọn một dòng để xem **Actual request sent** và **Response received**, cạnh nhau hoặc xếp chồng.
 - **Filter:** tìm trong log. **All flows (incl. child flows)** gồm cả các flow được chạy bởi action Trigger flow: mỗi lần chạy flow con đều có entry riêng, nên khi flow con lỗi bạn mở được từng step của nó để xem.
 - **Clear log** xoá log; không reset biến.
+- Một lần **Render** hiện là `RENDERED` (chưa gửi).
 - Log giữ tối đa 1.000 lượt và 32 MiB HTTP thô; mục cũ bị loại bỏ. Lượt quá lớn chỉ giữ metadata kèm đánh dấu "payload omitted". Log chỉ nằm trong RAM; các lần chạy bạn bấm còn được chép vào Burp Organizer và giữ lại sau khi tắt Burp (xem [Bằng chứng trong Organizer](VI-Organizer-Evidence)).
 
 Request trong log là bản cuối cùng: sau inject, session handling và tính lại `Content-Length`. Request lưu trong step không bao giờ bị thay đổi.

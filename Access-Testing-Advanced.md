@@ -136,6 +136,11 @@ Assertion syntax: `TYPE|expression|expected|negate`, separated by `;`. All asser
 | `HEADER_VALUE_CONTAINS` | Header name | Text inside the value |
 | `JSON_PATH_EXISTS` | JSON path, e.g. `transaction.status` | empty |
 | `JSON_PATH_EQUALS` / `JSON_PATH_NOT_EQUALS` | JSON path | Literal value |
+| `BODY_MATCHES_REGEX` | empty | Regex, searched in the body (not anchored) |
+| `HEADER_VALUE_MATCHES_REGEX` | Header name | Regex |
+| `JSON_PATH_MATCHES_REGEX` | JSON path | Regex; any match of the path counts |
+
+JSON assertions look at every match: `JSON_PATH_EQUALS` passes when any match equals the expected value, `JSON_PATH_NOT_EQUALS` when none does; a missing path fails both. A gzip body or JSON behind an XSSI prefix (`)]}'`, `while(1);`) is still read; a body that is not JSON fails a JSON assertion with the reason "not JSON".
 
 `negate` = `true` inverts the check; normally `false`. JSON paths use the same syntax as Evaluation Profiles (`a.b`, `$.a.b`, `items[0].id`). Expected values are literal: `{{scenario.*}}` is not rendered there. There is no escaping for `|` and `;`.
 
@@ -154,7 +159,7 @@ Post-check requests are rendered like a Template target: placeholders, captured-
 ## Teardown: clean up
 
 1. Build a linear flow `Delete draft` in Flowise, for example `POST /api/transactions/delete` with `{"transactionId":"replace-me"}` and inject rule `REQUEST_JSON_PATH` `transactionId` from `scenario.transactionId`. Use only endpoints the application really has.
-2. Add auth inject rules for flow-backed actors. Teardown strips captured identity and applies a Manual profile's Headers/Cookies, but does not apply Auth Provider injection.
+2. Teardown requests are sent with the same identity as the target request: captured identity stripped, the Auth Provider's injection rules, the profile's Headers/Cookies, then AWS SigV4 signing when the provider has it. A `DATA_OWNER` or `FIXED_PROFILE` actor is read again and logged in if needed before sending (post-check actors other than the target actor too). No extra auth inject rules are needed in the flow.
 3. Edit the row > tab **Teardown**:
 
    | Field | Value |
@@ -175,7 +180,7 @@ When teardown runs depends on the run outcome, not on Expected:
 
 A Bob/DENY row with verdict `OK` counts as success.
 
-Teardown is only considered once the target was attempted (sent, or failed while sending, or a Flow Target step failed). If setup, auth acquisition or target rendering fails first, the run stops and teardown does not run at all, whatever the checkboxes say; clean up any object the setup created by hand.
+Teardown is considered once setup has run: when the target was attempted (sent, failed while sending, or a Flow Target step failed), and also, as a failure, when the row stops before or after its target request (auth failure, unresolved variables, an unexpected error). If setup itself fails, any object it already created must be cleaned up by hand.
 
 To put a scenario value in the path, inject with `REQUEST_FULL_REGEX_REPLACEMENT` (regex over request line, headers and body; `REQUEST_REGEX_REPLACEMENT` only touches the body). For `DELETE /transactions/{id}`: store `DELETE /transactions/0 HTTP/1.1`, selector `^(DELETE /transactions/)[^ ?]+`, value source TEMPLATE `$1{{scenario.transactionId}}`.
 
@@ -216,12 +221,18 @@ Rules:
 ## Import templates from OpenAPI or Postman
 
 1. **Templates > Import…**.
-2. **Format**: `AUTO_DETECT`, `OPENAPI_JSON`, `SWAGGER_JSON` (Swagger/OpenAPI 2.0), `POSTMAN_COLLECTION_JSON`. `OPENAPI_YAML` is listed but returns an error: convert YAML to JSON first.
+2. **Format**: `AUTO_DETECT`, `OPENAPI_JSON`, `OPENAPI_YAML`, `SWAGGER_JSON` (Swagger/OpenAPI 2.0), `POSTMAN_COLLECTION_JSON`. OpenAPI 3.x and Swagger 2.0 are read as JSON or YAML; auto-detect recognises all of them.
 3. Choose the file (**Choose…**).
 4. Set **Scheme**, **Host**, **Port** and optional **Base path** used when the spec does not give them.
 5. Options: **Disabled by default** (on), **Path param placeholders** (on), **Query param placeholders**, **Body example placeholders** (on), **Include deprecated operations**.
 6. **OK** opens **Preview Imported Templates** (Add, Name, Method, Host, Path, Operation, Placeholders, Diagnostics, Enabled) with warnings and errors below. Untick what you do not want.
 7. **OK** saves. Nothing is sent.
+
+What the importers read:
+
+- **OpenAPI**: local `$ref`s (`#/components/...`, `#/definitions/...`) are followed; external ones (`other.yaml#/...`) are listed as warnings and left out. Header parameters become headers and cookie parameters one `Cookie` header, all as placeholders (`Accept`, `Content-Type` and `Authorization` parameters are ignored: the Auth Provider sets auth). The body uses JSON when the operation offers it, else a urlencoded form, else the first content type; with no example it is built from the schema (recursive schemas stop at the repeated `$ref`). JSON number and boolean fields get typed placeholders such as `"{{legacy.amount|number}}"`, which render without quotes (`100`, not `"100"`).
+- **Operation servers**: an operation-level `servers` entry on the same origin as the API only changes the base path (**Base path** still wins). One on **another host** is ignored with a warning naming the operation and the host, so a spec file can never point actor credentials at a host you did not choose.
+- **Postman**: a `{{baseUrl}}` (or any variable) in the URL host is resolved from the collection's own `variable` array; a base URL value brings its scheme, port and base path. With no value the import defaults are used and a warning names the host. `url.port` is kept; path variables (`/accounts/:accountId`) become placeholders (`{{data.accountId}}`).
 
 Variable mapping (path, query and body placeholders, Postman variables):
 

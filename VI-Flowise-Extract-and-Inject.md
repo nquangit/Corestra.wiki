@@ -13,7 +13,7 @@ Extract rule đọc một giá trị từ request hoặc response của step và
 
 ## Trang sửa rule
 
-Thêm hoặc sửa rule (double-click, Enter) mở rule thành một trang ngay trong tab **Rules**, không phải dialog, nên request và response vẫn hiện. Đầu trang là **← Rules · Extract rule** (hoặc **Inject rule**) với **Cancel** và **Save** (**Ctrl+S**). Lỗi hiện ngay trên trang; **Suggest from editor selection** đọc vùng chọn của editor lúc bạn bấm. Rời trang khi còn thay đổi chưa lưu (**← Rules**, Cancel, Esc, đổi step, flow hoặc tab chi tiết) sẽ hỏi **Save**, **Discard** hoặc **Keep editing**. Nếu rule hoặc step đã bị xoá trong lúc sửa, trang báo lại và có **Save as new rule**. Rule của **⚙ Flow settings** và của Manual Testing vẫn mở bằng dialog.
+Thêm hoặc sửa rule (double-click, Enter) mở rule thành một trang ngay trong tab **Rules**, không phải dialog, nên request và response vẫn hiện. Đầu trang là **← Rules · Extract rule** (hoặc **Inject rule**) với **Cancel** và **Save** (**Ctrl+S**). Lỗi hiện ngay trên trang; **Suggest from editor selection** đọc vùng chọn của editor lúc bạn bấm. Rời trang khi còn thay đổi chưa lưu (**← Rules**, Cancel, Esc, đổi step, flow hoặc tab chi tiết) sẽ hỏi **Save**, **Discard** hoặc **Keep editing**. Nếu rule hoặc step đã bị xoá trong lúc sửa, trang báo lại và có **Save as new rule**. Tab **Rules** của Manual Testing và rule dùng chung trong **⚙ Flow settings** cũng dùng trang này: trong drawer Flow settings, trang thay chỗ các bảng rule, lưu vào đúng flow mà drawer được mở cho, và khi còn thay đổi chưa lưu thì drawer hiện **Not saved**, Esc hay bấm ra ngoài chỉ ẩn drawer, **Ctrl+S** để lưu.
 
 ## Giá trị đi qua flow như thế nào
 

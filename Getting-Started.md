@@ -59,8 +59,11 @@ A 36 px icon rail at Corestra's right edge, on every tab, opens side views as dr
 | **Watch** (`Ctrl+Alt+W`) | Before/after state checks around Repeater requests (for example the balance after a transfer). | [Watch](Watch) |
 | **Global Retry** (`Ctrl+Alt+G`) | Retry rate-limited or WAF-blocked responses on live Proxy, Repeater, Intruder and Scanner traffic. | [Global Retry](Global-Retry) |
 | **Log** (`Ctrl+Alt+N`) | Errors, warnings and what Corestra did at runtime (with trace ids and a debug level), kept in memory. | [Log](Log) |
+| **Sessions** (`Ctrl+Alt+U`) | Quick switches for Session profiles, login health, **Why this session**. | [Session Handler](Session-Handler#quick-actions-the-sessions-view) |
+| **Shadow** | Replay your live requests as other actors and compare the responses. | [Shadow Replay](Shadow-Replay) |
+| **Getting started** | Three short recipes that tick themselves as the project gets there; opens by itself on an empty project. | [Workspace](Workspace#getting-started) |
 
-Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, and, in an editable request editor, **Add session selection header** and **Select session**.
+Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Open this WebSocket as actors…** (on WebSocket upgrades and messages), and, in an editable request editor, **Add session selection header** and **Select session**.
 
 ## Core concepts
 
@@ -126,7 +129,7 @@ For access-control testing, this order avoids most rework:
 - Only test systems you are authorized to test.
 - Dry run before sending real requests; keep generated matrix rows disabled until you have read them.
 - Mark state-changing and consumable templates accurately, add post-checks for denied state-changing attempts, and use teardown for test data you create.
-- Session Handler, Auto Trigger and Global Retry act on live Burp traffic (including Scanner and Intruder when enabled). Scope them narrowly and disable them when not needed.
+- Session Handler, Auto Trigger, Global Retry and Shadow replay act on live Burp traffic (including Scanner and Intruder when enabled). Scope them narrowly and disable them when not needed.
 - Share sanitized exports by default. A full export contains tokens, cookies and credentials.
 
 ## Limits and gotchas

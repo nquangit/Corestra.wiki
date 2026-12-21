@@ -175,7 +175,7 @@ When a request waits for a fresh TOTP code, the status bar counts down the secon
 | Gray, **Not run** | Not reached in this run. |
 | Gray, **Skipped / Stopped** | Disabled or outside the chosen range, or stopped. |
 
-The header shows done / total for the run. **Done** means the step ran, not that the test passed or the session was valid: a `302` or `4xx` still needs your review. Progress is kept per manual flow in memory, cleared by **Reset runtime**, and the running row scrolls into view without changing the selected request or your unsaved edits.
+The header shows done / total for the run. **Done** means the step ran, not that the test passed or the session was valid: a `302` or `4xx` still needs your review. Progress is kept per manual flow in memory, cleared by **Reset runtime**, and the running row scrolls into view without changing the selected request or your unsaved edits. When the project's request throttle holds sends back, the status line shows **throttled: N waiting** (see [Request throttle](Access-Testing-Matrix-and-Results#run-a-plan)).
 
 ### Flow Log
 
@@ -206,14 +206,15 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 The toolbar has one chip per actor, after the run buttons: a colour dot, the name, the session (**default**, **ask once**, **no session** or a Session profile name) and, after a run, a summary such as `3✓ 1✗` (`2/5` while running; red when a request failed, green when all are done). The selected chip has a bold name and an orange bar along its bottom edge. Chips wrap when there are many. A flow with one actor runs exactly as before.
 
-1. Click **＋** to add an actor (up to 8). Corestra suggests an unused Auth Profile, names the actor after it (otherwise A1, A2…) and picks its linked Session profile if that profile is enabled.
-2. Double-click a chip (or Enter, or right-click → **Edit actor…**) to set name, Auth Profile, Data Profile and session. Each actor needs its own session: two actors cannot both use default/ask once, or the same Session profile (also counting [bound sessions](Session-Handler)). A new actor whose session would clash starts with **no session** until you choose.
+1. Click **＋** to add an actor (up to 8). With several unused Auth Profiles it opens a menu: the Auth Profiles, then each provider's **Anonymous - <provider>** profile (sends the request with the auth removed), then **Actor without Auth Profile**. The actor is named after its Auth Profile (otherwise A1, A2…) and uses its linked Session profile. On an untouched flow (only the default A1, never run) the first **＋** replaces A1. When the linked Session profile is disabled, Corestra asks **Enable & use** or **Add, strip captured identity**, because an actor without its own session would send the capturer's cookies.
+2. Double-click a chip (or Enter, or right-click → **Edit actor…**) to set name, Auth Profile, Data Profile, session and **Strip captured identity** (removes the captured Authorization header, token query parameters and session-like cookies before the actor's session is applied; CSRF and other cookies stay). Each actor needs its own session: two actors cannot both use default/ask once, or the same Session profile (also counting [bound sessions](Session-Handler)). A new actor whose session would clash starts with **no session** and strips the captured identity until you choose.
 3. Right-click a chip: **Duplicate actor**, **Reset this actor** (clears only that actor's runtime). **×** on the chip or Delete removes the actor (after a confirmation). **Reset runtime…** in the Run ▾ menu clears every actor.
 4. With two or more actors the **Run all ▾** menu also offers **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Each actor runs the whole chosen range; Stop cancels all of them.
 5. Click a chip to see that actor's variables; **Response of** switches the response shown; request rows (tint, state, HTTP status) always follow the **selected actor** and change when you click another chip; under each request a row of pills shows every actor (colour, name when it fits, HTTP status, or `✗` failed / `…` running / `—` not run; the selected actor's pill is emphasised; hover for details; with 4+ actors the pills use two lines, and if they still do not fit they drop names, then fold the rest into `+N`); the dot of a flow in the Flows pane shows the worst actor; the Flow Log has an actor filter.
 6. **Copy variables to ▾** copies data variables to another actor, never `credentials.*` / `auth.*`.
+7. Right-click a request → **Test as the other actors** (or a Compare cell → **Test this step as the other actors**): copies the selected actor's data variables to every other actor, runs that request for all actors and opens Compare.
 
-Quick IDOR check: run actor Alice to create or fetch an `orderId`, **Copy variables to ▾ → Bob**, run the request that reads the order as Bob and compare the responses. Corestra never decides whether something is a vulnerability; you do.
+Quick IDOR check: run actor Alice to create or fetch an `orderId`, right-click the request that reads the order → **Test as the other actors**, then read Compare. Corestra never decides whether something is a vulnerability; you do.
 
 Two actors sharing one TOTP secret wait for each other's fresh code (about 30 s).
 
@@ -234,7 +235,7 @@ With one actor, a breakpoint is just a chance to edit variables before sending. 
 
 ### Compare actors and promote to Access Testing
 
-- The **Compare** view (icon rail, right edge, while Manual Testing is shown) shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target.
+- The **Compare** view (icon rail, right edge, while Manual Testing is shown) shows every actor at once: one row per request, one column per actor (with its last run time). A cell reads `status · size · group`: actors with the same letter got the same status and body (after ignore rules); the **Reference** actor is always A. 3xx cells show the redirect target. For a GraphQL request the step column also names the operation (`POST /graphql · mutation UpdateUser`), and the pair detail says whether the two actors sent the same GraphQL operation (identical/differs).
 - **⚑n**: n values of the Reference actor (its variables and identifiers from its own responses) appear in the other actor's response. Values that were also in the other actor's request (just echoed) are gray.
 - Click a cell for the Reference ↔ actor detail: summary (status, size, time, field count), JSON diff per field (Changed / Same / Ignored; arrays matched by `id`/`uuid` when present), headers, leaked values and where they are, and whether the two requests' Authorization / session cookie / token parameter **differ or match**, to catch an actor that still carries another actor's session (false positive).
 - **Ignore rules…** (per project): built-in volatile fields (`*At`, timestamps, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) plus your own (JSON key, JSON path, header, body regex), with match counts. Ignored fields are still shown (struck through), they just do not count for grouping.
@@ -266,9 +267,10 @@ When you copy from Flowise, safe inject rules become part of the request text:
 | Query/Form `id` from variable `objectId` | `id={{objectId\|urlEncode}}` |
 | JSON path `token` from variable `token` | `"token":"{{token\|jsonEscape}}"` |
 | Raw Body Replace from variable `payload` | `{{payload}}` in the body |
-| Static value | applied to the copy immediately |
+| Static value (no send-time-only transform) | applied to the copy immediately |
+| Static value with a send-time-only transform such as `totp` | `{{static.<rule>\|chain}}` plus a `static.<rule>` default variable in **⚙ Flow settings** |
 
-Transforms on VARIABLE values are kept in the placeholder when they can be expressed. Unrelated query text stays as it was.
+Transforms on VARIABLE values are kept in the placeholder when they can be expressed. Unrelated query text stays as it was. A static value whose chain has a send-time-only transform (`totp`, also inside a transform group) is not applied at copy time, so the TOTP code is computed at each send; a name clash with an existing default variable gets `_2`, `_3`… Static chains whose arguments contain placeholders (for example `hmac:sha256:{{runtime.uuid}}`) stay in **Rules** to run at send time. After the copy, the dialog lists the static rules written into the request, the `static.*` defaults created and the rules retained in **Rules**.
 
 Regex replacements, interactive input, templates with complex transforms and other mutations that cannot be converted safely stay as **retained** rules in the **Rules** tab; so do the rules after them, to keep the order. A dialog lists them after the copy. Retained rules run **after** the template and can overwrite what you typed.
 
@@ -277,6 +279,8 @@ To pause retained rules, untick **Apply inject rules for this request** in the *
 ## Shared rules and default variables
 
 Select the pinned **⚙ Flow settings** row at the top of the request list to set, for the whole manual flow, inject and extract rules that apply to every request and default variables for every run. It works exactly as in Flowise; see [Flow settings](Flowise-Flows-and-Steps#flow-settings-shared-rules-and-default-variables). A request's own rule with the same target and selector (or extractor of the same variable) wins over the shared one.
+
+Adding or editing a rule (in a request's **Rules** tab or in **⚙ Flow settings**) opens the inline rule page, as in Flowise; see [The rule editor page](Flowise-Extract-and-Inject#the-rule-editor-page). Leaving the **Rules** tab with unsaved changes asks **Save**, **Discard** or **Keep editing**.
 
 ## Copy rules between requests
 

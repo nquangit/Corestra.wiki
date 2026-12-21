@@ -93,7 +93,11 @@ Details: [Authentication](Authentication), [Auth Recipes](Auth-Recipes).
 | Custom scope table ignored | Profile uses **BURP_TARGET_SCOPE** mode | Switch to custom scope, or add the host to Burp's target scope. |
 | Wrong actor's session injected | Several profiles match; the first one wins. **General** can also match | Narrow scopes, check profile order and the General profile; choose the actor per request ([Choosing a Session](Choosing-a-Session)). |
 | No re-login when the app returns 401 | No "session lost" condition configured | Linked: enable provider failure rules and a Target Retry Policy. Standalone: set **Re-login on status** / **Re-login if body contains**. |
-| Re-login stops for a while | A failed re-login waits 30 s before trying again | Fix the login flow; check **Errors**. |
+| Re-login stops for a while | Failed logins back off (30 s up to 5 min); after 5 in a row automatic login is paused | Fix the login flow; read the pill in the **Sessions** view, then **Retry now**. |
+| Burp gets `503` with `Corestra: session '…' not ready` | The session cannot be used (login failing, backing off with an expired session, an injection rule without value) and the policy is **Corestra response** | Fix the login (see the Log), or set **When the session is not ready** to **Drop** / **Send anyway** on the provider's **Live traffic** page. |
+| Burp gets `503` `no session for X-Corestra-User: …` | The named user's profile is off, does not take that tool, or does not exist; a named user never falls back to General | Enable the profile (the **Sessions** view offers **Enable**), widen its **Requests from**, or fix the header value. |
+| Not sure which profile handled a request | Several profiles, binds, PwnFox colours | Open **Sessions › Why this session**: reason, rules applied and not applied, the request as sent. |
+| PwnFox container gets no session on some sites | The colour only applies in Burp's target scope or on the profile's own non-header conditions | Add the host to Burp's target scope or to the profile's scope. |
 | Request replayed twice | Re-login resends the failed request once | Use `NO_RETRY` (linked) or clear **Resend the failed request once** (standalone) for non-idempotent operations. |
 | Scheduled re-auth looks late | Workers busy or backoff after failures | Check **Project > Scheduler Jobs**: **State**, **Next run (estimated)**, **Last result**. |
 
@@ -129,11 +133,13 @@ Details: [Global Retry](Global-Retry).
 | URL still has the old ID after changing Data Profile | Request has no `{{data.*}}` placeholder or inject rule | Parameterize the template (Templates > Insights can propose it). |
 | Wrong request in the flow is evaluated | Target step of the snapshot | Check the Flow Target's target step; avoid the Last Step shortcut when the target is in the middle. |
 | Source flow changed but runs use the old request | Flow Target snapshot is stale | Create a new snapshot and select it in the Matrix row. |
-| 401/302 accepted as a correct DENY | Actor's auth was invalid, not denied | Validate the actor's session; expired tokens do not prove authorization. |
+| 401/302 accepted as a correct DENY | Actor's auth was invalid, not denied | Validate the actor's session; expired tokens do not prove authorization. A response that still matches the provider's failure rules is marked `REVIEW` "Actor session invalid". |
+| Rows `SKIPPED` with "failed the pre-run check" | The actor could not log in or failed whoami/validate before the plan | Fix the actor's login, or test it with **Check now as** on the provider's **Check > Whoami**. |
+| Burp shows "Authentication required" and a run, Shadow replay or re-login stalls | A `401` with `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` makes Burp prompt for platform credentials; the sending thread waits until the prompt is closed | Before replaying as other actors (especially Anonymous), untick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, or tell the prompt not to ask again for that host. |
 | 200 reported as SUSPICIOUS, or unexpected ALLOW/DENY | App returns business denials with HTTP 200 | Configure an Evaluation Profile for the app's deny body; add post-checks for state-changing operations. |
 | **Run Selected** ran a disabled row | **Enabled** only filters **Start Plan** | Do not select rows you do not want to run. |
 | Setup DATA_OWNER cannot choose an actor | Data Profile has no Owner Auth Profile | Set the owner on the Data Profile. |
-| Imported template looks wrong | Wrong default scheme/host/base path, YAML input, unsupported scripts | Review import warnings; convert OpenAPI YAML to JSON before importing. |
+| Imported template looks wrong | Wrong default scheme/host/base path, external `$ref`s, a Postman host variable with no value, an operation server on another host (ignored), unsupported scripts | Review import warnings and fix the defaults. |
 
 Details: [Access Testing Overview](Access-Testing-Overview), [Access Testing: Flow Targets](Access-Testing-Flow-Targets), [Access Testing: Matrix and Results](Access-Testing-Matrix-and-Results).
 
@@ -142,7 +148,8 @@ Details: [Access Testing Overview](Access-Testing-Overview), [Access Testing: Fl
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Imported project cannot log in | Sanitized export replaced secrets with `<redacted>` or removed them | Re-enter credentials and static secrets. |
-| Import overwrote my Auth/Access/Session setup although I chose **Merge** | Merge applies only to flows, manual drafts and watches | Export the current project before importing. |
+| An import changed more than expected | A section was set to **Replace** in the preview | Click **Undo last import** on the Import / Export page. |
+| Data is listed under **Danger Zone › Recovered data** | Corestra could not read a stored document (for example written by a newer version) and moved it aside | Right-click → **Restore…** (import preview) or **Export to file…**. |
 | Shared flow file contains tokens | **Export Flow(s)** is never sanitized | Share a sanitized **Export Project** instead. |
 | `Proxy port must be a number from 1 to 65535.` | Invalid port in **HTTP send mode** | Enter a valid port; the old value is restored. |
 | Burp project file is large but Corestra data is small | Burp history and Logger data dominate | The **Danger Zone** number only counts Corestra's own data. |

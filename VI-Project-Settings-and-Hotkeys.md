@@ -15,11 +15,12 @@ Tab **Project** chứa mọi thứ không thuộc riêng tính năng nào: thôn
 | **Project Details** | **Name:**, **Owner:**, **Description:**, **Note:**, thời điểm tạo/cập nhật, số flow, step và rule | Burp project |
 | **HTTP send mode** | **Standard** / **Proxy Pipeline**, **Proxy host:**, **Port:** | Burp project |
 | **Organizer evidence (saved in this project)** | chép request do Flowise và Manual Testing gửi vào Burp Organizer (mặc định bật; xem [Bằng chứng trong Organizer](VI-Organizer-Evidence)) | Burp project |
-| **Import / Export** | **Import Project**, **Export Project**, chế độ **Access export:**, **Import Flow(s)**, **Export Flow(s)** | file bạn chọn |
+| **Request throttle** (trang **Sending & evidence**) | **Max concurrent requests per host**, **Minimum delay between requests (ms)** (xem [Request throttle](#request-throttle)) | Burp project |
+| **Import / Export** | **Import Project**, **Export Project**, chế độ **Secrets**, **Import Flow(s)**, **Export Flow(s)**, **Undo last import** | file bạn chọn |
 | **Reusable transforms** | **Transform groups…**: chuỗi transform có tên, dùng trong rule bằng `group:NAME` (xem [Giá trị và transform](VI-Flowise-Values-and-Transforms#transform-group)) | dữ liệu project |
 | **Extension (saved in Burp, all projects)** | checkbox kiểm tra cập nhật, checkbox **TOTP: wait for a fresh code…** và **Re-authenticate shortly before an extracted JWT expires** (đều bật sẵn), **TOTP clock offset** (số giây cộng vào giờ hệ thống cho mọi mã TOTP, ±3600, mặc định 0), các ô phím tắt, **Apply**, **Defaults** | user settings của Burp |
 | **Scheduler Jobs** | theo dõi trực tiếp các job bảo trì của Session Handler | chỉ trong bộ nhớ |
-| **Danger Zone** | dung lượng dữ liệu Corestra hiện tại, **Refresh size**, **Clean Burp Project Data** | — |
+| **Danger Zone** | dung lượng dữ liệu Corestra hiện tại, **Refresh size**, **Recovered data**, **Clean Burp Project Data** | — |
 
 Các ô text được lưu khi bấm Enter hoặc rời khỏi ô.
 
@@ -40,18 +41,27 @@ Proxy host và port vẫn sửa được ngay cả khi ở mode Standard, vì t�
 
 Timeout của Proxy Pipeline: 10 giây để kết nối tới listener, 30 giây để đọc.
 
+## Request throttle
+
+**Project > Sending & evidence > Request throttle** giới hạn request theo host đích, để không dồn dập vào target có rate limit hay WAF:
+
+- **Max concurrent requests per host** và **Minimum delay between requests (ms)** (khoảng cách tối thiểu giữa hai lần bắt đầu gửi tới cùng host). `0` = không giới hạn; mặc định cả hai tắt.
+- Áp dụng cho row Access Testing (target, post-check, teardown; setup flow không tính), race và lần gửi của Manual Testing. Flowise, auth/login flow và traffic Burp live không bị giới hạn.
+- Race chỉ giữ giới hạn concurrent, không bao giờ dùng delay; race có nhiều worker hơn giới hạn sẽ không gửi được thành một batch single-packet và ghi rõ trong warning.
+- **Start Plan** có **Throttle this run differently** để đặt giới hạn riêng cho một plan. Khi có request đang chờ, thanh chạy của Matrix và dòng trạng thái Manual Testing hiện **throttled: N waiting**.
+
 ## Export project
 
 1. Mở **Corestra > Project**.
-2. Chọn chế độ **Access export:** (mặc định `SANITIZED_EXPORT`). Dù nhãn ghi "Access", chế độ này áp dụng cho toàn bộ file project: flow, manual draft, Authentication, Access Testing, Session Handler profile và watch.
+2. Chọn chế độ **Secrets** cạnh **Export Project** (mặc định *Sanitized export*). Chế độ này áp dụng cho mọi phần của file project: flow, manual draft, Authentication, Access Testing, Session Handler profile và watch.
 3. Bấm **Export Project**. Với `FULL_EXPORT` bạn phải xác nhận một cảnh báo trước.
-4. Chọn tên file (mặc định là tên project, hoặc `corestra-project.json`) và lưu.
+4. Chọn tên file (mặc định là tên project, hoặc `corestra-project.json`) và lưu. File được ghi ra file tạm trước rồi mới chuyển vào chỗ, nên ghi lỗi giữa chừng không để lại file dở.
 
 | Mode | Secret được xử lý thế nào | Dùng cho |
 |---|---|---|
-| `SANITIZED_EXPORT` | Giá trị secret thay bằng `<redacted>`. | Chia sẻ với đồng đội hoặc đính kèm ticket (mặc định). |
-| `EXCLUDE_SECRETS` | Giá trị secret bị xóa (để trống), auth state và giá trị session state bị bỏ. | Chia sẻ khung cấu hình không còn dấu vết secret. |
-| `FULL_EXPORT` | Giữ nguyên mọi thứ, gồm token, cookie, credential và ID đối tượng. | Bản backup của riêng bạn ở nơi lưu trữ tin cậy. |
+| *Sanitized export* (`SANITIZED_EXPORT`) | Giá trị secret thay bằng `<redacted>`. | Chia sẻ với đồng đội hoặc đính kèm ticket (mặc định). |
+| *Exclude secrets* (`EXCLUDE_SECRETS`) | Giá trị secret bị xóa (để trống), auth state và giá trị session state bị bỏ. | Chia sẻ khung cấu hình không còn dấu vết secret. |
+| *Full export* (`FULL_EXPORT`) | Giữ nguyên mọi thứ, gồm token, cookie, credential và ID đối tượng. | Bản backup của riêng bạn ở nơi lưu trữ tin cậy. |
 | `ENCRYPTED_EXPORT` | Chưa triển khai; không có trong UI. | — |
 
 Ở cả hai chế độ sanitize, Corestra:
@@ -66,26 +76,32 @@ Scenario runtime của Access Testing không bao giờ được lưu vào file p
 
 ## Import project
 
-1. Bấm **Import Project** và chọn file `.json` do Corestra export.
-2. Đọc phần tóm tắt: số flow, auth provider và profile, data profile, template, evaluation profile, matrix row, result, evidence, report draft, manual draft, session profile, watch, và send mode.
-3. Chọn **Merge**, **Replace All** hoặc **Cancel**.
+1. Bấm **Import Project** (hoặc **Import Flow(s)**; cả hai đều nhận file project lẫn file chỉ có flow) và chọn file `.json` do Corestra export.
+2. Màn hình xem trước mở ra, mỗi phần một dòng: **Flowise flows**, **Manual Testing flows**, **Authentication and Access Testing**, **Session Handler profiles**, **Watches**, **Project settings**, cùng một dòng extras cho dữ liệu như ignore rule và baseline retest của Access.
+3. Chọn thao tác cho từng phần và đọc trước kết quả (số mục mới / cập nhật / không đổi / bị xoá):
 
-Merge và Replace All thay đổi gì:
+| Thao tác | Tác dụng |
+|---|---|
+| **Keep** | Giữ nguyên phần đó. |
+| **Merge** | Thêm mục mới, cập nhật mục cùng id (extras được gộp theo từng mục, nên baseline và ignore rule đang có vẫn còn). |
+| **Replace** | Các mục trong file thành toàn bộ phần đó. |
 
-| Dữ liệu | Merge | Replace All |
-|---|---|---|
-| Flow của Flowise | Flow được import được thêm vào. Flow trùng ID được thêm thành một bản riêng với ID mới. | Flow hiện có bị xóa trước. |
-| Manual Testing draft, watch | Được thêm; mục import trùng ID thay thế mục hiện có. | Mục hiện có bị xóa trước. |
-| Authentication, Access Testing (provider, profile, data profile, template, matrix, result, evidence, draft) | Bị thay bằng nội dung trong file. | Bị thay. |
-| Session Handler profile | Bị thay bằng nội dung trong file. | Bị thay. |
-| Project settings (HTTP send mode, proxy listener, profile Global Retry, cài đặt chọn session) | Bị thay bằng settings trong file. | Bị thay. |
+4. Bấm import. Không có request nào được gửi.
 
-Không import được khi một request Manual Testing đang gửi; chờ nó xong. Sau khi import file đã sanitize, nhập lại mọi giá trị hiện `<redacted>` hoặc bị để trống (credential, secret tĩnh) trước khi chạy bất cứ thứ gì.
+Chi tiết:
+
+- Phần không có trong file, hoặc không đọc được, hiện lý do và được giữ nguyên; không bao giờ lặng lẽ bị thay bằng giá trị mặc định.
+- **Merge** phần Settings giữ send mode, proxy và các công tắc của bạn; gộp transform group, flow group và profile Global Retry theo tên/id. Cài đặt Shadow được import luôn ở trạng thái tắt (xem [Shadow Replay](VI-Shadow-Replay)).
+- Giá trị được ghi đúng như trong file. Nếu các mục sắp ghi có giá trị `<redacted>` (file đã sanitize), màn hình xem trước cảnh báo kèm số lượng; nhập lại các giá trị đó trước khi chạy bất cứ thứ gì.
+- Flow (Flowise hoặc Manual) trùng id nhưng nội dung khác được thêm thành bản sao với id mới; mọi tham chiếu tới nó trong file đi theo bản sao (action trigger flow, flow group, flow login/refresh/validate của Auth Provider, flow target của Access, flow login của Session Handler). Flow giống hệt thì bỏ qua.
+- Không import được khi Access Testing plan hoặc Manual Testing đang gửi request.
+
+**Undo last import** (trang Import / Export): trước khi ghi, Corestra lưu bản sao các phần sắp bị thay đổi. Undo đưa chúng về như trước; thay đổi làm sau đó trong các phần này sẽ mất. Nếu một phần đã lưu không đọc được, Undo từ chối, nêu tên các phần đó và giữ lại bản sao. Nếu ghi lỗi giữa chừng, dữ liệu cũ được ghi lại ngay.
 
 ## Chỉ export hoặc import flow
 
 - **Export Flow(s)** mở hộp **Select Flows to Export** (mọi flow được chọn sẵn; flow trùng tên được phân biệt bằng số step và vị trí). File là tài liệu chỉ chứa flow, mặc định tên `flows-export.json`.
-- **Import Flow(s)** đọc file đó và hỏi **Merge** hoặc **Replace All**, chỉ áp dụng cho flow của Flowise.
+- **Import Flow(s)** mở cùng màn hình xem trước như **Import Project**.
 
 Export flow **không được sanitize**: file chứa request đã lưu cùng header và response đã capture gần nhất. Hãy xử lý nó như một bản full export, hoặc dùng **Export Project** với chế độ sanitize để chia sẻ flow.
 
@@ -176,13 +192,21 @@ Bảng chỉ refresh mỗi giây khi tab Project đang hiển thị; ẩn tab kh
 
 Đây là dung lượng các chuỗi do Corestra lưu (gồm auth checkpoint và bản phục hồi của tài liệu bị hỏng). Đây không phải dung lượng file Burp project và không tính HTTP history hay dữ liệu Logger của Burp, nên con số nhỏ ở đây không giải thích được vì sao file project lớn.
 
+**Recovered data** liệt kê dữ liệu đã lưu mà Corestra không đọc được và đã chuyển sang chỗ riêng thay vì làm mất, ví dụ tài liệu do bản Corestra mới hơn ghi một giá trị mà bản này chưa biết. (*Trường* lạ từ bản mới hơn chỉ bị bỏ qua, kèm cảnh báo trong [Log](VI-Log).) Mỗi loại giữ các bản mới nhất: bản mới nhất và 5 bản cũ hơn. Chuột phải một dòng:
+
+- **Restore…** mở màn hình xem trước import cho phần đó (Keep / Merge / Replace);
+- **Export to file…** lưu nguyên văn ra file;
+- **Delete** xoá bản sao (không khôi phục được).
+
+Các loại không thuộc phần nào (lane, mark của Manual Testing, checkpoint trạng thái Auth Profile) chỉ xuất ra file hoặc xoá được.
+
 **Clean Burp Project Data** xóa vĩnh viễn, sau khi xác nhận: mọi flow, Manual Testing draft, cấu hình, kết quả và evidence của Authentication và Access Testing, Session Handler profile và state, watch, thông tin project, settings và dữ liệu phục hồi. Hãy export trước nếu cần giữ gì. Phím tắt và cài đặt kiểm tra cập nhật được giữ lại vì chúng nằm trong user settings của Burp.
 
 ## Giới hạn và lưu ý
 
-- Chế độ **Access export:** áp dụng cho toàn bộ file project, không chỉ Access Testing.
+- Chế độ **Secrets** áp dụng cho toàn bộ file project, không chỉ Access Testing.
 - **Export Flow(s)** không bao giờ được sanitize và có kèm response đã capture.
-- Import thay thế Authentication, Access Testing, Session Handler profile và project settings kể cả khi chọn **Merge**; chỉ flow, manual draft và watch được merge.
+- Import ghi giá trị đúng như trong file; file đã sanitize sẽ import cả placeholder `<redacted>`, màn hình xem trước có đếm số lượng.
 - Sanitize dựa trên mẫu tên. Secret nằm trong tên trường lạ hoặc văn bản tự do vẫn có thể lọt qua; xem lại file đã sanitize trước khi gửi ra ngoài nhóm.
 - Proxy Pipeline cần listener đang chạy. Nếu listener dừng hoặc sai port, mọi request Corestra gửi đều lỗi kết nối (xem [Xử lý sự cố](VI-Troubleshooting)).
 - Giá trị **Port:** không hợp lệ (ngoài 1 tới 65535) bị từ chối với hộp **Invalid Project Settings** và giá trị cũ được khôi phục.

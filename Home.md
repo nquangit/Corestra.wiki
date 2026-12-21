@@ -22,6 +22,10 @@ New here? Start with [Getting Started](Getting-Started): install, a tour of ever
 | Keep live Burp traffic logged in | [Session Handler](Session-Handler) |
 | Send a request as Alice, Bob or Admin | [Choosing a Session](Choosing-a-Session) |
 | Test IDOR / broken access control across users | [Access Testing Overview](Access-Testing-Overview) |
+| Test one captured request as every other user in a few clicks | [Test this request as other actors](Access-Testing-Overview#test-this-request-as-other-actors) |
+| Replay my browsing as other users automatically (Autorize-style) | [Shadow Replay](Shadow-Replay) |
+| Test GraphQL operations, alias IDOR, or a WebSocket as several users | [GraphQL and WebSocket](GraphQL-and-WebSocket) |
+| Set up OAuth 2.0 / OIDC login quickly | [Auth Recipes](Auth-Recipes#14-oauth-20--oidc-from-a-template) |
 | Edit and replay requests with variables by hand | [Manual Testing](Manual-Testing) |
 | Survive rate limits and WAF blocks | [Global Retry](Global-Retry) |
 | Check what a Repeater request changed (balance, stock) with before/after probes | [Watch](Watch) |

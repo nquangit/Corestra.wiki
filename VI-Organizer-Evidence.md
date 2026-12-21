@@ -10,6 +10,7 @@ Có từ v0.33.0.
 
 - Các lần chạy do bạn bấm: **Run flow** / **Run step** / **Run from here** trên toolbar Flowise, và mọi lần chạy của Manual Testing (một request, một đoạn, cả flow, mọi actor). Flow con được trigger trong các lần chạy đó cũng được ghi.
 - Không bao giờ ghi: flow login của Auth Provider, setup/teardown của Access Testing, flow chạy từ session-handling rule của Burp, Auto Trigger trên traffic live. **Render** (chưa gửi) không ghi.
+- Kết quả Access Testing không tự ghi. Muốn giữ một result, chuột phải nó ở **Results** > **Add to Organizer** (Notes `[Corestra Access #<key>] <row> · <actor> · run <id>`, key theo matrix row; luôn gửi, bất kể công tắc của project). Xem [Matrix và kết quả](VI-Access-Testing-Matrix-and-Results#đưa-kết-quả-về-burp).
 - Request ghi vào là bản Corestra trao cho Burp: đã áp biến, inject rule và session, nhưng **chưa** qua các extension nạp bên dưới Corestra (ví dụ extension mã hoá body). Response là response Corestra nhận được.
 - Chỉ ghi khi có response. Request bị timeout hay lỗi mạng chỉ có trong Flow Log và Logger của Burp.
 

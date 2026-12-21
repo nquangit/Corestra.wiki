@@ -51,6 +51,23 @@ A simple GET endpoint needs only 2 Auth Profiles, 1 Data Profile, 1 Template and
 
 All tables use right-click menus: right-click for **Add…**, double-click or Enter to edit, Delete key to remove, **Duplicate** to copy a record.
 
+## Test this request as other actors
+
+The quickest way to ask "can Bob do what Alice just did?" without building anything by hand:
+
+1. Right-click one or more requests anywhere in Burp (Proxy history, Repeater, Logger…) > **Corestra** > **Test this request as other actors…**. For a template that already exists, use the command palette (Ctrl+Alt+K) > **Test a template as other actors…**.
+2. Pick the **Owner**: preselected when the request carries an `X-Corestra-User` header naming an Auth Profile, otherwise you must choose.
+3. Tick the actors to test as (every enabled Auth Profile, Anonymous included, ticked by default) and click **OK**.
+
+Corestra then:
+
+- reuses the template captured from the very same request (same source hash) or creates one (without `X-Corestra-User`, enabled);
+- replaces literal object ids with `{{data.*}}` values in a Data Profile owned by the owner (an empty one when the request has no ids);
+- generates owner-vs-others rows: owner `ALLOW` as the baseline; same-role peers and Anonymous `DENY`; admins and other roles `REVIEW`;
+- runs them one by one exactly like **Run Selected** (the request throttle applies) and opens a drawer in Access Testing with one line per actor: HTTP status, body length, verdict and reason. Double-click a line to open that result in **Results**.
+
+The template, Data Profile and rows stay, so you can rerun them in a plan later.
+
 ## Worked example: does Bob read Alice's account?
 
 Alice and Bob are both `CUSTOMER` users of `app.example.com`. Alice owns account `acct-alice-001`. The endpoint is `GET /api/accounts/{accountId}`.
@@ -177,8 +194,8 @@ If the application returns 200 with an error body for a denial, add an Evaluatio
 | Column | Meaning |
 | --- | --- |
 | Risk / Level | Score from the request, its captured response and the workspace |
-| Operation (inferred) | `READ_ONLY`, `STATE_CHANGING`, `CONSUMABLE`... guessed from method/path/body; `*` means it differs from the template |
-| Identifiers | Object IDs found; "(n literal)" means hard-coded values not yet parameterized |
+| Operation (inferred) | `READ_ONLY`, `STATE_CHANGING`, `CONSUMABLE`... guessed from method/path/body; for GraphQL, a mutation is state-changing and a query read-only; `*` means it differs from the template |
+| Identifiers | Object IDs found (also in GraphQL `variables`); "(n literal)" means hard-coded values not yet parameterized |
 | Recommended strategies / Ready | Matrix generators that fit this template, and how many have all prerequisites |
 
 The details pane explains each score, lists what is missing before generating a matrix, and lists sensitive fields seen in the captured response (candidates for an Evaluation Profile).
@@ -188,6 +205,8 @@ Buttons:
 - **Apply Inferred Operation** stores the inferred operation type on the template.
 - **Parameterize Identifiers…** replaces literal IDs with `{{data.<name>}}` placeholders and stores the original values in a Data Profile. Choose **Owner** (the actor who captured the request) and **Store in** (an existing Data Profile or `<New Data Profile>`). A key already used for another value gets a numeric suffix.
 
+GraphQL templates also offer **Split GraphQL batch into one template per operation** and **GraphQL alias variants…** in their right-click menu; see [GraphQL and WebSocket](GraphQL-and-WebSocket).
+
 ## Limits and gotchas
 
 - Role, tenant and branch labels only drive the generators. They never change server-side permissions.
@@ -196,7 +215,7 @@ Buttons:
 - Templates do not carry Flowise inject/extract rules. If the request needs values from earlier requests, use a Flow Target or a setup flow.
 - Results redact tokens, passwords and cookies. Two `<redacted>` values looking alike does not mean two actors share a token.
 - While a plan runs, the Data Profiles, Templates, Flow Targets and Evaluation Profiles tabs are locked.
-- A 401 on a DENY row may just mean the actor's session expired. Confirm the actor's ALLOW baseline works before trusting a denial.
+- A 401 on a DENY row may just mean the actor's session expired. Corestra marks a response that still matches the provider's failure rules `REVIEW` ("Actor session invalid") and checks every actor before a live plan, but still confirm the actor's ALLOW baseline works before trusting a denial.
 
 ## See also
 

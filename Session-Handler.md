@@ -55,6 +55,15 @@ You do not need injection rules on the Session Profile: the provider's rules run
 
 **Clear state** on a linked profile clears the actor's shared auth state (credentials are kept). Deleting the Auth Profile keeps the Session Profile; its Auth Profile field then shows `Missing Auth Profile`.
 
+### Shortcut: Use for live traffic…
+
+Right-click an Auth Profile → **Use for live traffic…** (also a button in the Auth Profile drawer, and **Live traffic…** on its row in the [Sessions view](#quick-actions-the-sessions-view)) does the steps above in one dialog:
+
+- It enables the Auth Profile's linked Session profile (creating it when missing).
+- It sets which requests get the session: **every request in Burp's target scope**, **requests to the hosts of the provider's login flow** (case-insensitive), or **only requests with `X-Corestra-User: <name>`** (the generated default). **Requests from** is kept as it is.
+- When the Auth Provider has no failure rules, it offers the "session lost" rule status `401`, so live traffic logs in again and resends once. `403` is not offered: on most apps it is a correct denial; add it in the provider only when it means an expired session.
+- **Apply and send test** saves, then sends one request picked from recent Proxy history (filtered by the scope choice) as that user, the way live traffic would go (login on demand, injection rules), through Corestra's own transport. The result names the rules injected and the ones that changed nothing, the status, and shows the sent request and the response in Burp editors. A session that is not ready (login failing, backing off) is not sent and the reason is shown.
+
 ## Scope: which requests use the profile
 
 ### Requests from
@@ -111,12 +120,14 @@ Each rule can also carry its own PORT, PROTOCOL, PATH or HEADER conditions. Righ
 | HEADER | Value of the named header; the header must exist | `X-Corestra-User` / `^Alice$` |
 | BODY | Request body text | `operation=read` |
 | JSON_PATH | Values the JSON path in Selector picks from a JSON body (any value matching counts) | `$.user.role` / `^admin$` |
+| GraphQL operation | Each operation of a GraphQL request body, written `mutation UpdateUser` (any operation matching counts; blank = any GraphQL request) | `^mutation (UpdateUser\|DeleteUser)$` |
 
 - Patterns are Java regex searched anywhere (`find`). Anchor exact values with `^...$`, escape dots, add `(?i)` for case-insensitive.
 - A blank pattern means "any value" (HEADER still requires the header to exist).
 - Header names are case-insensitive; the first header with that name is used.
 - To filter on a virtual host different from the destination, use `HEADER Host`.
 - An invalid regex or a HEADER without a name shows `Not saved` and keeps the previous scope.
+- **GraphQL operation** parses the body of every live request it is checked against; put it in a rule together with the GraphQL endpoint's `HOST`/`PATH`. See [GraphQL and WebSocket](GraphQL-and-WebSocket).
 - Old flat scopes keep AND semantics; the Preview warns when several shared HOST conditions must all match. Move alternative hosts into separate rules.
 
 When two profiles match the same request, the first enabled one in the list wins; the order of priority is explained in [Choosing a session](Choosing-a-Session).
@@ -194,12 +205,34 @@ TTL cannot notice a token revoked early. The Session Handler checks each live re
 Safeguards:
 
 - Only one re-authentication per lost session; other in-flight responses from it are resent with the new session without another login.
-- After a failed re-authentication, new attempts wait 30 seconds, so Intruder or Scanner cannot hammer the login endpoint or lock the account.
+- After a failed automatic login (login on demand, live re-login, scheduled), further attempts wait 30 s, then 1, 2, 4 and at most 5 minutes, so Intruder or Scanner cannot hammer the login endpoint or lock the account. A useless re-login counts as a failure too: the resent request still matches a failure rule (for example a rule matching an ordinary 403), or more than 5 re-logins happen within a minute.
+- After 5 failures in a row the profile is **paused**: no automatic login until you press **Retry now** in the [Sessions view](#quick-actions-the-sessions-view). A manual login that works, **Clear state**, **Expire now**, a state edit or saving the profile also clears the back-off. Back-off and pause are runtime only.
+- Live extraction updates values but not the expiry: login on demand still runs when the login's TTL ends.
 - A failure page is never used as a source for extraction rules.
 - The resend goes directly (not through Proxy Pipeline) and is Corestra traffic, so Session Handler and Auto Trigger do not process it again. History shows the original request; the tool gets the resent response.
 - Every step goes to the Corestra [Log](Log) tab (area **Session**) under the live request's trace `L-<message id>`: the matched Failure rule, the re-login and its auth flow, and whether the request was resent or why not. A Manual Testing lane broken by that re-login names it as the cause.
 
 Global Retry runs before the Session Handler, so a session-lost response after retries still triggers re-login. See [Global Retry](Global-Retry).
+
+## When the session is not ready (fail closed)
+
+A profile that can log in is **not ready** when its login on demand failed, logins are backing off or paused and the stored session has expired, or an injection rule has no value. What happens then is set per Auth Provider (**Live traffic**) or on a standalone profile:
+
+| Choice | Effect |
+| --- | --- |
+| **Corestra response** (default) | Burp gets `HTTP/1.1 503` with `Corestra: session 'Alice' not ready (login failed: …)` and an `X-Corestra-Blocked` header. Nothing reaches the target, so the captured or stale identity is never sent. |
+| **Drop** | The request is dropped. |
+| **Send anyway** | The request is sent as it is (the old behaviour), with a WARN in the Log. |
+
+- Profiles without authentication (plain injection/extraction, for example General picking a token up from Proxy traffic) are never stopped.
+- A session still valid by its expiry keeps being used while re-logins back off.
+- A request naming a user with `X-Corestra-User` (or a mapped PwnFox colour) is served only by that user's profile and never falls back to General; see [Choosing a session](Choosing-a-Session#the-x-corestra-user-marker-header).
+
+## Strip captured identity
+
+**Strip captured identity** (Auth Provider → **Live traffic**, off by default): before a linked user's session is injected, the cookies, headers and query parameters the request was captured with are removed: the names the provider's rules set plus usual session names such as `PHPSESSID`, `token`, `Authorization`. A request captured as Alice and sent as Bob then no longer carries Alice's cookies.
+
+Provider rules that inject into Body JSON, Body form or Path work in Access Testing only; the Session Handler logs one WARN per such rule.
 
 ## During renewal
 
@@ -250,10 +283,23 @@ The key icon in the bottom group of the right-edge icon rail (next to Watch, Glo
 
 - **Live session handling** (top switch, saved per project, on by default): turn it off to pause everything Session Handler does on Burp's live traffic: session injection, live extraction, re-login/resend and Burp session rules ("Corestra: run prerequisite flows"). Requests pass through untouched. Flowise, Manual Testing and Access Testing are **not** affected. While paused the rail icon shows an orange dot and its tooltip says "paused"; the Log gets one INFO line per switch (each skipped request is logged at DEBUG only).
 - One row per Session profile, in match-priority order: avatar (as in the Session Handler list; faded = off), name, status (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = linked slot without a user, `disabled`), and a second line with the Auth Provider (or Standalone) and the last auth change, with time and trace id to find it in the Log.
+- **Login health**: while logins fail the pill reads `Login failing · retry in 27 s` or `Paused after 5 failed logins` (hover for the last problem), the row offers **Retry now** (clears the back-off and logs in at once) and the rail icon gets an alert dot. See [Live re-login](#live-re-login-when-the-session-is-lost).
+- **Enable**: when a request named a disabled profile with `X-Corestra-User`, the view offers to enable it.
+- **Live traffic…**: opens [Use for live traffic…](#shortcut-use-for-live-traffic) for that row's Auth Profile.
 - **⇄** (linked profiles only): bind to another profile's session, same rules as the "⇄ Session" strip in Session Handler (one hop, runtime only); **↺** goes back to its own session. A profile another one uses shows "⇄ used by …".
 - **▶ Auth ▾**: the same menu as **Run Auth Now** (Login, Refresh, Validate, Keep-alive, …), run in the background; items that cannot run stay listed with the reason.
 - **Open**: switches to **Authentication > Session Handler** with that profile selected.
 - **Switch** at the right edge: turns the profile on or off (turning off asks first and lists what stops).
+
+### Why this session
+
+The switch at the top of the view (**Sessions | Why this session**) opens a page listing the last 200 live requests the Session Handler looked at, newest first (runtime only, never saved; **Clear** empties it):
+
+- time, tool, request, and the session used (`Source ⇄ Target` when bound, `none`);
+- why: `X-Corestra-User: Bob`, `PwnFox green → X-Corestra-User: Bob`, `scope: Host ~ ^api$ · rule 'Admin'`, `General (no other profile matched)`, `Send with session: chosen in the dialog`, `no session profile matches this Proxy request`, `live session handling is paused`;
+- the outcome: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, plus the response side (`session lost, re-login, resent`).
+
+**Show** filters by session (or **No session**). Selecting a row shows the reason, the injection rules that ran and the ones that changed nothing (with why), and the request as Corestra sent it and the response in Burp editors (copies of at most 64 KB per message, 8 MB in all, oldest dropped first). Corestra's own sends (Flowise, Manual Testing, Access, resends) are not listed.
 
 ## Limits and gotchas
 
@@ -261,7 +307,7 @@ The key icon in the bottom group of the right-edge icon rail (next to Watch, Glo
 - For linked profiles, provider injection applies to every tool; there is no tool filter on provider rules.
 - Linked profiles never keep local Injection/Extraction rules. Per-user AWS SigV4 signing and live extraction (rotating cookie/token) are configured on the Auth Provider: an `AWS_SIGV4` Injection row and the **Live extract** tab (see [Authentication](Authentication)).
 - The **General** profile (Burp target scope) is used only when no other enabled profile matches; check it when you see unexpected injection.
-- Only `X-Corestra-User` is stripped before sending. Other selector headers you put in scope (for example `X-User`) reach the server.
+- Only `X-Corestra-User` and `X-PwnFox-Color` are stripped before sending. Other selector headers you put in scope (for example `X-User`) reach the server.
 - Traffic from other extensions is ignored unless an Auto Trigger session binding captures it; Corestra's own traffic is never processed.
 - Access Testing uses actor-isolated transport; Session Handler never overwrites the tested actor.
 - "Usable" means Corestra's local state and TTL; the server may have revoked the session earlier.

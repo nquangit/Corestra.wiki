@@ -56,6 +56,8 @@ Expected values:
 
 **Matrix > Generate Matrix…** proposes rows from Templates, Data Profiles and Auth Profiles. It works on Templates only; for flows use **Flow Targets > Create Matrix Rows from Flow…** ([Access Testing Flow Targets](Access-Testing-Flow-Targets)).
 
+Fastest path for one request: **Test this request as other actors…** from any Burp request (see [Access Testing Overview](Access-Testing-Overview#test-this-request-as-other-actors)) creates the template, Data Profile and owner-vs-others rows, runs them and shows the outcome per actor.
+
 1. Pick a **Strategy**.
 2. Set **Expected result** defaults for each case: **Admin**, **Role escalation**, **Cross tenant**, **Cross branch**, **Maker self**, **Checker approval**, **Default review**.
 3. Set **Keys and roles**: **Tenant key** (default `tenantId`), **Branch key** (`branchId`), **Maker role** (`MAKER`), **Checker role** (`CHECKER`), **Admin role** (`ADMIN`).
@@ -117,6 +119,9 @@ Line format: `TYPE|selector|expected value|name`, one per line.
 | `HEADER_VALUE_CONTAINS` | Header name | Text inside the header value |
 | `JSON_PATH_EQUALS` | JSON path | Value as text (`true`, `42`, `FORBIDDEN`) |
 | `JSON_PATH_EXISTS` / `JSON_PATH_NOT_EXISTS` | JSON path | empty |
+| `BODY_MATCHES_REGEX` | empty | Regex searched in the body (not anchored) |
+| `HEADER_VALUE_MATCHES_REGEX` | Header name | Regex |
+| `JSON_PATH_MATCHES_REGEX` | JSON path | Regex; any match of the path counts |
 
 JSON paths: `result.success`, `$.result.success`, `items[0].id`, `items[*].id` and `items.0.id` work. A field name applied to an array checks every element. Full JSONPath also works: filters (`$.items[?(@.owner=='bob')].id`), recursive descent (`$..id`), `['a.b']`. `null` counts as missing.
 
@@ -128,6 +133,10 @@ How a verdict is reached with a profile:
 4. Nothing matched: fall back to the status-code table in [Access Testing Overview](Access-Testing-Overview).
 
 So do not use `STATUS_CODE_IN||200|...` as the only allow indicator if denials also return 200. A disabled Evaluation Profile is ignored (status-only evaluation).
+
+Bodies are read the way the application sends them: a `Content-Encoding: gzip`/`deflate` body is decoded, and JSON behind an XSSI prefix (`)]}'`, `while(1);`, `for(;;);`) or a JSONP callback is found. When the profile has JSON indicators and the body still is not JSON (an HTML error page, a binary file), a JSON value never counts as "absent": unless a text indicator decides, the verdict is `REVIEW` ("Response body is not JSON").
+
+Row assertions stored on a matrix row (`assertions` in the project JSON) are checked against the target response too: a failed one makes a DENY/READ_ONLY/MASKED row `SUSPICIOUS` and other rows `REVIEW`. `CUSTOM` assertions are not checked automatically (a warning says so).
 
 For `MASKED` rows, **Sensitive Fields** and **Masking Rules** are covered in [Access Testing Advanced](Access-Testing-Advanced).
 
@@ -174,6 +183,12 @@ Disabled rows can be run this way. Only one run happens at a time; row actions a
 
 The plan works on a snapshot taken at start, so edits during the run do not affect queued rows. Configuration tabs are locked until it ends.
 
+**Pre-run actor check.** Before the first row of a live plan (not a dry run), Corestra checks each actor of the selected rows once: it logs in when needed, then sends the provider's **whoami** request when it has one ([Authentication](Authentication#whoami-check)), else runs its validate flow, logging in again once if the check fails. Anonymous and manual actors are not checked. An actor that still fails gets a warning toast and a Log entry before any row runs; its rows are recorded `SKIPPED` / `NOT_RUN` with the reason (`actor "Bob" failed the pre-run check (login failed: …)`) instead of being sent with a dead session. These rows never trip stop-on-first-error.
+
+**Request throttle.** **Project > Sending & evidence > Request throttle** limits requests per target host: **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host); `0` = no limit, both off by default, saved in the project. It applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends; Flowise, auth/login flows and live Burp traffic are not throttled. In the **Start Plan** confirmation, **Throttle this run differently** sets other limits for that plan only. While requests wait, the Matrix run bar shows **throttled: N waiting**.
+
+**Dead sessions are not denials.** When the final target response (after the retry, or with `NO_RETRY`) still matches an Auth Provider failure rule, the row verdict is `REVIEW` "Actor session invalid": a dead session never counts as a correct deny. A manual actor that gets `401` on a DENY row is `REVIEW` too (an Anonymous actor's `401` stays `OK`). On a DENY or READ_ONLY row a `403` that only a status-code rule matches is taken as the expected deny; a body or header rule that also matches (for example "token expired") still makes it `REVIEW`.
+
 ### Baseline reconciliation
 
 After a live plan, Corestra cross-checks DENY rows against the ALLOW rows with the same target and Data Profile in that run. If every ALLOW baseline failed (wrong path, everyone gets 404, server errors), each DENY row that was `OK` becomes `REVIEW` with the reason "Denied, but the ALLOW baseline for the same target and data also failed". A denial only proves access control when the rightful owner gets through. This applies to plans only, not to **Run Selected** or dry runs, so include the Alice ALLOW row in the same plan as the Bob DENY row.
@@ -195,10 +210,12 @@ Use a race run to test a race-condition hypothesis (double spend, double submit)
 
 5. **Auth mode**: `ENSURE_AUTH_BEFORE_GATE` (default; make sure auth is valid before releasing workers) or `SHARED_AUTH_PROFILE_STATE` (use the cached state as is).
 6. Options: **Synchronize start** (on), **Dry-run / render only**, **Run post-checks after batch** (on), **Run teardown after batch** (on).
+   - **Send**: **Single packet** (default) sends each iteration as one parallel batch through Burp (`http().sendRequests`): the single-packet attack on HTTP/2, where all requests complete in one TCP packet so network jitter does not spread them. On HTTP/1 Burp still sends the batch in parallel. It is used only when all requests go to the same scheme/host/port, **Synchronize start** is on and the project send mode is not *Proxy pipeline*; otherwise the iteration falls back to threads and the race warnings say why. **Threads**: one thread per worker, released together by a start gate.
+   - **At most N successful (2xx) request(s)** (ticked with N = 1 when the template is marked consumable): more `2xx` responses than N makes the race **Suspicious** ("possible race condition"), whatever each response's own verdict says, so ten redemptions of a one-time coupon on an ALLOW row no longer show OK. Within the limit the race is OK (Error when a worker got no response). Without a limit the race takes the worst worker verdict.
 7. **OK**. A live run asks again in **Confirm Race Run**, listing the request count and warnings (state-changing template, post-checks, no teardown, shared scenario).
-8. The **Race Result** dialog shows status, 2xx/4xx/5xx counts and a table (Worker, Iteration, Status Code, Verdict, Duration ms, Reason). Results also appear in **Results**.
+8. The **Race Result** panel shows status, 2xx/4xx/5xx counts and a table (Worker, Iteration, Status Code, Verdict, Duration ms, Reason). The race is saved as **one result** in **Results**: the aggregate verdict, a reason with the 2xx count, and one evidence part per worker (`Worker 3 · iteration 1`, request and response) under **Race workers**, followed by the post-check and teardown evidence of the after-batch hooks.
 
-Workers have 10 s to prepare and 60 s to finish after the start gate opens; late workers are cancelled and reported. Synchronised start on the client does not guarantee the server receives requests at the same instant. Login, setup, post-checks and teardown add traffic on top of the target requests. Fresh scenario modes may mean each worker races on a different object.
+Workers have 10 s to prepare and 60 s to finish after the start gate opens; late workers are cancelled and reported. With **Threads**, synchronised start on the client does not guarantee the server receives requests at the same instant; **Single packet** fixes that on HTTP/2. Teardown runs for **every scenario the race set up**: with the fresh scenario modes each worker's scenario is torn down (post-checks run once, with the first scenario), and scenarios already set up are torn down when a later setup or an iteration fails. Login, setup, post-checks and teardown add traffic on top of the target requests. Fresh scenario modes may mean each worker races on a different object.
 
 ## Results
 
@@ -222,6 +239,39 @@ Read in this order:
 | ERROR | 5xx, or a run error |
 
 Tokens, passwords and cookies are redacted in Results and drafts. A result whose row was deleted shows `(deleted row)`.
+
+### Run history
+
+The table lists the latest run of each matrix row. Re-running a row keeps earlier runs: **Run** (next to the filter) lists the kept runs of the selected row, newest first (`#3 · time · verdict (latest)`), and shows that run's evidence; the finding draft follows the run shown. The last **5 runs per row** are kept, plus the run a saved finding draft was written for, so a re-run never deletes a draft you edited. Deleting the matrix row deletes its runs, evidence and draft.
+
+Results are written to the Burp project about one second after the last change (a plan or race that saves many times writes once per burst) and when the extension unloads. In the project file each result/evidence text is kept up to 256 KB and then cut with a `[Corestra: truncated when saved to the project; …]` marker; the full text stays on screen until the project is reopened. Templates and other configuration are never cut.
+
+### Vs owner: diff against the owner's response
+
+A row's *owner* is the ALLOW row with the same template (or flow target) and Data Profile. The **Vs owner** column compares a result's response with the owner's latest response: `same as owner` or `differs in N fields` (JSON leaves added, removed or changed, headers, status; a non-JSON body counts as one field).
+
+- DENY rows that got a `2xx` are compared automatically; for any other row pick **Vs owner** under the editors and click **Compare with owner**.
+- The view lists every difference (status, body hash, JSON path, header) with the owner's and this result's values; ignored ones stay listed, struck through, and do not count.
+- **Ignore rules…** edits the project's rules (same format and built-ins as Manual Testing Compare, stored separately).
+- **Learn noisy fields** sends the owner's request 3 more times (its setup, post-checks and teardown run too; these runs are not kept as results) and adds every field or header that changed between those identical requests to the ignore rules.
+
+The comparison is a fact for you to read: it never changes a verdict.
+
+### Back to Burp
+
+Right-click a result; it acts on the run shown in **Run**:
+
+- **Send to Repeater as…** picks an actor (the row's own first) and opens the row's request, rendered with that actor's current auth state, its provider's injection and AWS SigV4 signing and the row's Data Profile, in a Repeater tab named `Corestra · <row> · <actor>`. Nothing is sent and no login runs: log the actor in first if its session expired. Request-template rows only.
+- **Add to Organizer** copies the run's evidence (and each race worker or flow step part) to Burp Organizer's Inbox with Notes `[Corestra Access #<key>] <row> · <actor> · run <id>`; every run of a row shares the key. Sent whatever the project's Organizer evidence switch says, because you asked for it. See [Organizer Evidence](Organizer-Evidence).
+- **Create Burp issue…** (Suspicious and Review results only; Burp Professional) asks for name, severity and confidence and adds one issue to the site map with the row, actor, expected result, verdict, reason, warnings, post-checks and the evidence request/responses. Corestra never creates issues by itself.
+
+### Retest after a fix
+
+1. **Retest ▾** (next to Finding draft) → **Save results as baseline…** keeps, under a name, the newest result of every row that ran: verdict, response status and Vs owner summary. Baselines are saved in the Burp project and never edited or deleted.
+2. After the fix, **Retest ▾ → Retest "name"** reruns that baseline's rows one by one (deleted rows are skipped; refused while a plan runs).
+3. A drawer lists only the rows that moved: **Fixed** (verdict better: Suspicious → Review → OK), **Regressed** (worse), **Changed** (same verdict but another status class such as 2xx → 4xx, another Vs owner summary, or Error/Not run). Each DENY row is checked against its ALLOW baseline as in a plan run.
+
+In a finding draft, **Retest this finding** reruns the owner row, then the draft's row, appends a `## Retest <time>` section (outcome, verdict, status, Vs owner before → after) to the draft and saves it.
 
 ## Finding drafts
 

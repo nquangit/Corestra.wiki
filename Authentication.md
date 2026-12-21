@@ -45,6 +45,7 @@ Optional flows:
 2. Right-click the provider cards (or the empty area) and choose **Add provider**. The **Add Auth Provider** dialog opens.
    Each provider is a card: an icon for its login kind (token, cookie, SigV4 or flow, read from its injection rules), **Login / Refresh / Validate / Keep-alive** chips (green with ✓ = a flow is set, dashed = none), the Health pill, TTL, Inject/OK/Fail rule counts and the avatars of the users on it (up to 5, then `+N`). Tooltips appear only where something is not written out: the kind icon (how it was chosen), a set flow chip (the flow name), the Health pill (each error or warning), the avatars (who they are) and clipped text; the rest of the card shows nothing on hover. Avatar colours: up to six roles get six different colours, and a new role never changes the colour of an existing one.
    Shortcut: in **Flowise**, right-click the login flow's tab and choose **Create Auth Provider from Flow…**. The same dialog opens with that flow as **Login Flow** and its name as provider name (disabled while an Access plan runs).
+   OAuth 2.0 / OIDC: **+** (or right-click the list) → **New provider from template…** generates the provider and its Flowise flows for client credentials, password, rotating refresh token or authorization code + PKCE; see [Auth recipes](Auth-Recipes#14-oauth-20--oidc-from-a-template).
 3. Fill the top fields:
 
 | Field | What to set |
@@ -93,6 +94,8 @@ Open the provider and pick **Re-login & resend** in the drawer. Live traffic onl
 | **Resend after re-login** | GET, HEAD, OPTIONS | Click a method chip to turn it on or off. Quick sets: **Safe methods (default)**, **All**, **Never**. No method = never resend: the re-login still happens and Burp gets the original response. |
 | **Never re-login or resend for these paths** | logout/sign-off row + `revoke` row | One pattern per row, matched against the path with its query: **Regex · i** (case-insensitive), **Contains**, **Prefix** or **Advanced regex**. Each row has an on/off box and **⚗ Test**. A matching request never triggers a re-login and is never resent; injecting a session into one logs a WARN in the [Log](Log) tab. No rows = none. |
 | **Test path** | | Type a path such as `/api/logout?x=1`: the line below names the pattern that matches, or says re-login and resend apply. |
+| **When the session is not ready** | Corestra response | **Corestra response** (Burp gets a `503` from Corestra, nothing reaches the target), **Drop** or **Send anyway**. See [Session Handler](Session-Handler#when-the-session-is-not-ready-fail-closed). |
+| **Strip captured identity before injecting this user's session** | Off | Removes the captured cookies, headers and query parameters (the provider's names plus usual session names) before this user's session is injected, so a request captured as Alice and sent as Bob does not keep Alice's cookies. |
 
 Replaying a POST or a logout can change server state or end the session you just obtained. Add `POST` only when your reads use it (for example GraphQL). **Reset to defaults** restores the default rows. The rows are stored as one regex, so older projects load unchanged (a regex that is not in row form shows as one **Advanced regex** row). The Flow Contract warns when **Target retry** is not `NO_RETRY` and the methods go beyond GET/HEAD/OPTIONS or no pattern is left.
 
@@ -157,7 +160,17 @@ Failure rules are also checked against target responses (Access Testing, Race) a
 
 Rules saved by older versions keep their meaning: they open as the new types (`HEADER_EXISTS` → `HEADER EXISTS`, `BODY_CONTAINS` → `BODY CONTAINS`, case-sensitive) and are stored unchanged until you edit them. A rule that cannot be evaluated (for example an invalid regex) never matches and is reported in the run's warnings.
 
-Use a success marker that only appears when logged in. Many applications return `200` for the login page too, so `STATUS_CODE = 200` alone can mark a failed login as fresh: combine it with a `VARIABLE` or body marker in one group. Use `403` as a failure only if the application really uses it for expired sessions; otherwise a correct authorization denial triggers a needless re-login.
+Use a success marker that only appears when logged in. Many applications return `200` for the login page too, so `STATUS_CODE = 200` alone can mark a failed login as fresh: combine it with a `VARIABLE` or body marker in one group. Use `403` as a failure only if the application really uses it for expired sessions; otherwise a correct authorization denial triggers a needless re-login. New failure rows, the OAuth templates and the "session lost" offer of **Use for live traffic…** therefore default to `401` only.
+
+### Whoami check
+
+Drawer section **Check > Whoami**: an optional raw request (for example `GET /api/me HTTP/1.1` plus headers) and a **Target** (`https://host[:port]`; empty = the full URL on the first line or the `Host` header).
+
+- It is sent as the actor: this provider's injection and the actor's Auth State are applied, `{{auth.*}}` / `{{credentials.*}}` are rendered.
+- **Whoami succeeded** cards work like Success rules; with no card any `2xx` passes.
+- When set, the Access Testing pre-run actor check sends it instead of the validate flow, logging in again once when it fails (see [Matrix and results](Access-Testing-Matrix-and-Results#run-a-plan)).
+- **▶ Check now as** an Auth Profile saves the provider, logs that profile in when needed, sends the request and shows the status, the reason and the start of the body (also in the [Log](Log)).
+- Clear the request to remove the check.
 
 ### Fix auth.\* extractor names
 
@@ -235,7 +248,7 @@ Use it in the login flow inject rule as a TEMPLATE value `{{totp:credentials.otp
 
 ### Import a secret from a QR code
 
-Right-click the TOTP table → **Import QR image…** (PNG/JPEG/GIF/BMP), or select the table and press **Ctrl+V** with a screenshot on the clipboard. The decoded `otpauth://` URI goes into the selected row (or a new row named after the issuer). Text that is neither an `otpauth://totp` URI nor a Base32 secret (a payment QR, a link) is shown in a selectable box for copying and never stored.
+Right-click the TOTP table → **Import QR image…** (PNG/JPEG/GIF/BMP), or select the table and press **Ctrl+V** with a screenshot on the clipboard. The decoded `otpauth://` URI fills the selected row only when that row has no secret yet; otherwise it goes into a new row named after the issuer (with a unique key), so an import never replaces a secret you already have. Text that is neither an `otpauth://totp` URI nor a Base32 secret (a payment QR, a link) is shown in a selectable box for copying and never stored.
 
 Below the table the selected row is inspected: issuer, account, digits, period and algorithm ("Base32 secret" for a bare secret, the error for an invalid one). The secret itself is never shown. In a flow, an MFA enrollment response that returns the QR as an image or Base64 field can be read with the `qrDecode` transform.
 

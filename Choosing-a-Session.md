@@ -45,7 +45,24 @@ Details:
 - Regex metacharacters `\ ^ $ . | ? * + ( ) [ ] { }` in the name are escaped once in the pattern: `Alice` gives `^Alice$`, `a.b` gives `^a\.b$`. The header value you type is the plain name (`a.b`).
 - If the name was taken, the profile is `Alice (2)` and the header value is `Alice (2)`.
 - The header is stripped on every path: live traffic through the Session Handler, and Corestra's own sends (flows, Manual Testing, Access Testing).
-- Only `X-Corestra-User` is stripped. If you build scopes on another header such as `X-User`, it reaches the server unless the **Send with session…** strip header removes it.
+- Every copy of the header is removed before a request leaves.
+- Only `X-Corestra-User` (and PwnFox's `X-PwnFox-Color`) is stripped. If you build scopes on another header such as `X-User`, it reaches the server unless the **Send with session…** strip header removes it.
+
+**A named user never falls back to General.** A request naming a user is served only by that user's profile, even when another profile's scope (for example Burp target scope) also matches. If preparing its session fails, the not-ready policy applies (default `503`, see [Session Handler](Session-Handler#when-the-session-is-not-ready-fail-closed)) instead of sending the request with the captured identity. A live request naming a user that no enabled profile matches gets the same Corestra `503` and a WARN with the value, for example:
+
+- `no session for X-Corestra-User: Bob (session 'Bob' is off …)`; the **Sessions** view then offers **Enable** for it;
+- `… does not take INTRUDER requests` (the profile's **Requests from** excludes the tool);
+- `no Session profile matches …`.
+
+## PwnFox colours
+
+If you browse with PwnFox containers, map each container colour to a user: **PwnFox colours…** (Session Handler, next to **Send with session…**) maps blue, cyan, green, yellow, orange, red, pink and magenta to Auth Profiles. Stored per project.
+
+- A request from a mapped container (`X-PwnFox-Color`) uses that Auth Profile's linked Session profile, found by link, so a renamed profile such as `admin (2)` still works. It never falls back to General: when that user is off or has no linked profile, Burp gets the same Corestra `503`.
+- A container sends its colour to every site it opens, so the session is added only when the request is **in Burp's target scope** or matches the **profile's own non-header conditions** (for example its login hosts). Other hosts get no session (a DEBUG line in the Log).
+- An explicit `X-Corestra-User` wins over the colour.
+- An unmapped colour is logged once at WARN and the request uses the normal scope.
+- `X-PwnFox-Color` is always removed before a request leaves.
 
 ## Select session (Ctrl+Alt+S)
 
@@ -177,12 +194,15 @@ To avoid typing names, press **Ctrl+Alt+V** in the request editor (or right-clic
 For each live request the Session Handler decides in this order:
 
 1. **Corestra's own traffic** (flows, retries, Proxy Pipeline sends) and traffic from **other extensions** are not processed (unless an Auto Trigger session binding captures extension traffic). `X-Corestra-User` is still stripped.
-2. **Send with session…**: if enabled and the request matches its tools and scope, the popup decides. The chosen profile's own scope is ignored for this request; tool filters of its local rules still apply.
-3. **Scope match**: otherwise the **first enabled** profile in the **Session profiles** list (General excluded) whose scope matches. If several match, the first one wins. New profiles are appended to the end; **Duplicate** inserts the copy right after the original.
-4. **General**: if nothing matched, the General profile is used when it is enabled and its scope (Burp target scope by default) matches. By default it has no authentication, so nothing is injected.
-5. Otherwise the request is sent unchanged.
+2. **Named user**: a request with `X-Corestra-User` (or a mapped PwnFox colour) gets that user's profile or a Corestra `503`; nothing below is tried.
+3. **Send with session…**: if enabled and the request matches its tools and scope, the popup decides. The chosen profile's own scope is ignored for this request; tool filters of its local rules still apply.
+4. **Scope match**: otherwise the **first enabled** profile in the **Session profiles** list (General excluded) whose scope matches. If several match, the first one wins. New profiles are appended to the end; **Duplicate** inserts the copy right after the original.
+5. **General**: if nothing matched, the General profile is used when it is enabled and its scope (Burp target scope by default) matches. By default it has no authentication, so nothing is injected.
+6. Otherwise the request is sent unchanged.
 
-Select session shows the result of step 3 in advance: `Alice matches first` means Alice would still win after the headers are set.
+To see which step decided for a given request, open **Sessions › Why this session** ([Session Handler](Session-Handler#why-this-session)).
+
+Select session shows the result of step 4 in advance: `Alice matches first` means Alice would still win after the headers are set.
 
 Other features choose sessions on their own: Access Testing uses each row's Target Auth Profile with an isolated transport; Auto Trigger can bind the triggering request's session for the whole flow ([Auto Trigger](Auto-Trigger)); Manual Testing can follow the project selection or a fixed session ([Manual Testing](Manual-Testing)).
 
@@ -196,7 +216,7 @@ Other features choose sessions on their own: Access Testing uses each row's Targ
 - Picking a disabled profile writes its headers but the Session Handler will not use it until you enable it.
 - Header values are only derived from literal patterns. `(?i)^alice$` or `^(alice|bob)$` are not literals; type those headers yourself.
 - Both hotkeys work only in a request editor (Burp's message-editor hotkey context). Ctrl+Alt+H only lists enabled profiles; Ctrl+Alt+S lists all.
-- Only `X-Corestra-User` is always stripped; other selector headers reach the server unless they are the Send with session strip header.
+- Only `X-Corestra-User` and `X-PwnFox-Color` are always stripped; other selector headers reach the server unless they are the Send with session strip header.
 - The Send with session popup lists profiles by name (plus actor/role for linked profiles). Profiles with the same name appear as `Name #1`, `Name #2` in Session Handler list order.
 - Send with session checks Corestra's local state only; the server may already have revoked the session.
 - Session selection applies authentication only. Page IDs, processor IDs or other session-bound body fields are not updated; see [Session Handler](Session-Handler).

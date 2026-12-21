@@ -15,11 +15,12 @@ Read [Getting Started](Getting-Started) for the tab tour and vocabulary.
 | **Project Details** | **Name:**, **Owner:**, **Description:**, **Note:**, created/updated time, counts of flows, steps and rules | Burp project |
 | **HTTP send mode** | **Standard** / **Proxy Pipeline**, **Proxy host:**, **Port:** | Burp project |
 | **Organizer evidence (saved in this project)** | copy requests sent by Flowise and Manual Testing runs to Burp Organizer (on by default; see [Organizer Evidence](Organizer-Evidence)) | Burp project |
-| **Import / Export** | **Import Project**, **Export Project**, **Access export:** mode, **Import Flow(s)**, **Export Flow(s)** | files you choose |
+| **Request throttle** (page **Sending & evidence**) | **Max concurrent requests per host**, **Minimum delay between requests (ms)** (see [Request throttle](#request-throttle)) | Burp project |
+| **Import / Export** | **Import Project**, **Export Project**, **Secrets** mode, **Import Flow(s)**, **Export Flow(s)**, **Undo last import** | files you choose |
 | **Reusable transforms** | **Transform groups…**: named transform chains used in rules as `group:NAME` (see [Values and transforms](Flowise-Values-and-Transforms#transform-groups)) | project data |
 | **Extension (saved in Burp, all projects)** | update check checkbox, **TOTP: wait for a fresh code…** and **Re-authenticate shortly before an extracted JWT expires** checkboxes (both on by default), **TOTP clock offset** (seconds added to system time for every TOTP code, ±3600, default 0), hotkey fields, **Apply**, **Defaults** | Burp user settings |
 | **Scheduler Jobs** | live monitor of Session Handler maintenance jobs | memory only |
-| **Danger Zone** | current Corestra data size, **Refresh size**, **Clean Burp Project Data** | — |
+| **Danger Zone** | current Corestra data size, **Refresh size**, **Recovered data**, **Clean Burp Project Data** | — |
 
 Text fields save when you press Enter or leave the field.
 
@@ -40,18 +41,27 @@ The proxy host and port stay editable even in Standard mode, because a single st
 
 Proxy Pipeline timeouts: 10 s to connect to the listener, 30 s to read.
 
+## Request throttle
+
+**Project > Sending & evidence > Request throttle** limits requests per target host so a rate-limited or WAF-protected target is not hammered:
+
+- **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host). `0` = no limit; both are off by default.
+- Applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends. Flowise, auth/login flows and live Burp traffic are not throttled.
+- Races keep only the concurrency limit, never the delay; a race with more workers than the limit cannot go out as one single-packet batch and says so in its warnings.
+- **Start Plan** offers **Throttle this run differently** for one plan. While requests wait, the Matrix run bar and Manual Testing's status line show **throttled: N waiting**.
+
 ## Export a project
 
 1. Open **Corestra > Project**.
-2. Choose the **Access export:** mode (default `SANITIZED_EXPORT`). Despite its label, the mode applies to the whole project file: flows, manual drafts, Authentication, Access Testing, Session Handler profiles and watches.
+2. Choose the **Secrets** mode next to **Export Project** (default *Sanitized export*). It applies to every section of the project file: flows, manual drafts, Authentication, Access Testing, Session Handler profiles and watches.
 3. Click **Export Project**. For `FULL_EXPORT` you must confirm a warning first.
-4. Pick a file name (default: the project name, or `corestra-project.json`) and save.
+4. Pick a file name (default: the project name, or `corestra-project.json`) and save. The file is written to a temporary file first and then moved into place, so a failed write never leaves half a file.
 
 | Mode | What happens to secrets | Use for |
 |---|---|---|
-| `SANITIZED_EXPORT` | Secret values are replaced with `<redacted>`. | Sharing with teammates or attaching to a ticket (default). |
-| `EXCLUDE_SECRETS` | Secret values are removed (empty), auth state and session state values are dropped. | Sharing a configuration skeleton with no trace of secrets. |
-| `FULL_EXPORT` | Everything as stored, including tokens, cookies, credentials and object IDs. | Your own backup in trusted storage. |
+| *Sanitized export* (`SANITIZED_EXPORT`) | Secret values are replaced with `<redacted>`. | Sharing with teammates or attaching to a ticket (default). |
+| *Exclude secrets* (`EXCLUDE_SECRETS`) | Secret values are removed (empty), auth state and session state values are dropped. | Sharing a configuration skeleton with no trace of secrets. |
+| *Full export* (`FULL_EXPORT`) | Everything as stored, including tokens, cookies, credentials and object IDs. | Your own backup in trusted storage. |
 | `ENCRYPTED_EXPORT` | Not implemented; not offered in the UI. | — |
 
 In both sanitized modes Corestra:
@@ -66,26 +76,32 @@ Runtime Access Testing scenarios are never stored in project files.
 
 ## Import a project
 
-1. Click **Import Project** and choose a `.json` file exported by Corestra.
-2. Read the summary: counts of flows, auth providers and profiles, data profiles, templates, evaluation profiles, matrix rows, results, evidence, report drafts, manual drafts, session profiles, watches, and the send mode.
-3. Choose **Merge**, **Replace All** or **Cancel**.
+1. Click **Import Project** (or **Import Flow(s)**; either accepts a project file or a flow-only file) and choose a `.json` file exported by Corestra.
+2. A preview opens with one row per section: **Flowise flows**, **Manual Testing flows**, **Authentication and Access Testing**, **Session Handler profiles**, **Watches**, **Project settings**, plus an extras row for data such as Access ignore rules and retest baselines.
+3. Pick an action per section and read what it will do (new / updated / unchanged / removed counts):
 
-What Merge and Replace All change:
+| Action | Effect |
+|---|---|
+| **Keep** | Leave the section as it is. |
+| **Merge** | Add new items, update items with the same id (extras merge item by item, so local baselines and ignore rules are kept). |
+| **Replace** | The file's items become the only ones in that section. |
 
-| Data | Merge | Replace All |
-|---|---|---|
-| Flowise flows | Imported flows are added. A flow whose ID already exists is added as a separate copy with a new ID. | Existing flows are removed first. |
-| Manual Testing drafts, watches | Added; an imported item with the same ID replaces the existing one. | Existing items are removed first. |
-| Authentication, Access Testing (providers, profiles, data profiles, templates, matrix, results, evidence, drafts) | Replaced by the file's content. | Replaced. |
-| Session Handler profiles | Replaced by the file's content. | Replaced. |
-| Project settings (HTTP send mode, proxy listener, Global Retry profiles, session-selection settings) | Replaced by the file's settings. | Replaced. |
+4. Click import. Nothing is sent.
 
-Import is refused while a Manual Testing request is being sent; wait for it to finish. After importing a sanitized file, re-enter every value shown as `<redacted>` or left empty (credentials, static secrets) before running anything.
+Details:
+
+- A section the file does not have, or cannot read, is shown with the reason and kept; it is never silently replaced by defaults.
+- Settings **Merge** keeps your send mode, proxy and switches and merges transform groups, flow groups and Global Retry profiles by name/id. Imported Shadow settings always land switched off (see [Shadow Replay](Shadow-Replay)).
+- Values are written as the file has them. When the items a section writes contain `<redacted>` placeholders (a sanitized file), the preview warns with their count; re-enter those values before running anything.
+- A Flowise or Manual flow whose id already exists here with other content is added as a copy with a new id, and every reference to it in the file follows the copy (trigger actions, flow groups, Auth Provider login/refresh/validate flows, Access flow targets, Session Handler login flows). An identical flow is skipped.
+- Import is refused while an Access Testing plan or a Manual Testing send runs.
+
+**Undo last import** (Import / Export page): before writing, Corestra keeps a copy of the sections the import changes. Undo puts them back; changes made since in those sections are lost. If a saved section cannot be read, Undo refuses, names the sections and keeps the copy. If writing fails half-way, the previous data is written back at once.
 
 ## Export or import flows only
 
 - **Export Flow(s)** opens **Select Flows to Export** (all flows selected; equal names are told apart by step count and position). The file is a flow-only document named `flows-export.json` by default.
-- **Import Flow(s)** reads such a file and asks **Merge** or **Replace All** for the Flowise flows only.
+- **Import Flow(s)** opens the same preview as **Import Project**.
 
 Flow-only export is **not sanitized**: it contains the stored requests with their headers and the captured last responses. Treat it like a full export, or use **Export Project** with a sanitized mode to share flows.
 
@@ -176,13 +192,21 @@ The table refreshes once per second only while the Project tab is visible; hidin
 
 This is the size of Corestra's own stored strings (including auth checkpoints and recovery copies of damaged documents). It is not the size of the Burp project file and excludes Burp's HTTP history and Logger data, so a small number here does not explain a large project file.
 
+**Recovered data** lists saved data Corestra could not read and moved aside instead of losing it, for example a document written by a newer Corestra with a value this version does not know. (Unknown *fields* from a newer version are only skipped, with a warning in the [Log](Log).) Each kind keeps its newest copies: the latest plus 5 older. Right-click a row:
+
+- **Restore…** opens the import preview for that section (Keep / Merge / Replace);
+- **Export to file…** saves the text;
+- **Delete** removes the copy (cannot be undone).
+
+Kinds without a section (Manual Testing lanes, marks, Auth Profile state checkpoints) can only be exported or deleted.
+
 **Clean Burp Project Data** permanently deletes, after a confirmation: all flows, Manual Testing drafts, Authentication and Access Testing configuration, results and evidence, Session Handler profiles and state, watches, project metadata, settings and recovery data. Export first if you need anything. Hotkeys and the update-check setting are kept because they live in Burp user settings.
 
 ## Limits and gotchas
 
-- The **Access export:** mode covers the entire project file, not only Access Testing.
+- The **Secrets** mode covers the entire project file, not only Access Testing.
 - **Export Flow(s)** is never sanitized and includes captured responses.
-- Import replaces Authentication, Access Testing, Session Handler profiles and project settings even when you choose **Merge**; only flows, manual drafts and watches are merged.
+- Import writes values exactly as the file has them; a sanitized file imports `<redacted>` placeholders, which the preview counts.
 - Sanitization is pattern-based. Secrets in unusual field names or free text can survive; review a sanitized file before sending it outside your team.
 - Proxy Pipeline needs a running listener. If the listener is stopped or the port is wrong, every Corestra send fails with a connection error (see [Troubleshooting](Troubleshooting)).
 - An invalid **Port:** value (not 1 to 65535) is rejected with **Invalid Project Settings** and the previous value is restored.

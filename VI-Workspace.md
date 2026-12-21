@@ -6,26 +6,31 @@ Hướng dẫn ngắn về các thành phần giao diện dùng chung ở mọi 
 
 ## Command palette
 
-**Ctrl+Alt+K** (đổi được trong Project > Hotkeys) mở ô tìm kiếm ở giữa phía trên tab Corestra.
+**Ctrl+Alt+K** (đổi được trong Project > Hotkeys), hoặc nút kính lúp trên cùng thanh icon bên phải, mở ô tìm kiếm ở giữa phía trên tab Corestra.
 Gõ vài chữ để:
 
 - chuyển tới một tab, flow, Auth/Session profile hay trang cài đặt;
-- chạy nhanh: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Watch / Open Global Retry / Open Log.
+- chạy nhanh: Run flow, Run Auth Now, Validate Access project, Toggle details, Open Watch / Open Global Retry / Open Log, **Test a template as other actors…**;
+- mở **Getting started**, hoặc lệnh **Help: …** để mở trang wiki tương ứng trong trình duyệt (không mở được trình duyệt thì link được copy).
 
 Enter / → để mở, Esc để đóng. Phím tắt chỉ có hiệu lực khi tab Corestra đang hiện.
+
+## Getting started
+
+Icon checklist trên thanh rail (hoặc lệnh palette **Getting started**) mở ba công thức ngắn: capture một flow nhiều bước; tự login lại trên live traffic cho một actor; ma trận access control. Mỗi bước tự đánh dấu **Done** khi project đã có thứ đó, nút **Go** nhảy tới đúng chỗ làm bước đó. Lần đầu tab Corestra hiện trên một project trống, view này tự mở.
 
 ## Thanh icon bên phải
 
 Dải icon rộng 36 px, màu nền panel của Burp đậm hơn một chút, ở mép phải ngoài cùng của Corestra, có ở mọi tab:
 
 - **Nhóm trên**: view của tab đang mở (Flowise: **Target**, **If/Then**, **Trigger** của step đang chọn; Manual Testing: **If/Then**, **Compare**).
-- **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`), **Sessions** (icon chìa khoá, `Ctrl+Alt+U`, xem [Session Handler](VI-Session-Handler#thao-tác-nhanh-view-sessions-trên-rail)). Các mục này không phải tab. Phím đổi được trong Project > Hotkeys.
+- **Nhóm dưới** (luôn có): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`), **Sessions** (icon chìa khoá, `Ctrl+Alt+U`, xem [Session Handler](VI-Session-Handler#thao-tác-nhanh-view-sessions-trên-rail)), **Shadow** (icon hai người, xem [Shadow Replay](VI-Shadow-Replay)) và **Getting started** (icon checklist). Các mục này không phải tab. Phím đổi được trong Project > Hotkeys. Nút kính lúp trên cùng mở command palette.
 - Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon nằm trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
 - Số (pill trung tính) ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới).
 - View mở thành drawer từ mép phải: kéo mép trái (thanh grip, chỉ ở đó có con trỏ resize) để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
 - Esc hoặc bấm ra ngoài một view chưa ghim: nếu **không có gì chưa lưu** thì view **đóng hẳn** (icon không còn viền); nếu đang sửa dở (ví dụ trang sửa rule If/Then, Auth Provider chưa lưu) thì view được **cất tạm (stash)**, icon có viền cam.
 - Mỗi **loại** drawer giữ được một bản cất tạm cùng lúc: một Flow settings, một Auth Provider, một Auth Profile, một If/Then… có thể cùng chờ, mỗi bản một ô trên rail. Mở cùng loại cho bản ghi khác khi bản cũ còn sửa dở sẽ hỏi **Back to …** (quay lại) hay **Close it and open …** (đóng nó rồi mở cái mới).
-- Watch, Global Retry, Log, Sessions vẫn mở khi chuyển tab.
+- Watch, Global Retry, Log, Sessions, Shadow và Getting started vẫn mở khi chuyển tab.
 
 ## Drawer (panel bên phải)
 
@@ -33,6 +38,8 @@ Auth Provider, Auth Profile, **⚙ Flow settings** của Flowise và các trình
 mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ rộng ngay, không có hiệu ứng trượt):
 
 - Đóng drawer (Close hoặc Esc) là **lưu**; **Ctrl+S** lưu ngay mà không đóng.
+- Drawer Auth Provider và Auth Profile cũng tự lưu khi bị **ẩn** (bấm ra ngoài, Esc, mở drawer khác, chuyển tab Corestra khác), nên lần chạy bắt đầu ở chỗ khác thấy đúng những gì drawer đang hiện. Bản ghi chưa hợp lệ thì được cất tạm, kèm pill **Not saved** ghi lý do.
+- View có nút **Save** riêng (Global Retry, Settings của Shadow, trang sửa rule của Flow settings) hiện pill **Not saved** khi còn thay đổi chưa lưu; khi đó Esc hay bấm ra ngoài chỉ ẩn view (cất tạm, giữ phần đang sửa) và **Ctrl+S** để lưu.
 - Bản ghi chưa hợp lệ (ví dụ Flow Contract còn lỗi) sẽ hỏi **Discard and close** hoặc
   **Keep editing**.
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.

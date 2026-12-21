@@ -152,7 +152,7 @@ Corestra retry [API]: rule 'Rate limited (429/503)' - not retried (wait budget)
 
 Màu **Highlight:** của rule được áp dụng khi rule đó quyết định kết quả cuối: một rule STOP, hoặc một rule RETRY đã bỏ cuộc (hết lượt retry, hết thời gian chờ). Response đã recovered được ghi chú nhưng không tô màu. Các lần gửi lại đi trực tiếp (không qua proxy pipeline) dưới dạng traffic của Corestra: chúng hiện trong Logger là traffic Extensions, và Session Handler cùng Auto Trigger không xử lý lại. Global Retry chạy trước Session Handler và Auto Trigger nên chúng thấy response cuối: nếu sau khi retry vẫn mất session thì live re-login vẫn chạy.
 
-**Save** lưu cấu hình vào project settings (đi kèm export/import project). **Revert** bỏ thay đổi chưa lưu; **Load defaults** nạp cấu hình mặc định vào form (bấm **Save** để giữ). Project lưu theo định dạng cũ (một policy duy nhất) được tự chuyển thành một profile `Default`.
+**Save** (hoặc **Ctrl+S**) lưu cấu hình vào project settings (đi kèm export/import project). Khi form còn thay đổi chưa lưu, view hiện pill **Not saved**; Esc hay bấm ra ngoài chỉ ẩn view, phần đang sửa vẫn giữ. **Revert** bỏ thay đổi chưa lưu; **Load defaults** nạp cấu hình mặc định vào form (bấm **Save** để giữ). Project lưu theo định dạng cũ (một policy duy nhất) được tự chuyển thành một profile `Default`.
 
 ## Giới hạn và lưu ý
 

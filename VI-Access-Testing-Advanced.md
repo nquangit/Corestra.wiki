@@ -136,6 +136,11 @@ Cú pháp assertion: `TYPE|expression|expected|negate`, phân cách bằng `;`. 
 | `HEADER_VALUE_CONTAINS` | Tên header | Chuỗi nằm trong giá trị |
 | `JSON_PATH_EXISTS` | JSON path, ví dụ `transaction.status` | trống |
 | `JSON_PATH_EQUALS` / `JSON_PATH_NOT_EQUALS` | JSON path | Giá trị literal |
+| `BODY_MATCHES_REGEX` | trống | Regex, tìm trong body (không cần khớp toàn bộ) |
+| `HEADER_VALUE_MATCHES_REGEX` | Tên header | Regex |
+| `JSON_PATH_MATCHES_REGEX` | JSON path | Regex; chỉ cần một match của path khớp |
+
+Assertion JSON xét mọi match: `JSON_PATH_EQUALS` đạt khi **có một** match bằng giá trị mong đợi, `JSON_PATH_NOT_EQUALS` đạt khi **không match nào** bằng; path không tồn tại thì cả hai đều trượt. Body gzip hoặc JSON nằm sau tiền tố XSSI (`)]}'`, `while(1);`) vẫn được đọc; body không phải JSON làm assertion JSON trượt với lý do "not JSON".
 
 `negate` = `true` đảo ngược kết quả kiểm tra; thông thường để `false`. JSON path dùng cùng cú pháp với Evaluation Profile (`a.b`, `$.a.b`, `items[0].id`). Giá trị Expected là literal: `{{scenario.*}}` không được render ở đây. Không có cách escape cho `|` và `;`.
 
@@ -154,7 +159,7 @@ Request của post-check được render như một Template target: placeholder
 ## Teardown: dọn dữ liệu
 
 1. Dựng flow tuyến tính `Delete draft` trong Flowise, ví dụ `POST /api/transactions/delete` với `{"transactionId":"replace-me"}` và inject rule `REQUEST_JSON_PATH` `transactionId` lấy từ `scenario.transactionId`. Chỉ dùng endpoint mà ứng dụng thực sự có.
-2. Thêm inject rule cho auth với actor dùng provider flow. Teardown loại bỏ identity đã capture và áp Headers/Cookies của Manual profile, nhưng không áp Injection của Auth Provider.
+2. Request teardown được gửi bằng đúng danh tính như target request: bỏ identity đã capture, áp Injection rule của Auth Provider, Headers/Cookies của profile, rồi ký AWS SigV4 nếu provider có. Actor `DATA_OWNER` hoặc `FIXED_PROFILE` được đọc lại và login lại nếu cần trước khi gửi (actor của post-check khác actor target cũng vậy). Không cần thêm inject rule auth vào flow.
 3. Sửa row > tab **Teardown**:
 
    | Trường | Giá trị |
@@ -175,7 +180,7 @@ Teardown có chạy hay không phụ thuộc kết quả lần chạy, không ph
 
 Row Bob/DENY có verdict `OK` được tính là success.
 
-Teardown chỉ được xét khi target đã được thử gửi (đã gửi, hoặc lỗi trong lúc gửi, hoặc một step của Flow Target thất bại). Nếu setup, bước lấy auth hoặc render target thất bại trước đó, lần chạy dừng và teardown hoàn toàn không chạy, bất kể checkbox; hãy tự dọn object mà setup đã tạo.
+Teardown được xét khi setup đã chạy: khi target đã được thử gửi (đã gửi, lỗi trong lúc gửi, hoặc một step của Flow Target thất bại), và cả khi row dừng trước hoặc sau target request (auth lỗi, biến chưa có giá trị, lỗi bất ngờ), lúc đó tính là thất bại. Nếu chính setup lỗi giữa chừng, object nó đã tạo phải dọn bằng tay.
 
 Để đưa giá trị scenario vào path, inject bằng `REQUEST_FULL_REGEX_REPLACEMENT` (regex chạy trên request line, headers và body; `REQUEST_REGEX_REPLACEMENT` chỉ sửa body). Với `DELETE /transactions/{id}`: lưu request mẫu `DELETE /transactions/0 HTTP/1.1`, selector `^(DELETE /transactions/)[^ ?]+`, value source TEMPLATE `$1{{scenario.transactionId}}`.
 
@@ -216,12 +221,18 @@ Quy tắc:
 ## Import template từ OpenAPI hoặc Postman
 
 1. **Templates > Import…**.
-2. **Format**: `AUTO_DETECT`, `OPENAPI_JSON`, `SWAGGER_JSON` (Swagger/OpenAPI 2.0), `POSTMAN_COLLECTION_JSON`. `OPENAPI_YAML` có trong danh sách nhưng trả về lỗi: hãy chuyển YAML sang JSON trước.
+2. **Format**: `AUTO_DETECT`, `OPENAPI_JSON`, `OPENAPI_YAML`, `SWAGGER_JSON` (Swagger/OpenAPI 2.0), `POSTMAN_COLLECTION_JSON`. OpenAPI 3.x và Swagger 2.0 đọc được cả JSON lẫn YAML; auto-detect nhận ra tất cả.
 3. Chọn file (**Choose…**).
 4. Đặt **Scheme**, **Host**, **Port** và **Base path** tùy chọn, dùng khi spec không cung cấp.
 5. Tùy chọn: **Disabled by default** (bật), **Path param placeholders** (bật), **Query param placeholders**, **Body example placeholders** (bật), **Include deprecated operations**.
 6. **OK** mở **Preview Imported Templates** (Add, Name, Method, Host, Path, Operation, Placeholders, Diagnostics, Enabled) cùng warnings và errors bên dưới. Bỏ tick những mục không muốn.
 7. **OK** để lưu. Không có request nào được gửi.
+
+Importer đọc gì:
+
+- **OpenAPI**: `$ref` nội bộ (`#/components/...`, `#/definitions/...`) được đọc; `$ref` ra file khác (`other.yaml#/...`) chỉ hiện warning và bị bỏ. Header parameter thành header, cookie parameter gộp vào một header `Cookie`, đều là placeholder (bỏ qua parameter `Accept`, `Content-Type`, `Authorization` vì auth do Auth Provider gắn). Body ưu tiên JSON nếu operation có, rồi form urlencoded, rồi content type đầu tiên; không có example thì dựng từ schema (schema đệ quy dừng ở `$ref` lặp lại). Field JSON kiểu số/boolean nhận placeholder có kiểu như `"{{legacy.amount|number}}"`, khi render bỏ dấu nháy (`100` chứ không phải `"100"`).
+- **Server của operation**: `servers` khai báo ở mức operation mà cùng origin với API chỉ đổi base path (**Base path** vẫn thắng). Server nằm trên **host khác** bị bỏ qua kèm warning ghi tên operation và host, nên file spec không bao giờ hướng được credential của actor tới host bạn không chọn.
+- **Postman**: `{{baseUrl}}` (hay biến bất kỳ) ở host của URL được lấy giá trị từ mảng `variable` của collection; base URL mang theo scheme, port và base path. Không có giá trị thì dùng import defaults kèm warning ghi host. Giữ `url.port`; path variable (`/accounts/:accountId`) thành placeholder (`{{data.accountId}}`).
 
 Ánh xạ biến (placeholder ở path, query, body và biến Postman):
 

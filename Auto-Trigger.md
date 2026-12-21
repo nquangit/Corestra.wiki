@@ -54,6 +54,7 @@ Right-click the match rule list > **Add match rule** (double-click edits; **Dupl
 | **Content-Type** | `Content-Type` header | |
 | **Body** | Request body | |
 | **JSON body (JSONPath)** | Values **JSON path:** selects in a JSON body | e.g. `$.user.role`, `$..id`, `$.items[?(@.type=='admin')]`. The regex runs on each selected value; any match counts. Empty pattern = path exists; a non-JSON body never matches. |
+| **GraphQL operation** | Each operation of a GraphQL request (JSON body, batch array, `application/graphql` or a GET `?query=`) | Written `mutation UpdateUser` (anonymous: `query user,viewer`; persisted query: `operation Name`). Empty pattern = any GraphQL request; a batch matches when one operation matches. See [GraphQL and WebSocket](GraphQL-and-WebSocket). |
 
 - **Pattern (regex):** is a Java regex searched anywhere in the value; anchor exact values with `^...$`. Invalid regexes are rejected in the editor.
 - **NOT (match when this does not match)** inverts the rule, for example `NOT Path ~ ^/logout`.

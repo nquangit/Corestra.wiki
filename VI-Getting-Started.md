@@ -59,8 +59,11 @@ Thanh icon rộng 36 px ở mép phải Corestra, có ở mọi tab, mở các v
 | **Watch** (`Ctrl+Alt+W`) | Kiểm tra trạng thái trước/sau quanh request Repeater (ví dụ số dư sau khi chuyển tiền). | [Watch](VI-Watch) |
 | **Global Retry** (`Ctrl+Alt+G`) | Retry response bị rate limit hoặc WAF chặn trên traffic Proxy, Repeater, Intruder và Scanner. | [Global Retry](VI-Global-Retry) |
 | **Log** (`Ctrl+Alt+N`) | Lỗi, cảnh báo và những gì Corestra đã làm lúc chạy (có trace id và mức debug), chỉ giữ trong bộ nhớ. | [Log](VI-Log) |
+| **Sessions** (`Ctrl+Alt+U`) | Công tắc nhanh cho Session profile, tình trạng login, **Why this session**. | [Session Handler](VI-Session-Handler#thao-tác-nhanh-view-sessions-trên-rail) |
+| **Shadow** | Gửi lại request live dưới tên actor khác và so sánh response. | [Shadow Replay](VI-Shadow-Replay) |
+| **Getting started** | Ba công thức ngắn, tự đánh dấu khi project đạt tới; tự mở trên project trống. | [Workspace](VI-Workspace#getting-started) |
 
-Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
+Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Open this WebSocket as actors…** (trên request upgrade và message WebSocket), và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
 
 ## Khái niệm cốt lõi
 
@@ -126,7 +129,7 @@ Với kiểm thử phân quyền, thứ tự sau giúp tránh phải làm lại:
 - Chỉ test hệ thống bạn được phép test.
 - Dry run trước khi gửi request thật; giữ matrix row được sinh tự động ở trạng thái disabled cho tới khi đọc kỹ.
 - Đánh dấu đúng template làm thay đổi trạng thái hoặc tiêu hao tài nguyên, thêm post-check cho các thao tác thay đổi trạng thái bị từ chối, và dùng teardown cho dữ liệu test tự tạo.
-- Session Handler, Auto Trigger và Global Retry tác động lên traffic thật của Burp (kể cả Scanner và Intruder khi được bật). Giới hạn scope hẹp và tắt khi không cần.
+- Session Handler, Auto Trigger, Global Retry và Shadow replay tác động lên traffic thật của Burp (kể cả Scanner và Intruder khi được bật). Giới hạn scope hẹp và tắt khi không cần.
 - Mặc định chia sẻ bản export đã sanitize. Bản full export chứa token, cookie và credential.
 
 ## Giới hạn và lưu ý

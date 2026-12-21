@@ -54,6 +54,7 @@ Chuột phải danh sách match rule > **Add match rule** (double-click để s�
 | **Content-Type** | Header `Content-Type` | |
 | **Body** | Body request | |
 | **JSON body (JSONPath)** | Các giá trị mà **JSON path:** chọn trong body JSON | Ví dụ `$.user.role`, `$..id`, `$.items[?(@.type=='admin')]`. Regex chạy trên từng giá trị được chọn, chỉ cần một giá trị khớp. Pattern rỗng = path tồn tại; body không phải JSON thì không khớp. |
+| **GraphQL operation** | Từng operation của request GraphQL (body JSON, mảng batch, `application/graphql` hoặc GET `?query=`) | Viết dạng `mutation UpdateUser` (ẩn danh: `query user,viewer`; persisted query: `operation Name`). Pattern rỗng = mọi request GraphQL; batch khớp khi có một operation khớp. Xem [GraphQL và WebSocket](VI-GraphQL-and-WebSocket). |
 
 - **Pattern (regex):** là regex Java, tìm ở bất kỳ vị trí nào trong giá trị; neo giá trị chính xác bằng `^...$`. Regex sai bị từ chối ngay trong editor.
 - **NOT (match when this does not match)** đảo rule, ví dụ `NOT Path ~ ^/logout`.

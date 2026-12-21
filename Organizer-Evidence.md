@@ -10,6 +10,7 @@ Available from v0.33.0.
 
 - Runs you start: **Run flow** / **Run step** / **Run from here** on the Flowise toolbar, and every Manual Testing run (one request, a range, the whole flow, every actor). Child flows triggered during those runs are copied too.
 - Never copied: Auth Provider login flows, Access Testing setup/teardown, flows run by Burp session-handling rules, Auto Trigger on live traffic. **Render** (not sent) is not copied.
+- Access Testing results are not copied automatically. To keep one, right-click it in **Results** > **Add to Organizer** (Notes `[Corestra Access #<key>] <row> · <actor> · run <id>`, key per matrix row; always sent, whatever the project switch says). See [Matrix and Results](Access-Testing-Matrix-and-Results#back-to-burp).
 - The request is the one Corestra handed to Burp: variables, inject rules and session already applied, but **before** extensions loaded below Corestra rewrite it (for example body encryption). The response is the one Corestra received.
 - Only exchanges with a response. A request that timed out or hit a network error stays in the Flow Log and Burp's Logger only.
 

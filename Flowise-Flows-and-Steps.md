@@ -16,7 +16,7 @@ Open **Corestra > Flowise**.
 | Area | What it holds |
 | --- | --- |
 | Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
-| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **■ Stop**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
+| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
 | Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then one line per step in execution order: enable checkbox, position, method, name, status code and time of the last run, badges. |
 | Left column, bottom | The **Rules** tab of the selected step (see [Step details](#step-details)). ⧉ pops it out to its own window. |
 | Icon rail (far right) | **Target**, **If/Then** and **Trigger** of the selected step, each with a number badge (see [Step details](#step-details)). |
@@ -46,7 +46,8 @@ Hotkey: **Ctrl+Alt+F** (default) opens a chooser at the cursor listing the flows
 
 What a captured step contains:
 
-- The request (method, path and query, headers, body, host, port, scheme). The `Host` header is rebuilt from the stored host and port.
+- The request (method, path and query, headers, body, host, port, scheme). A `Host` line is kept only when it differs from the destination (a virtual host); otherwise it is rebuilt from the stored host and port. The HTTP version is kept (HTTP/2 stays HTTP/2), and a body that is not plain UTF-8 text is kept as its raw bytes, so it is sent byte for byte while the body is unchanged. Both survive export/import and copying to Manual Testing.
+- A request without a target host is refused (there is no `example.com` fallback). When several requests are captured at once, steps follow the order the requests were sent.
 - The response that came with it, stored Base64 in the project so it survives reloads. This is the "last stored response" used by previews, suggestions and the status badge.
 - A **disabled** Auto Trigger rule pre-filled with Host and Path criteria of this request.
 - Error strategy "fail flow" (see [Conditions and Errors](Flowise-Conditions-and-Errors)).
@@ -129,6 +130,7 @@ The pinned **⚙ Flow settings** row above step 1 holds settings for the whole f
 - Right-click the table for **Add** / **Edit** (also double-click or Enter), **Exclude steps…** (a checklist of steps; untick the steps that should skip the rule, listed in the **Skips steps** column), **Copy rule(s) to clipboard** / **Paste rules** (the same rule clipboard as the step tables, see [Copy rules](Flowise-Extract-and-Inject#copy-rules-to-other-steps-or-through-the-clipboard)), **Duplicate**, **Remove** and **Clear all**. The **On** checkbox enables or disables a rule for the whole flow; **Enable all** / **Disable all** (also on the Target and If/Then pages) switch every rule of the table.
 - A step's **Rules** tab lists every enabled shared rule under **⚙ From flow settings** (italic, with a `flow` pill; struck through and marked `overridden` where a step rule replaces one). Its checkbox means *applies to this step*: untick it and only this step skips the rule (the row stays, struck through, pill `skipped here`). Double-click one to open Flow settings.
 - [`REQUEST_REMOVE_HEADER`](Flowise-Extract-and-Inject#inject-targets) is handy here, for example to drop `If-None-Match` or `Accept-Encoding` from every request.
+- **Add** / **Edit** opens the rule on the same inline page as a step rule ([The rule editor page](Flowise-Extract-and-Inject#the-rule-editor-page)), in place of the tables. It saves into the flow the drawer was opened for; while it holds unsaved edits the drawer shows **Not saved**, Esc or a click outside only hides it, and **Ctrl+S** saves.
 
 **If/Then** page: condition/action rules (retry, sleep, stop the flow, run another flow) checked on **every** step's response, *after* the step's own If/Then rules (once a step action broke or retried, the shared ones do not run). Example: `status = 401 → Stop flow` for the whole flow. Add/Edit opens the same card editor as a step's If/Then; **Exclude steps…** works as on Shared rules and a `skips N steps` pill shows on the row. A step's **If/Then** view (icon rail) lists them under **⚙ From flow settings** with the same *applies to this step* checkbox, and its badge counts them. *Retry current step* counts per step; *Retry flow from start* of a shared rule uses one counter for the whole flow (still at most 10).
 
@@ -176,15 +178,20 @@ The buttons are on the Flowise toolbar.
    - **Custom variables…** (title **Run Context · custom variables**): one `key=value` per line; `#` lines are ignored; values may contain `=`. Custom values override profile values.
    - **Clear context** resets all three.
    The context is local UI state; it is not saved in the flow.
-2. Click **▶ Run flow** to run every enabled step from first to last, select a step and click **▶ Run step** to send only that one, or **Run from here** to run from the selected step to the end, reusing values extracted by the last run. **■ Stop** cancels the request in flight.
+2. Click **▶ Run flow** to run every enabled step from first to last, select a step and click **▶ Run step** to send only that one, or **Run from here** to run from the selected step to the end. **Run step** and **Run from here** reuse the values the last run of the flow ended with. **■ Stop** sends no further step; Run stays disabled until the request in flight has ended. **Run flow** is disabled while the flow has no enabled step.
 3. Before sending, Corestra checks that every `credentials.*`, `auth.*` and `data.*` key used by enabled inject rules is available (from the context or an earlier enabled extractor). If not, **Incomplete Run Context** names the missing keys.
 
 Results:
 
 - Each step row shows its state live (running, done with status code and time, failed). There is no separate results table.
+- A step row gets an **N not applied** pill when inject rules or extractors did not apply in the last run (missing variable, no match, empty JSON value); hover lists them.
 - The run status on the toolbar names the outcome; when a step failed, click it to select that step. Every attempt, including retries, is in the [Flow Log](#inspect-traffic-in-the-flow-log); **Last sent** / **Last run** show the selected step's latest exchange.
 
-**Run step** does not run earlier steps, so variables those steps would extract must be supplied in **Context ▾** (or use **Run from here** after a full run). Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
+**Run step** does not run earlier steps: variables they would extract come from the last run of the flow or from **Context ▾**. Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
+
+- **Render** shows the exact request **Run step** would send for the selected step (target rule, session injection, AWS SigV4 signing) in a read-only dialog, without sending it. The [Flow Log](#inspect-traffic-in-the-flow-log) lists it as `RENDERED` (not sent), not as a failure.
+- **Strict** refuses to start while a referenced variable has no value, and stops at the first inject rule that cannot be applied instead of sending the request without it. It is remembered per flow while Burp runs.
+- An empty flow shows how to capture requests (right-click › Extensions › Corestra › Add to Corestra Flow, or **Ctrl+Alt+F**).
 
 ## Step details
 
@@ -228,6 +235,7 @@ Click **Flow Log** on the **Editor / Flow Log** strip.
 - The table lists exchanges: **Time**, **Flow**, **Request**, **Step**, **Status**, **Code**. Select one to see **Actual request sent** and **Response received**, side by side or stacked.
 - **Filter:** searches the log. **All flows (incl. child flows)** includes flows started by Trigger flow actions: every triggered child run gets its own entries, so you can open the child's steps when it fails.
 - **Clear log** empties it; this does not reset variables.
+- A **Render** appears as `RENDERED` (not sent).
 - The log keeps up to 1,000 exchanges and 32 MiB of raw HTTP; older entries are evicted. An oversized exchange keeps its metadata with a "payload omitted" marker. The log lives in memory only; runs you start are also copied to Burp Organizer, which survives a restart (see [Organizer Evidence](Organizer-Evidence)).
 
 The logged request is the final one: after injection, session handling and `Content-Length` recalculation. The stored step request never changes.

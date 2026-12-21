@@ -22,6 +22,10 @@ Mới dùng? Bắt đầu với [Bắt đầu nhanh](VI-Getting-Started): cài �
 | Giữ traffic thật trong Burp luôn đăng nhập | [Session Handler](VI-Session-Handler) |
 | Gửi request dưới danh nghĩa Alice, Bob hay Admin | [Chọn session](VI-Choosing-a-Session) |
 | Kiểm thử IDOR / lỗi phân quyền giữa nhiều user | [Tổng quan Access Testing](VI-Access-Testing-Overview) |
+| Thử một request đã capture dưới tên mọi user khác chỉ với vài cú bấm | [Test this request as other actors](VI-Access-Testing-Overview#test-this-request-as-other-actors) |
+| Tự động gửi lại những gì tôi duyệt dưới tên user khác (kiểu Autorize) | [Shadow Replay](VI-Shadow-Replay) |
+| Kiểm thử operation GraphQL, IDOR bằng alias, hoặc WebSocket dưới nhiều user | [GraphQL và WebSocket](VI-GraphQL-and-WebSocket) |
+| Thiết lập nhanh login OAuth 2.0 / OIDC | [Công thức xác thực](VI-Auth-Recipes#14-oauth-20--oidc-từ-mẫu-có-sẵn) |
 | Sửa và gửi lại request có biến bằng tay | [Manual Testing](VI-Manual-Testing) |
 | Vượt qua rate limit và WAF chặn | [Global Retry](VI-Global-Retry) |
 | Kiểm tra request Repeater đã thay đổi gì (số dư, tồn kho) bằng probe trước/sau | [Watch](VI-Watch) |

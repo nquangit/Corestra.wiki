@@ -16,6 +16,7 @@ Không, trừ khi một thứ bạn đã bật yêu cầu việc đó. Các ngu�
 - **Auto Trigger**: chạy flow khi một request live khớp trigger rule của step.
 - **Global Retry**: gửi lại response khớp retry rule.
 - **Watch**: probe trước/sau khi bạn bật watch hoặc poller.
+- **Shadow replay**: gửi lại request live dưới tên actor khác khi bạn bật nó (mặc định tắt; xem [Shadow Replay](VI-Shadow-Replay)).
 
 Không có rule thì không có gửi. Ba đường xử lý traffic live (Session Handler, Auto Trigger, Global Retry) độc
 lập với nhau; tắt từng cái khi khoanh vùng lỗi ([Xử lý sự cố](VI-Troubleshooting)).
@@ -96,7 +97,12 @@ profile cho standalone). Không có Failure rule thì Corestra không làm gì. 
 
 - Login lại **một lần cho mỗi session bị mất**; các response khác của cùng session đó được gửi lại bằng session
   mới mà không login thêm.
-- Login lại thất bại → chờ 30 s mới thử tiếp, để Intruder/Scanner không dội endpoint login hay khoá tài khoản.
+- Login thất bại → các lần sau chờ lùi dần (30 s, rồi 1, 2, 4, tối đa 5 phút), để Intruder/Scanner không dội
+  endpoint login hay khoá tài khoản; sau 5 lần thất bại liên tiếp, login tự động tạm dừng cho tới khi bạn bấm
+  **Retry now** trong view Sessions.
+- Khi session chưa sẵn sàng (login đang lỗi và session đã lưu đã hết hạn), mặc định Burp nhận `503` do Corestra
+  trả thay vì request bị gửi với identity cũ hoặc identity lúc capture
+  ([Session Handler](VI-Session-Handler#khi-session-chưa-sẵn-sàng-fail-closed)).
 - Request gốc được gửi lại **tối đa một lần**, chỉ khi method nằm trong **Live resend** (mặc định `GET, HEAD,
   OPTIONS`). Path khớp logout/signout/revoke không bao giờ kích hoạt login lại.
 - Trang lỗi không bao giờ được dùng làm nguồn extract.
@@ -121,10 +127,10 @@ mở lại trang bằng session mới, extract hidden field, rồi inject vào a
 
 ### Một request live dùng session nào?
 
-Theo thứ tự: traffic của chính Corestra bị bỏ qua → popup **Send with session…** (nếu bật và khớp) → profile
+Theo thứ tự: traffic của chính Corestra bị bỏ qua → request ghi tên user (`X-Corestra-User` hoặc màu PwnFox đã gán) nhận profile của user đó hoặc `503` của Corestra, không bao giờ rơi về General → popup **Send with session…** (nếu bật và khớp) → profile
 **đầu tiên** đang bật có scope khớp → **General** → gửi nguyên. Thứ tự trong danh sách là thứ tự ưu tiên. Cách
 chọn actor nhanh nhất là header `X-Corestra-User: Alice`; header này luôn bị gỡ trước khi request rời Burp
-([Chọn session](VI-Choosing-a-Session)).
+([Chọn session](VI-Choosing-a-Session)). **Sessions › Why this session** cho thấy quyết định cho từng request gần đây.
 
 ### Session có còn sau khi khởi động lại Burp?
 

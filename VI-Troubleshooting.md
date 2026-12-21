@@ -93,7 +93,11 @@ Chi tiết: [Authentication](VI-Authentication), [Công thức xác thực](VI-A
 | Bảng custom scope bị bỏ qua | Profile dùng chế độ **BURP_TARGET_SCOPE** | Chuyển sang custom scope, hoặc thêm host vào target scope của Burp. |
 | Inject session của sai actor | Nhiều profile cùng khớp; profile đầu tiên được chọn. **General** cũng có thể khớp | Thu hẹp scope, kiểm tra thứ tự profile và profile General; chọn actor cho từng request ([Chọn session](VI-Choosing-a-Session)). |
 | Không login lại khi ứng dụng trả 401 | Chưa cấu hình điều kiện "mất session" | Linked: bật failure rule của provider và Target Retry Policy. Standalone: đặt **Re-login on status** / **Re-login if body contains**. |
-| Login lại ngừng một lúc | Login lại thất bại sẽ chờ 30 giây trước lần thử tiếp | Sửa login flow; xem **Errors**. |
+| Login lại ngừng một lúc | Login thất bại sẽ chờ lùi dần (30 giây tới 5 phút); 5 lần liên tiếp thì login tự động tạm dừng | Sửa login flow; đọc pill trong view **Sessions**, rồi bấm **Retry now**. |
+| Burp nhận `503` với `Corestra: session '…' not ready` | Session không dùng được (login lỗi, đang backoff mà session đã hết hạn, injection rule thiếu giá trị) và chính sách là **Corestra response** | Sửa login (xem Log), hoặc đặt **When the session is not ready** thành **Drop** / **Send anyway** ở trang **Live traffic** của provider. |
+| Burp nhận `503` `no session for X-Corestra-User: …` | Profile của user được ghi tên đang tắt, không nhận tool đó, hoặc không tồn tại; user đã ghi tên không bao giờ rơi về General | Bật profile (view **Sessions** có nút **Enable**), mở rộng **Requests from**, hoặc sửa giá trị header. |
+| Không rõ profile nào đã xử lý một request | Nhiều profile, có bind, có màu PwnFox | Mở **Sessions › Why this session**: lý do, rule đã áp và không áp, request đã gửi. |
+| Container PwnFox không nhận session ở một số site | Màu chỉ áp trong target scope của Burp hoặc theo điều kiện không phải header của chính profile | Thêm host vào target scope của Burp hoặc vào scope của profile. |
 | Request bị gửi hai lần | Login lại sẽ gửi lại request lỗi một lần | Dùng `NO_RETRY` (linked) hoặc bỏ chọn **Resend the failed request once** (standalone) với thao tác không idempotent. |
 | Xác thực lại theo lịch có vẻ trễ | Worker bận hoặc đang backoff sau lỗi | Xem **Project > Scheduler Jobs**: **State**, **Next run (estimated)**, **Last result**. |
 
@@ -129,11 +133,13 @@ Chi tiết: [Global Retry](VI-Global-Retry).
 | Đổi Data Profile nhưng URL vẫn là ID cũ | Request chưa có placeholder `{{data.*}}` hay inject rule | Tham số hóa template (Templates > Insights có thể đề xuất). |
 | Đánh giá sai request trong flow | Target step của snapshot | Kiểm tra target step của Flow Target; tránh shortcut Last Step khi đích nằm ở giữa. |
 | Flow gốc đã đổi nhưng lần chạy vẫn dùng request cũ | Snapshot của Flow Target đã cũ (stale) | Tạo snapshot mới và chọn nó trong Matrix row. |
-| 401/302 được coi là DENY đúng | Auth của actor không hợp lệ chứ không phải bị từ chối | Kiểm tra session của actor; token hết hạn không chứng minh phân quyền đúng. |
+| 401/302 được coi là DENY đúng | Auth của actor không hợp lệ chứ không phải bị từ chối | Kiểm tra session của actor; token hết hạn không chứng minh phân quyền đúng. Response vẫn khớp failure rule của provider được đánh dấu `REVIEW` "Actor session invalid". |
+| Row `SKIPPED` với lý do "failed the pre-run check" | Actor không login được hoặc trượt whoami/validate trước khi chạy plan | Sửa login của actor, hoặc thử bằng **Check now as** ở **Check > Whoami** của provider. |
+| Burp bật "Authentication required" và lần chạy, Shadow replay hoặc login lại đứng yên | Response `401` kèm `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` làm Burp hỏi platform credential; luồng gửi chờ tới khi đóng hộp thoại | Trước khi gửi lại dưới actor khác (nhất là Anonymous), bỏ tick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, hoặc chọn không hỏi lại cho host đó. |
 | 200 bị báo SUSPICIOUS, hoặc ALLOW/DENY bất ngờ | Ứng dụng trả từ chối nghiệp vụ bằng HTTP 200 | Cấu hình Evaluation Profile theo body từ chối của ứng dụng; thêm post-check cho thao tác thay đổi trạng thái. |
 | **Run Selected** chạy cả row đang disabled | **Enabled** chỉ lọc cho **Start Plan** | Đừng chọn những row bạn không muốn chạy. |
 | Setup DATA_OWNER không chọn được actor | Data Profile chưa có Owner Auth Profile | Đặt owner cho Data Profile. |
-| Template import trông sai | Sai scheme/host/base path mặc định, đầu vào YAML, script không hỗ trợ | Xem cảnh báo khi import; chuyển OpenAPI YAML sang JSON trước khi import. |
+| Template import trông sai | Sai scheme/host/base path mặc định, `$ref` ra file ngoài, biến host của Postman không có giá trị, server của operation nằm ở host khác (bị bỏ qua), script không hỗ trợ | Xem cảnh báo khi import và sửa defaults. |
 
 Chi tiết: [Tổng quan Access Testing](VI-Access-Testing-Overview), [Access Testing: Flow Target](VI-Access-Testing-Flow-Targets), [Access Testing: Matrix và kết quả](VI-Access-Testing-Matrix-and-Results).
 
@@ -142,7 +148,8 @@ Chi tiết: [Tổng quan Access Testing](VI-Access-Testing-Overview), [Access Te
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | Project vừa import không login được | Export đã sanitize thay secret bằng `<redacted>` hoặc xóa đi | Nhập lại credential và secret tĩnh. |
-| Import ghi đè cấu hình Auth/Access/Session dù đã chọn **Merge** | Merge chỉ áp dụng cho flow, manual draft và watch | Export project hiện tại trước khi import. |
+| Import thay đổi nhiều hơn mong đợi | Một phần được đặt **Replace** trong màn hình xem trước | Bấm **Undo last import** ở trang Import / Export. |
+| Dữ liệu nằm trong **Danger Zone › Recovered data** | Corestra không đọc được một tài liệu đã lưu (ví dụ do bản mới hơn ghi) và đã chuyển nó sang chỗ riêng | Chuột phải → **Restore…** (màn hình xem trước import) hoặc **Export to file…**. |
 | File flow chia sẻ có chứa token | **Export Flow(s)** không bao giờ được sanitize | Chia sẻ bằng **Export Project** đã sanitize. |
 | `Proxy port must be a number from 1 to 65535.` | Port không hợp lệ trong **HTTP send mode** | Nhập port hợp lệ; giá trị cũ được khôi phục. |
 | File Burp project lớn nhưng dữ liệu Corestra nhỏ | History và dữ liệu Logger của Burp chiếm phần lớn | Con số ở **Danger Zone** chỉ tính dữ liệu riêng của Corestra. |

@@ -45,7 +45,24 @@ Chi tiết:
 - Ký tự đặc biệt của regex `\ ^ $ . | ? * + ( ) [ ] { }` trong tên được escape một lần trong pattern: `Alice` cho `^Alice$`, `a.b` cho `^a\.b$`. Giá trị header bạn gõ là tên thuần (`a.b`).
 - Nếu tên đã có, profile là `Alice (2)` và giá trị header là `Alice (2)`.
 - Header bị bỏ trên mọi đường đi: live traffic qua Session Handler, và các request do chính Corestra gửi (flow, Manual Testing, Access Testing).
-- Chỉ `X-Corestra-User` bị bỏ. Nếu bạn dựng scope trên một header khác như `X-User`, header đó sẽ đến server, trừ khi strip header của **Send with session…** bỏ nó.
+- Mọi bản sao của header đều bị gỡ trước khi request đi ra.
+- Chỉ `X-Corestra-User` (và `X-PwnFox-Color` của PwnFox) bị bỏ. Nếu bạn dựng scope trên một header khác như `X-User`, header đó sẽ đến server, trừ khi strip header của **Send with session…** bỏ nó.
+
+**User đã ghi tên không bao giờ rơi về General.** Request ghi tên một user chỉ được phục vụ bởi profile của chính user đó, kể cả khi scope của profile khác (ví dụ Burp target scope) cũng khớp. Nếu chuẩn bị session cho request đó bị lỗi, chính sách "chưa sẵn sàng" được áp dụng (mặc định `503`, xem [Session Handler](VI-Session-Handler#khi-session-chưa-sẵn-sàng-fail-closed)) thay vì gửi kèm identity đã capture. Live request ghi tên một user mà không profile đang bật nào khớp cũng nhận `503` của Corestra và một WARN ghi giá trị header, ví dụ:
+
+- `no session for X-Corestra-User: Bob (session 'Bob' is off …)`; khi đó view **Sessions** hiện nút **Enable** cho profile đó;
+- `… does not take INTRUDER requests` (**Requests from** của profile không gồm tool này);
+- `no Session profile matches …`.
+
+## Màu PwnFox
+
+Nếu bạn duyệt web bằng container của PwnFox, hãy gán mỗi màu container cho một user: nút **PwnFox colours…** (Session Handler, cạnh **Send with session…**) gán blue, cyan, green, yellow, orange, red, pink, magenta cho các Auth Profile. Cài đặt lưu theo project.
+
+- Request từ container có màu đã gán (header `X-PwnFox-Color`) dùng Session profile linked của Auth Profile đó, tìm theo liên kết nên profile bị đổi tên như `admin (2)` vẫn đúng. Không bao giờ rơi về General: user tắt hoặc không có profile linked thì Burp nhận cùng `503` của Corestra.
+- Container gửi màu tới mọi site nó mở, nên session chỉ được thêm khi request **nằm trong Burp target scope** hoặc khớp **các điều kiện không phải header của chính profile đó** (ví dụ login host). Host khác không nhận session (Log ghi một dòng DEBUG).
+- `X-Corestra-User` ghi rõ trong request thắng màu.
+- Màu chưa gán: Log ghi WARN một lần cho mỗi màu, request đi theo scope bình thường.
+- `X-PwnFox-Color` luôn bị gỡ trước khi request đi ra.
 
 ## Select session (Ctrl+Alt+S)
 
@@ -177,12 +194,15 @@ Không cần nhớ tên biến: nhấn **Ctrl+Alt+V** trong request editor (ho�
 Với mỗi live request, Session Handler quyết định theo thứ tự:
 
 1. **Traffic của chính Corestra** (flow, retry, gửi qua Proxy Pipeline) và traffic từ **extension khác** không được xử lý (trừ khi session binding của Auto Trigger bắt traffic extension). `X-Corestra-User` vẫn bị bỏ.
-2. **Send with session…**: nếu đang bật và request khớp tool và scope của nó, popup quyết định. Scope riêng của profile được chọn bị bỏ qua cho request này; bộ lọc tool của rule cục bộ vẫn áp dụng.
-3. **Khớp scope**: nếu không, dùng profile **đang bật đầu tiên** trong danh sách **Session profiles** (trừ General) có scope khớp. Nếu nhiều profile khớp, profile đầu tiên thắng. Profile mới được thêm vào cuối; **Duplicate** chèn bản sao ngay sau bản gốc.
-4. **General**: nếu không có gì khớp, profile General được dùng khi nó đang bật và scope của nó (mặc định là Burp target scope) khớp. Mặc định nó không có xác thực nên không inject gì.
-5. Nếu không, request được gửi nguyên trạng.
+2. **User đã ghi tên**: request có `X-Corestra-User` (hoặc màu PwnFox đã gán) nhận profile của user đó hoặc `503` của Corestra; không thử các bước dưới.
+3. **Send with session…**: nếu đang bật và request khớp tool và scope của nó, popup quyết định. Scope riêng của profile được chọn bị bỏ qua cho request này; bộ lọc tool của rule cục bộ vẫn áp dụng.
+4. **Khớp scope**: nếu không, dùng profile **đang bật đầu tiên** trong danh sách **Session profiles** (trừ General) có scope khớp. Nếu nhiều profile khớp, profile đầu tiên thắng. Profile mới được thêm vào cuối; **Duplicate** chèn bản sao ngay sau bản gốc.
+5. **General**: nếu không có gì khớp, profile General được dùng khi nó đang bật và scope của nó (mặc định là Burp target scope) khớp. Mặc định nó không có xác thực nên không inject gì.
+6. Nếu không, request được gửi nguyên trạng.
 
-Select session hiển thị trước kết quả của bước 3: `Alice matches first` nghĩa là Alice vẫn thắng sau khi header được đặt.
+Muốn biết bước nào đã quyết định cho một request cụ thể, mở **Sessions › Why this session** ([Session Handler](VI-Session-Handler#why-this-session)).
+
+Select session hiển thị trước kết quả của bước 4: `Alice matches first` nghĩa là Alice vẫn thắng sau khi header được đặt.
 
 Các tính năng khác tự chọn session riêng: Access Testing dùng Target Auth Profile của từng row với transport cách ly; Auto Trigger có thể gắn session của request kích hoạt cho toàn bộ flow ([Auto Trigger](VI-Auto-Trigger)); Manual Testing có thể theo lựa chọn của project hoặc một session cố định ([Manual Testing](VI-Manual-Testing)).
 
@@ -196,7 +216,7 @@ Các tính năng khác tự chọn session riêng: Access Testing dùng Target A
 - Chọn một profile đang tắt vẫn ghi header của nó, nhưng Session Handler không dùng profile đó cho đến khi bạn bật nó.
 - Giá trị header chỉ được suy ra từ pattern literal. `(?i)^alice$` hay `^(alice|bob)$` không phải literal; hãy tự gõ các header đó.
 - Cả hai hotkey chỉ hoạt động trong editor request (ngữ cảnh hotkey message editor của Burp). Ctrl+Alt+H chỉ liệt kê profile đang bật; Ctrl+Alt+S liệt kê tất cả.
-- Chỉ `X-Corestra-User` luôn bị bỏ; các header chọn session khác sẽ đến server trừ khi chúng là strip header của Send with session.
+- Chỉ `X-Corestra-User` và `X-PwnFox-Color` luôn bị bỏ; các header chọn session khác sẽ đến server trừ khi chúng là strip header của Send with session.
 - Popup Send with session liệt kê profile theo tên (kèm actor/role với profile liên kết). Các profile trùng tên hiện là `Tên #1`, `Tên #2` theo thứ tự trong danh sách Session Handler.
 - Send with session chỉ kiểm tra state cục bộ của Corestra; server có thể đã thu hồi session.
 - Việc chọn session chỉ áp xác thực. Page ID, processor ID hay field khác gắn với session trong body không được cập nhật; xem [Session Handler](VI-Session-Handler).

@@ -51,6 +51,23 @@ Một endpoint GET đơn giản chỉ cần 2 Auth Profile, 1 Data Profile, 1 Te
 
 Mọi bảng đều dùng menu chuột phải: chuột phải để **Add…**, double-click hoặc Enter để sửa, phím Delete để xóa, **Duplicate** để nhân bản một bản ghi.
 
+## Test this request as other actors
+
+Cách nhanh nhất để hỏi "Bob có làm được việc Alice vừa làm không?" mà không phải dựng gì bằng tay:
+
+1. Chuột phải một hoặc nhiều request ở bất kỳ đâu trong Burp (Proxy history, Repeater, Logger…) > **Corestra** > **Test this request as other actors…**. Với template đã có, dùng command palette (Ctrl+Alt+K) > **Test a template as other actors…**.
+2. Chọn **Owner**: tự chọn sẵn khi request có header `X-Corestra-User` trùng tên một Auth Profile, nếu không thì bạn phải chọn.
+3. Tick các actor muốn thử (mặc định mọi Auth Profile đang bật, kể cả Anonymous) rồi bấm **OK**.
+
+Sau đó Corestra:
+
+- dùng lại template đã capture từ đúng request đó (cùng hash nguồn) hoặc tạo template mới (bỏ `X-Corestra-User`, đang bật);
+- thay ID literal bằng giá trị `{{data.*}}` lưu trong một Data Profile của owner (request không có ID thì tạo Data Profile rỗng);
+- sinh row owner-vs-others: owner `ALLOW` làm baseline; actor cùng role và Anonymous `DENY`; admin và role khác `REVIEW`;
+- chạy lần lượt từng row y như **Run Selected** (có áp throttle) rồi mở drawer trong Access Testing, mỗi actor một dòng: HTTP status, độ dài body, verdict và lý do. Double-click một dòng để mở result đó ở **Results**.
+
+Template, Data Profile và các row được giữ lại để sau này chạy lại trong plan.
+
 ## Ví dụ xuyên suốt: Bob có đọc được tài khoản của Alice không?
 
 Alice và Bob đều là user `CUSTOMER` của `app.example.com`. Alice sở hữu tài khoản `acct-alice-001`. Endpoint là `GET /api/accounts/{accountId}`.
@@ -188,6 +205,8 @@ Các nút:
 - **Apply Inferred Operation** lưu loại operation suy luận được vào template.
 - **Parameterize Identifiers…** thay ID viết cứng bằng placeholder `{{data.<name>}}` và lưu giá trị gốc vào một Data Profile. Chọn **Owner** (actor đã capture request) và **Store in** (một Data Profile có sẵn hoặc `<New Data Profile>`). Key đã dùng cho giá trị khác sẽ được thêm hậu tố số.
 
+Với request GraphQL, Insights coi mutation là state-changing, query là read-only, và tìm ID cả trong `variables`. Template GraphQL còn có **Split GraphQL batch into one template per operation** và **GraphQL alias variants…** ở menu chuột phải; xem [GraphQL và WebSocket](VI-GraphQL-and-WebSocket).
+
 ## Giới hạn và lưu ý
 
 - Nhãn role, tenant và branch chỉ phục vụ generator. Chúng không bao giờ thay đổi quyền phía server.
@@ -196,7 +215,7 @@ Các nút:
 - Template không mang inject/extract rule của Flowise. Nếu request cần giá trị từ các request trước, dùng Flow Target hoặc setup flow.
 - Results redact token, password và cookie. Hai giá trị `<redacted>` giống nhau không có nghĩa hai actor dùng chung token.
 - Khi plan đang chạy, các tab Data Profiles, Templates, Flow Targets và Evaluation Profiles bị khóa.
-- 401 trên row DENY có thể chỉ do session của actor hết hạn. Xác nhận baseline ALLOW của actor chạy được trước khi tin vào kết quả từ chối.
+- 401 trên row DENY có thể chỉ do session của actor hết hạn. Corestra đánh dấu `REVIEW` ("Actor session invalid") cho response vẫn khớp failure rule của provider và kiểm tra mọi actor trước một plan live, nhưng vẫn nên xác nhận baseline ALLOW của actor chạy được trước khi tin vào kết quả từ chối.
 
 ## Xem thêm
 

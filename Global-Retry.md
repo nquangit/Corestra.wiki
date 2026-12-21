@@ -152,7 +152,7 @@ Corestra retry [API]: rule 'Rate limited (429/503)' - not retried (wait budget)
 
 A rule's **Highlight:** colour is applied when that rule decides the final outcome: a STOP rule, or a RETRY rule that gave up (max retries, wait budget). A recovered response is noted but not highlighted. Resends go directly (not through the proxy pipeline) as Corestra traffic: they appear in Logger as Extensions traffic, and Session Handler and Auto Trigger do not process them again. Global Retry runs before the Session Handler and Auto Trigger, so they see the final response: if the session is still lost after retrying, live re-login still runs.
 
-**Save** stores the configuration in project settings (carried by project export/import). **Revert** drops unsaved edits; **Load defaults** puts the default configuration in the form (click **Save** to keep it). Projects saved with the older single-policy format are migrated into one `Default` profile.
+**Save** (or **Ctrl+S**) stores the configuration in project settings (carried by project export/import). While the form holds edits not saved yet, the view shows a **Not saved** pill and Esc or a click outside only hides it, keeping the edits. **Revert** drops unsaved edits; **Load defaults** puts the default configuration in the form (click **Save** to keep it). Projects saved with the older single-policy format are migrated into one `Default` profile.
 
 ## Limits and gotchas
 

@@ -45,6 +45,7 @@ Flow tùy chọn:
 2. Chuột phải vào các thẻ provider (hoặc vùng trống), chọn **Add provider**. Hộp thoại **Add Auth Provider** mở ra.
    Mỗi provider là một thẻ: icon theo kiểu đăng nhập (token, cookie, SigV4 hay flow, suy ra từ injection rule), các chip **Login / Refresh / Validate / Keep-alive** (nền xanh có ✓ = đã gán flow, viền nét đứt = chưa), pill Health, TTL, số rule Inject/OK/Fail và avatar các user đang dùng (tối đa 5, sau đó `+N`). Tooltip chỉ hiện ở chỗ thông tin chưa ghi ra: icon kiểu (cách chọn icon), chip flow đã gán (tên flow), pill Health (từng lỗi/cảnh báo), nhóm avatar (là ai) và chữ bị cắt; phần còn lại của thẻ không hiện gì khi rê chuột. Màu avatar: tối đa sáu role mang sáu màu khác nhau, role mới không làm đổi màu role cũ.
    Cách nhanh: trong **Flowise**, chuột phải tab của login flow, chọn **Create Auth Provider from Flow…**. Hộp thoại trên mở ra với flow đó là **Login Flow** và tên provider lấy theo tên flow (bị tắt khi một Access plan đang chạy).
+   OAuth 2.0 / OIDC: **+** (hoặc chuột phải danh sách) → **New provider from template…** sinh sẵn provider và các flow Flowise cho client credentials, password, refresh token xoay vòng hoặc authorization code + PKCE; xem [Công thức xác thực](VI-Auth-Recipes#14-oauth-20--oidc-từ-mẫu-có-sẵn).
 3. Điền các trường phía trên:
 
 | Trường | Cần đặt |
@@ -93,6 +94,8 @@ Mở provider và chọn mục **Re-login & resend** trong drawer. Chỉ áp cho
 | **Resend after re-login** | GET, HEAD, OPTIONS | Bấm chip method để bật/tắt. Nút nhanh: **Safe methods (default)**, **All**, **Never**. Không chọn method nào = không bao giờ gửi lại: vẫn login lại và Burp nhận response gốc. |
 | **Never re-login or resend for these paths** | dòng logout/sign-off + dòng `revoke` | Mỗi dòng một pattern, so với path kèm query: **Regex · i** (không phân biệt hoa thường), **Contains**, **Prefix** hoặc **Advanced regex**. Mỗi dòng có ô bật/tắt và nút **⚗ Test**. Request khớp không bao giờ kích hoạt login lại và không bao giờ được gửi lại; chèn session vào request này sẽ ghi WARN trong tab [Log](VI-Log). Không có dòng nào = tắt. |
 | **Test path** | | Gõ một path như `/api/logout?x=1`: dòng bên dưới nêu pattern khớp, hoặc báo re-login và gửi lại vẫn áp dụng. |
+| **When the session is not ready** | Corestra response | **Corestra response** (Burp nhận `503` do Corestra trả, không gì tới target), **Drop** hoặc **Send anyway**. Xem [Session Handler](VI-Session-Handler#khi-session-chưa-sẵn-sàng-fail-closed). |
+| **Strip captured identity before injecting this user's session** | Tắt | Gỡ cookie, header, query parameter của identity lúc capture (tên của provider và các tên session thông dụng) trước khi inject session của user này, nên request capture bằng Alice mà gửi dưới tên Bob không còn cookie của Alice. |
 
 Phát lại POST hay logout có thể đổi dữ liệu trên server hoặc giết luôn session vừa lấy. Chỉ thêm `POST` khi app dùng POST cho request đọc (ví dụ GraphQL). **Reset to defaults** trả lại các dòng mặc định. Các dòng được lưu thành một regex, nên project cũ vẫn mở bình thường (regex không ở dạng dòng sẽ hiện thành một dòng **Advanced regex**). Flow Contract cảnh báo khi **Target retry** khác `NO_RETRY` mà method vượt ngoài GET/HEAD/OPTIONS hoặc không còn pattern nào.
 
@@ -157,7 +160,17 @@ Failure rule cũng được kiểm tra trên response của target (Access Testi
 
 Rule lưu từ phiên bản cũ giữ nguyên ý nghĩa: chúng hiện dưới dạng type mới (`HEADER_EXISTS` → `HEADER EXISTS`, `BODY_CONTAINS` → `BODY CONTAINS`, phân biệt hoa thường) và được lưu nguyên trạng cho tới khi bạn sửa. Rule không đánh giá được (ví dụ regex sai) không bao giờ khớp và được báo trong phần warning của lần chạy.
 
-Hãy dùng dấu hiệu thành công chỉ xuất hiện khi đã đăng nhập. Nhiều ứng dụng trả `200` cả cho trang login, nên chỉ `STATUS_CODE = 200` có thể đánh dấu một lần login thất bại là state còn mới: hãy kết hợp nó với `VARIABLE` hoặc một dấu hiệu trong body trong cùng một nhóm. Chỉ dùng `403` làm failure khi ứng dụng thật sự dùng nó cho session hết hạn; nếu không, một lần từ chối quyền hợp lệ sẽ kích hoạt login lại không cần thiết.
+Hãy dùng dấu hiệu thành công chỉ xuất hiện khi đã đăng nhập. Nhiều ứng dụng trả `200` cả cho trang login, nên chỉ `STATUS_CODE = 200` có thể đánh dấu một lần login thất bại là state còn mới: hãy kết hợp nó với `VARIABLE` hoặc một dấu hiệu trong body trong cùng một nhóm. Chỉ dùng `403` làm failure khi ứng dụng thật sự dùng nó cho session hết hạn; nếu không, một lần từ chối quyền hợp lệ sẽ kích hoạt login lại không cần thiết. Vì vậy failure rule mới, các mẫu OAuth và đề nghị "session lost" của **Use for live traffic…** đều mặc định chỉ `401`.
+
+### Kiểm tra whoami
+
+Mục **Check > Whoami** trong drawer: một request thô tuỳ chọn (ví dụ `GET /api/me HTTP/1.1` kèm header) và **Target** (`https://host[:port]`; để trống thì lấy từ URL đầy đủ ở dòng đầu hoặc header `Host`).
+
+- Request được gửi như actor: áp injection của provider và Auth State của actor, render `{{auth.*}}` / `{{credentials.*}}`.
+- Card **Whoami succeeded** giống Success rule; không có card nào thì mọi status `2xx` là đạt.
+- Khi có whoami, bước kiểm tra actor trước khi chạy plan Access Testing gửi nó thay cho validate flow, lỗi thì login lại một lần (xem [Matrix và kết quả](VI-Access-Testing-Matrix-and-Results#chạy-plan)).
+- **▶ Check now as** một Auth Profile: lưu provider, login profile đó khi cần, gửi request rồi hiện status, lý do và đoạn đầu body (cũng ghi vào [Log](VI-Log)).
+- Xoá hết nội dung request để bỏ kiểm tra này.
 
 ### Fix auth.\* extractor names
 
@@ -235,7 +248,7 @@ Dùng trong inject rule của login flow với giá trị TEMPLATE `{{totp:crede
 
 ### Nhập secret từ mã QR
 
-Chuột phải bảng TOTP → **Import QR image…** (PNG/JPEG/GIF/BMP), hoặc chọn bảng rồi nhấn **Ctrl+V** khi clipboard đang có ảnh chụp màn hình. URI `otpauth://` đọc được sẽ vào dòng đang chọn (hoặc dòng mới đặt tên theo issuer). Text không phải URI `otpauth://totp` hay Base32 secret (QR chuyển tiền, link) được hiện trong ô chọn được để copy và không bao giờ được lưu.
+Chuột phải bảng TOTP → **Import QR image…** (PNG/JPEG/GIF/BMP), hoặc chọn bảng rồi nhấn **Ctrl+V** khi clipboard đang có ảnh chụp màn hình. URI `otpauth://` đọc được chỉ điền vào dòng đang chọn khi dòng đó chưa có secret; nếu không, nó vào một dòng mới đặt tên theo issuer (key không trùng), nên import không bao giờ thay secret bạn đã có. Text không phải URI `otpauth://totp` hay Base32 secret (QR chuyển tiền, link) được hiện trong ô chọn được để copy và không bao giờ được lưu.
 
 Bên dưới bảng, dòng đang chọn được phân tích: issuer, account, digits, period, algorithm ("Base32 secret" nếu là secret trần, thông báo lỗi nếu không hợp lệ). Secret không bao giờ hiện ra. Trong flow, response đăng ký MFA trả QR dạng ảnh hoặc field Base64 có thể đọc bằng transform `qrDecode`.
 

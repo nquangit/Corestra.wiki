@@ -16,6 +16,7 @@ No, unless something you enabled says so. The only automatic senders:
 - **Auto Trigger**: runs a flow when a live request matches a step's trigger rule.
 - **Global Retry**: resends responses that match a retry rule.
 - **Watch**: before/after probes once you turn a watch or its poller on.
+- **Shadow replay**: replays your live requests as other actors once you switch it on (off by default; see [Shadow Replay](Shadow-Replay)).
 
 No rule, no send. The three live-traffic paths (Session Handler, Auto Trigger, Global Retry) are independent;
 turn them off one at a time when narrowing a problem ([Troubleshooting](Troubleshooting)).
@@ -97,8 +98,12 @@ profiles, the profile itself for standalone ones). With none, it does nothing. W
 
 - It logs in again **once per lost session**; other responses of that session are resent with the new session
   without another login.
-- After a failed re-login, new attempts wait 30 s, so Intruder/Scanner cannot hammer the login or lock the
-  account.
+- After a failed login, new attempts back off (30 s, then 1, 2, 4, at most 5 minutes), so Intruder/Scanner
+  cannot hammer the login or lock the account; after 5 failures in a row automatic login pauses until you press
+  **Retry now** in the Sessions view.
+- While the session is not ready (login failing and the stored session expired), Burp gets a `503` from
+  Corestra by default instead of a request sent with a stale or captured identity
+  ([Session Handler](Session-Handler#when-the-session-is-not-ready-fail-closed)).
 - The original request is resent **at most once**, and only when its method is in **Live resend** (default
   `GET, HEAD, OPTIONS`). Paths matching logout/signout/revoke never trigger a re-login.
 - A failure page is never used as an extraction source.
@@ -125,10 +130,10 @@ step that reopens the page with the new session, extracts the hidden fields and 
 
 ### Which session does a live request get?
 
-In order: Corestra's own traffic is skipped → the **Send with session…** popup (when enabled and matching) →
+In order: Corestra's own traffic is skipped → a request naming a user (`X-Corestra-User` or a mapped PwnFox colour) gets that user's profile or a Corestra `503`, never General → the **Send with session…** popup (when enabled and matching) →
 the **first** enabled profile whose scope matches → **General** → sent unchanged. List order is priority. The
 quickest way to pick an actor is the header `X-Corestra-User: Alice`, which is always removed before the
-request leaves Burp ([Choosing a session](Choosing-a-Session)).
+request leaves Burp ([Choosing a session](Choosing-a-Session)). **Sessions › Why this session** shows the decision for each recent request.
 
 ### Do sessions survive a Burp restart?
 

@@ -138,6 +138,8 @@ Failure rule:   STATUS_CODE / 401
 
 The validate flow runs with the actor's state; give its step its own inject rule (for example `Bearer {{auth.accessToken}}`), because provider injection rules do not apply to the provider's own flows.
 
+No flow needed for the Access Testing pre-run check: put `GET /api/me` in the provider's **Check > Whoami** instead; it is sent with the provider's injection and the actor's state. See [Whoami check](Authentication#whoami-check).
+
 ## 11. Anonymous actor
 
 Create an Auth Profile `Anonymous` with **Provider** = **Manual** and no Headers, Cookies or Auth Variables. Use it in matrix rows that check unauthenticated access. Make sure the target template has no hard-coded `Authorization` or `Cookie`.
@@ -155,6 +157,37 @@ The code is computed when the login request is sent. See [Authentication](Authen
 ## 13. Login that needs an e-mail OTP (Mailpit / MailHog)
 
 In a lab where the app sends codes to Mailpit, the login flow can read the mail itself: clear the mailbox (`DELETE /api/v1/messages`), log in, search (`GET /api/v1/search?query=to:user@example.test`, regex `"ID":"([^"]+)"` → `mailId`), read `GET /api/v1/message/{{mailId}}` and extract the code with a regex such as `"Text":"[^"]*?\b(\d{6})\b`, then inject it into the verify step. Add a Sleep/Retry condition for mail that arrives late. Step-by-step: [Mail OTP guide](https://github.com/nquangit/Corestra/blob/main/guides/MAIL_OTP.md).
+
+## 14. OAuth 2.0 / OIDC from a template
+
+**Auth Providers > +** (or right-click the list) **> New provider from template…** generates a ready provider and its Flowise flows; nothing is sent until a login runs.
+
+1. Pick a template (table below) and fill **Token endpoint**, **Client id**, **Client secret** (empty for a public client), **Scope**, **Audience** (optional) and **Client authentication** (`HTTP Basic header` or `in the body`).
+2. Optional: type the **Issuer** and click **Discover**. It sends one `GET <issuer>/.well-known/openid-configuration` and fills the token and authorization endpoints. An endpoint on another host than the issuer's shows a warning naming both hosts: check it before logging in.
+3. Create, then add an Auth Profile per actor with the credentials the template needs.
+
+Every template creates:
+
+- a login flow: one token request whose parameters are Flowise inject rules;
+- extractors `access_token → accessToken`, `refresh_token → refreshToken`, `id_token → idToken`, `expires_in → expiresIn` (the expiry of the Auth State);
+- the injection `Authorization: Bearer {{auth.accessToken}}`;
+- the success rule "`accessToken` extracted" and the failure rule status `401`. Tick **Session lost on … also 403** only when the API answers `403` for an expired token; otherwise a correct `403` denial would log in again and resend.
+
+The client id/secret, scope, audience and redirect URI are the flows' **default variables** (Flow settings > Variables); an Auth Profile credential with the same name (`client_id`, `client_secret`, …) overrides them for that actor. Everything stays editable afterwards.
+
+| Template | Flows | Auth Profile credentials |
+| --- | --- | --- |
+| Client credentials | Login (`grant_type=client_credentials`) | none, or `client_id` / `client_secret` to log in as another client |
+| Resource owner password | Login (`grant_type=password`) + Refresh | `username`, `password` |
+| Refresh token (rotating) | Login (`grant_type=refresh_token`) | `refreshToken` = the first token; each login stores the newest one in Auth State and uses it next time |
+| Authorization code + PKCE | Login + Refresh | Cookie mode: `idpCookie` (the IdP session cookie); Paste mode: none |
+
+Authorization code + PKCE also asks for the **Authorization endpoint** and **Redirect URI**, and how to get the code:
+
+- **IdP session cookie**: step 1 sends the authorize request (`response_type=code`, `state`, `code_challenge={{pkce.challenge}}`, `S256`) with `Cookie: {{idpCookie}}` and reads `code` from the `Location` header; step 2 exchanges it with `code_verifier={{pkce.verifier}}`. The IdP must redirect straight back (session and consent already exist); redirects are not followed. To log in to the IdP first, capture those steps before step 1 and extract the cookie into `idpCookie`.
+- **Paste the redirect URL**: each login shows a prompt with this run's authorize URL; open it in a browser, sign in, then paste the address you land on (or only the code). The refresh flow keeps you from being asked again until refreshing fails.
+
+`{{pkce.verifier}}` / `{{pkce.challenge}}` are explained in [Values and transforms](Flowise-Values-and-Transforms#signatures-and-pkce).
 
 ## What is not supported
 

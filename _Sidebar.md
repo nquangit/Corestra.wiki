@@ -33,3 +33,5 @@
 - [Manual Testing](Manual-Testing) · [VI](VI-Manual-Testing)
 - [Global Retry](Global-Retry) · [VI](VI-Global-Retry)
 - [Watch](Watch) · [VI](VI-Watch)
+- [Shadow Replay](Shadow-Replay) · [VI](VI-Shadow-Replay)
+- [GraphQL and WebSocket](GraphQL-and-WebSocket) · [VI](VI-GraphQL-and-WebSocket)

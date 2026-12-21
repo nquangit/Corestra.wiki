@@ -55,6 +55,15 @@ Bạn không cần injection rule trên Session Profile: rule của provider ch�
 
 **Clear state** trên profile linked xóa auth state dùng chung của actor (giữ credentials). Xóa Auth Profile vẫn giữ Session Profile; ô Auth Profile khi đó hiển thị `Missing Auth Profile`.
 
+### Cách nhanh: Use for live traffic…
+
+Chuột phải một Auth Profile → **Use for live traffic…** (cũng có nút trong drawer của Auth Profile, và nút **Live traffic…** trên dòng của nó trong [view Sessions](#thao-tác-nhanh-view-sessions-trên-rail)) làm hết các bước trên trong một hộp thoại:
+
+- Bật Session profile linked của Auth Profile đó (tạo mới nếu chưa có).
+- Chọn request nào nhận session: **mọi request trong target scope của Burp**, **request tới các host mà login flow của provider gửi tới** (không phân biệt hoa thường), hoặc **chỉ request có `X-Corestra-User: <tên>`** (mặc định khi tạo). **Requests from** giữ nguyên.
+- Nếu Auth Provider chưa có failure rule nào, hộp thoại đề nghị thêm rule "session lost" status `401`, để traffic live tự login lại và gửi lại một lần. `403` không được đề nghị: ở đa số ứng dụng đó là từ chối hợp lệ; chỉ tự thêm trong provider khi 403 nghĩa là session hết hạn.
+- **Apply and send test** lưu cài đặt rồi gửi một request chọn từ Proxy history gần đây (lọc theo lựa chọn scope) dưới tên user đó, giống traffic live (login khi cần, chạy injection rule), qua đường gửi riêng của Corestra. Kết quả ghi các rule đã inject, rule không đổi gì, status, kèm request đã gửi và response trong editor của Burp. Session chưa sẵn sàng (login lỗi, đang backoff) thì không gửi và hiện lý do.
+
 ## Scope: request nào dùng profile
 
 ### Requests from
@@ -111,12 +120,14 @@ Mỗi rule còn có thể có PORT, PROTOCOL, PATH hoặc HEADER riêng. Chuột
 | HEADER | Giá trị của header có tên đã nêu; header phải tồn tại | `X-Corestra-User` / `^Alice$` |
 | BODY | Nội dung body dạng text | `operation=read` |
 | JSON_PATH | Các giá trị mà JSON path trong Selector chọn từ body JSON (chỉ cần một giá trị khớp) | `$.user.role` / `^admin$` |
+| GraphQL operation | Từng operation GraphQL trong body, viết dạng `mutation UpdateUser` (chỉ cần một operation khớp; pattern trống = mọi request GraphQL) | `^mutation (UpdateUser\|DeleteUser)$` |
 
 - Pattern là Java regex, tìm ở bất kỳ vị trí nào (`find`). Neo giá trị chính xác bằng `^...$`, escape dấu chấm, thêm `(?i)` nếu không phân biệt hoa thường.
 - Pattern trống nghĩa là "giá trị bất kỳ" (HEADER vẫn yêu cầu header tồn tại).
 - Tên header không phân biệt hoa thường; dùng header đầu tiên có tên đó.
 - Muốn lọc theo virtual host khác với đích, dùng `HEADER Host`.
 - Regex sai hoặc HEADER thiếu tên sẽ hiện `Not saved` và giữ scope trước đó.
+- **GraphQL operation** parse body của mọi live request được kiểm tra; đặt nó trong cùng rule với `HOST`/`PATH` của endpoint GraphQL. Xem [GraphQL và WebSocket](VI-GraphQL-and-WebSocket).
 - Scope phẳng kiểu cũ giữ nghĩa AND; Preview cảnh báo khi nhiều HOST trong shared phải cùng khớp. Chuyển các host thay thế vào các rule riêng.
 
 Khi hai profile cùng khớp một request, profile đang bật đứng trước trong danh sách thắng; thứ tự ưu tiên đầy đủ có ở [Chọn session](VI-Choosing-a-Session).
@@ -194,12 +205,34 @@ TTL không phát hiện được token bị thu hồi sớm. Session Handler đ�
 Cơ chế bảo vệ:
 
 - Mỗi session bị mất chỉ xác thực lại một lần; các response khác của nó đang bay được gửi lại bằng session mới mà không login thêm.
-- Sau một lần xác thực lại thất bại, các lần thử mới chờ 30 giây, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản.
+- Login tự động thất bại (login khi cần, login lại từ live traffic, theo lịch) thì các lần sau chờ 30 giây, rồi 1, 2, 4, tối đa 5 phút, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản. Login lại "vô ích" cũng tính là thất bại: request gửi lại vẫn khớp failure rule (ví dụ rule khớp một 403 vốn là từ chối bình thường), hoặc quá 5 lần login lại trong một phút.
+- Sau 5 lần thất bại liên tiếp, profile **tạm dừng** (paused): không login tự động nữa cho tới khi bạn bấm **Retry now** trong [view Sessions](#thao-tác-nhanh-view-sessions-trên-rail). Login thủ công thành công, **Clear state**, **Expire now**, sửa state hay lưu profile cũng xoá backoff. Backoff và tạm dừng chỉ ở runtime.
+- Live extract cập nhật giá trị nhưng không kéo dài thời hạn: login khi cần vẫn chạy khi TTL của lần login hết.
 - Trang lỗi không bao giờ được dùng làm nguồn cho extraction rule.
 - Lần gửi lại đi thẳng (không qua Proxy Pipeline) và là traffic của Corestra, nên Session Handler và Auto Trigger không xử lý lại. History hiển thị request gốc; công cụ nhận response của lần gửi lại.
 - Mọi bước ghi vào tab [Log](VI-Log) của Corestra (area **Session**) dưới trace `L-<message id>` của request sống: Failure rule khớp, lần login lại và auth flow của nó, request có được gửi lại không và vì sao. Lane Manual Testing bị hỏng vì lần login lại đó sẽ ghi nó là nguyên nhân.
 
 Global Retry chạy trước Session Handler, nên response báo mất session sau khi retry vẫn kích hoạt login lại. Xem [Global Retry](VI-Global-Retry).
+
+## Khi session chưa sẵn sàng (fail closed)
+
+Một profile có login được coi là **chưa sẵn sàng** khi login khi cần thất bại, login đang backoff hoặc tạm dừng mà session đã lưu đã hết hạn, hoặc một injection rule không có giá trị. Cách xử lý đặt theo Auth Provider (**Live traffic**) hoặc trên profile standalone:
+
+| Lựa chọn | Tác dụng |
+| --- | --- |
+| **Corestra response** (mặc định) | Burp nhận `HTTP/1.1 503` với `Corestra: session 'Alice' not ready (login failed: …)` và header `X-Corestra-Blocked`. Không gì tới target, nên identity đã capture hoặc đã cũ không bao giờ bị gửi đi. |
+| **Drop** | Bỏ request. |
+| **Send anyway** | Gửi nguyên trạng (hành vi cũ), kèm một WARN trong Log. |
+
+- Profile không có login (chỉ inject/extract, ví dụ General lấy token từ traffic Proxy) không bao giờ bị chặn.
+- Session còn hạn vẫn được dùng trong lúc login lại đang backoff.
+- Request ghi tên user bằng `X-Corestra-User` (hoặc màu PwnFox đã gán) chỉ được phục vụ bởi profile của chính user đó và không bao giờ rơi về General; xem [Chọn session](VI-Choosing-a-Session#header-đánh-dấu-x-corestra-user).
+
+## Strip captured identity
+
+**Strip captured identity** (Auth Provider → **Live traffic**, mặc định tắt): trước khi inject session của user liên kết, gỡ cookie, header và query parameter của identity lúc capture: các tên mà rule của provider đặt và các tên session thông dụng như `PHPSESSID`, `token`, `Authorization`. Nhờ vậy request capture bằng Alice mà gửi dưới tên Bob không còn mang cookie của Alice.
+
+Rule của provider inject vào Body JSON, Body form hay Path chỉ chạy trong Access Testing; Session Handler ghi một WARN cho mỗi rule như vậy.
 
 ## Trong lúc làm mới session
 
@@ -250,10 +283,23 @@ Biểu tượng chìa khoá ở nhóm dưới của thanh icon bên phải (cạ
 
 - **Live session handling** (công tắc trên cùng, lưu theo project, mặc định bật): tắt để tạm dừng mọi thứ Session Handler làm trên traffic live của Burp — inject session, live extract, re-login/resend và Burp session rules ("Corestra: run prerequisite flows"). Request đi qua nguyên vẹn. Flowise, Manual Testing và Access Testing **không** bị ảnh hưởng. Khi đang tạm dừng, biểu tượng trên rail có chấm cam và tooltip ghi "paused"; Log ghi một dòng INFO mỗi lần bật/tắt (từng request bị bỏ qua chỉ ghi ở mức DEBUG).
 - Mỗi Session profile một dòng, theo thứ tự ưu tiên match: avatar (như danh sách Session Handler; mờ = tắt), tên, trạng thái (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = slot linked chưa có user, `disabled`), dòng phụ ghi Auth Provider (hoặc Standalone) và lần đổi auth gần nhất kèm giờ và trace id để tìm trong Log.
+- **Tình trạng login**: khi login đang lỗi, pill hiện `Login failing · retry in 27 s` hoặc `Paused after 5 failed logins` (rê chuột xem lỗi cuối), dòng có nút **Retry now** (xoá backoff và login ngay) và icon trên rail có chấm cảnh báo. Xem [đăng nhập lại](#đăng-nhập-lại-khi-live-traffic-báo-mất-session).
+- **Enable**: khi một request gọi tên profile đang tắt bằng `X-Corestra-User`, view đề nghị bật profile đó.
+- **Live traffic…**: mở [Use for live traffic…](#cách-nhanh-use-for-live-traffic) cho Auth Profile của dòng đó.
 - **⇄** (chỉ profile Linked): bind nhanh sang session của profile khác, cùng luật với dải "⇄ Session" trong Session Handler (một bước, chỉ runtime); **↺** quay về session của chính nó. Profile đang được profile khác dùng hiện "⇄ used by …".
 - **▶ Auth ▾**: cùng menu **Run Auth Now** (Login, Refresh, Validate, Keep-alive, …), chạy nền; mục không chạy được vẫn hiện kèm lý do.
 - **Open**: chuyển sang **Authentication > Session Handler** và chọn đúng profile đó.
 - **Công tắc** ở mép phải: bật/tắt profile (tắt sẽ hỏi lại, kèm những gì ngừng hoạt động).
+
+### Why this session
+
+Công tắc trên cùng của view (**Sessions | Why this session**) mở trang liệt kê 200 live request gần nhất mà Session Handler đã xem, mới nhất trước (chỉ runtime, không lưu; **Clear** để xoá):
+
+- giờ, tool, request, session đã dùng (`Nguồn ⇄ Đích` khi bind, `none` khi không có);
+- lý do: `X-Corestra-User: Bob`, `PwnFox green → X-Corestra-User: Bob`, `scope: Host ~ ^api$ · rule 'Admin'`, `General (no other profile matched)`, `Send with session: chosen in the dialog`, `no session profile matches this Proxy request`, `live session handling is paused`;
+- kết quả: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, kèm phía response (`session lost, re-login, resent`).
+
+**Show** lọc theo session (hoặc **No session**). Chọn một dòng để xem lý do, các injection rule đã chạy và rule không đổi gì (kèm lý do), request Corestra đã gửi và response trong editor của Burp (bản sao tối đa 64 KB mỗi message, tổng 8 MB, cũ nhất bị bỏ trước). Request do chính Corestra gửi (Flowise, Manual Testing, Access, resend) không được liệt kê.
 
 ## Giới hạn và lưu ý
 
@@ -261,7 +307,7 @@ Biểu tượng chìa khoá ở nhóm dưới của thanh icon bên phải (cạ
 - Với profile linked, provider injection áp cho mọi tool; rule của provider không có bộ lọc tool.
 - Profile linked không giữ Injection/Extraction rule cục bộ. Ký AWS SigV4 theo từng user và live extraction (cookie/token xoay vòng) cấu hình trên Auth Provider: dòng Injection `AWS_SIGV4` và tab **Live extract** (xem [Authentication](VI-Authentication)).
 - Profile **General** (Burp target scope) chỉ được dùng khi không có profile đang bật nào khác khớp; kiểm tra nó khi thấy injection ngoài dự kiến.
-- Chỉ `X-Corestra-User` bị bỏ trước khi gửi. Các header chọn session khác bạn đưa vào scope (ví dụ `X-User`) sẽ đến server.
+- Chỉ `X-Corestra-User` và `X-PwnFox-Color` bị bỏ trước khi gửi. Các header chọn session khác bạn đưa vào scope (ví dụ `X-User`) sẽ đến server.
 - Traffic từ extension khác bị bỏ qua trừ khi session binding của Auto Trigger bắt nó; traffic của chính Corestra không bao giờ được xử lý.
 - Access Testing dùng transport cách ly actor; Session Handler không bao giờ ghi đè actor đang được test.
 - "Dùng được" là theo state và TTL cục bộ của Corestra; server có thể đã thu hồi session sớm hơn.

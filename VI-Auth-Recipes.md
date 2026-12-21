@@ -138,6 +138,8 @@ Failure rule:   STATUS_CODE / 401
 
 Validate flow chạy với state của actor; hãy cho step của nó inject rule riêng (ví dụ `Bearer {{auth.accessToken}}`), vì injection rule của provider không áp vào các flow của chính provider.
 
+Bước kiểm tra actor trước khi chạy plan Access Testing không cần flow: đặt `GET /api/me` vào **Check > Whoami** của provider; request được gửi kèm injection của provider và state của actor. Xem [Kiểm tra whoami](VI-Authentication#kiểm-tra-whoami).
+
 ## 11. Actor ẩn danh
 
 Tạo Auth Profile `Anonymous` với **Provider** = **Manual**, không có Headers, Cookies hay Auth Variables. Dùng nó trong matrix row kiểm tra truy cập chưa xác thực. Đảm bảo target template không có `Authorization` hoặc `Cookie` cố định.
@@ -155,6 +157,37 @@ Mã được tính khi request login được gửi. Xem [Authentication](VI-Aut
 ## 13. Login cần OTP qua e-mail (Mailpit / MailHog)
 
 Trong lab mà app gửi mã về Mailpit, login flow tự đọc mail được: xóa hộp thư (`DELETE /api/v1/messages`), login, tìm mail (`GET /api/v1/search?query=to:user@example.test`, regex `"ID":"([^"]+)"` → `mailId`), đọc `GET /api/v1/message/{{mailId}}` rồi extract mã bằng regex như `"Text":"[^"]*?\b(\d{6})\b`, sau đó inject vào bước verify. Thêm điều kiện Sleep/Retry cho mail đến chậm. Từng bước: [hướng dẫn Mail OTP](https://github.com/nquangit/Corestra/blob/main/guides/MAIL_OTP.md).
+
+## 14. OAuth 2.0 / OIDC từ mẫu có sẵn
+
+**Auth Providers > +** (hoặc chuột phải danh sách) **> New provider from template…** sinh sẵn provider và các flow Flowise; không gửi request nào cho tới khi login chạy.
+
+1. Chọn mẫu (bảng bên dưới) rồi điền **Token endpoint**, **Client id**, **Client secret** (để trống với public client), **Scope**, **Audience** (tuỳ chọn) và **Client authentication** (`HTTP Basic header` hoặc gửi trong body).
+2. Tuỳ chọn: nhập **Issuer** rồi bấm **Discover**. Corestra gửi đúng một `GET <issuer>/.well-known/openid-configuration` để điền token endpoint và authorization endpoint. Endpoint nằm trên host khác host của issuer sẽ hiện cảnh báo ghi rõ cả hai host: kiểm tra trước khi login.
+3. Tạo provider, rồi thêm một Auth Profile cho mỗi actor với credential mà mẫu cần.
+
+Mọi mẫu đều tạo:
+
+- login flow: một request lấy token, các tham số là Inject Rule của Flowise;
+- extractor `access_token → accessToken`, `refresh_token → refreshToken`, `id_token → idToken`, `expires_in → expiresIn` (hạn của Auth State);
+- injection `Authorization: Bearer {{auth.accessToken}}`;
+- success rule "đã extract `accessToken`" và failure rule status `401`. Chỉ tick **Session lost on … also 403** khi API trả `403` cho token hết hạn; nếu không, một `403` từ chối hợp lệ sẽ làm login lại và gửi lại.
+
+Client id/secret, scope, audience và redirect URI nằm ở **default variables** của flow (Flow settings > Variables); credential cùng tên trong Auth Profile (`client_id`, `client_secret`, …) thay giá trị đó cho actor ấy. Sau khi tạo, mọi thứ vẫn sửa được như provider bình thường.
+
+| Mẫu | Flow | Credential của Auth Profile |
+| --- | --- | --- |
+| Client credentials | Login (`grant_type=client_credentials`) | không cần; hoặc `client_id` / `client_secret` để đăng nhập bằng client khác |
+| Resource owner password | Login (`grant_type=password`) + Refresh | `username`, `password` |
+| Refresh token (rotating) | Login (`grant_type=refresh_token`) | `refreshToken` = token đầu tiên; mỗi lần login lưu token mới nhất vào Auth State và lần sau dùng token đó |
+| Authorization code + PKCE | Login + Refresh | chế độ cookie: `idpCookie` (session cookie của IdP); chế độ dán URL: không cần |
+
+Authorization code + PKCE cần thêm **Authorization endpoint**, **Redirect URI** và cách lấy code:
+
+- **IdP session cookie**: bước 1 gửi request authorize (`response_type=code`, `state`, `code_challenge={{pkce.challenge}}`, `S256`) kèm `Cookie: {{idpCookie}}` rồi lấy `code` từ header `Location`; bước 2 đổi code lấy token với `code_verifier={{pkce.verifier}}`. IdP phải redirect thẳng về (đã có session và consent); Corestra không tự follow redirect. Nếu cần đăng nhập IdP trước, capture các bước đó vào trước bước 1 và extract cookie vào biến `idpCookie`.
+- **Dán redirect URL**: mỗi lần login hiện hộp thoại chứa authorize URL của lần chạy này; mở URL trong trình duyệt, đăng nhập, rồi dán địa chỉ được chuyển tới (hoặc chỉ code). Nhờ refresh flow, bạn chỉ bị hỏi lại khi refresh thất bại.
+
+`{{pkce.verifier}}` / `{{pkce.challenge}}` được giải thích ở [Giá trị và transform](VI-Flowise-Values-and-Transforms#chữ-ký-và-pkce).
 
 ## Những gì chưa hỗ trợ
 

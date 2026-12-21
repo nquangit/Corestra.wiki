@@ -175,7 +175,7 @@ Khi một request đang chờ mã TOTP mới, status bar đếm ngược số gi
 | Xám, **Not run** | Chưa tới lượt trong lần chạy này. |
 | Xám, **Skipped / Stopped** | Đang tắt hoặc nằm ngoài đoạn được chọn, hoặc bị dừng. |
 
-Phần đầu danh sách hiện số done / tổng của lượt chạy. **Done** nghĩa là step đã chạy, không có nghĩa test đạt hay session hợp lệ: `302` hay `4xx` vẫn cần bạn xem lại. Tiến trình được giữ theo từng manual flow trong RAM, bị xoá bởi **Reset runtime**, và dòng đang chạy được cuộn vào tầm nhìn mà không đổi request đang chọn hay nội dung chưa lưu.
+Phần đầu danh sách hiện số done / tổng của lượt chạy. **Done** nghĩa là step đã chạy, không có nghĩa test đạt hay session hợp lệ: `302` hay `4xx` vẫn cần bạn xem lại. Tiến trình được giữ theo từng manual flow trong RAM, bị xoá bởi **Reset runtime**, và dòng đang chạy được cuộn vào tầm nhìn mà không đổi request đang chọn hay nội dung chưa lưu. Khi request throttle của project giữ request lại, dòng trạng thái hiện **throttled: N waiting** (xem [Request throttle](VI-Access-Testing-Matrix-and-Results#chạy-plan)).
 
 ### Flow Log
 
@@ -206,14 +206,15 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 
 Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên, session (**default**, **ask once**, **no session** hoặc tên Session profile) và sau lần chạy là ô tổng kết như `3✓ 1✗` (`2/5` khi đang chạy; đỏ khi có request lỗi, xanh khi xong hết). Chip đang chọn có tên in đậm và thanh màu cam ở mép dưới. Nhiều actor thì chip tự xuống dòng. Flow chỉ có một actor chạy y như trước.
 
-1. Bấm **＋** để thêm actor (tối đa 8). Corestra gợi ý Auth Profile chưa dùng, đặt tên actor theo profile đó (không có thì A1, A2…) và chọn Session profile liên kết nếu profile đó đang bật.
-2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile và session. Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** cho tới khi bạn chọn.
+1. Bấm **＋** để thêm actor (tối đa 8). Khi còn nhiều Auth Profile chưa dùng, **＋** mở menu: các Auth Profile trước, rồi profile **Anonymous - <provider>** của từng provider (gửi request đã bỏ auth), cuối cùng **Actor without Auth Profile**. Actor đặt tên theo Auth Profile (không có thì A1, A2…) và dùng Session profile liên kết của nó. Trên flow chưa đụng tới (chỉ có actor mặc định A1, chưa chạy), lần **＋** đầu tiên thay A1. Nếu Session profile liên kết đang tắt, Corestra hỏi **Enable & use** (bật rồi dùng) hoặc **Add, strip captured identity**, vì actor không có session riêng sẽ gửi kèm cookie của người đã capture request.
+2. Nháy đúp chip (hoặc Enter, hoặc chuột phải → **Edit actor…**) để đặt tên, Auth Profile, Data Profile, session và **Strip captured identity** (bỏ header Authorization, tham số token trong query và cookie kiểu session của request đã capture trước khi áp session của actor; cookie CSRF và cookie khác giữ nguyên). Mỗi actor phải có session riêng: hai actor không được cùng dùng default/ask once hoặc cùng một Session profile (tính cả [session đang bind](VI-Session-Handler)). Actor mới bị trùng session sẽ bắt đầu với **no session** và bật strip captured identity cho tới khi bạn chọn.
 3. Chuột phải chip: **Duplicate actor**, **Reset this actor** (chỉ xoá runtime của actor đó). Bấm **×** trên chip hoặc phím Delete để xoá actor (có hỏi xác nhận). **Reset runtime…** trong menu Run ▾ xoá runtime của mọi actor.
 4. Từ hai actor trở lên có ô chọn chế độ chạy: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Mỗi actor chạy trọn đoạn đã chọn; Stop huỷ mọi actor.
 5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dòng request (màu nền, trạng thái, mã HTTP) luôn theo **actor đang chọn**, bấm chip khác là đổi theo; dưới mỗi request có một dòng pill cho mọi actor (màu, tên khi đủ chỗ, mã HTTP, hoặc `✗` lỗi / `…` đang chạy / `—` chưa chạy; pill của actor đang chọn được tô đậm; rê chuột xem chi tiết; từ 4 actor pill xếp 2 dòng, vẫn không đủ chỗ thì bỏ tên rồi gom phần còn lại vào `+N`); chấm của flow ở ngăn Flows là actor tệ nhất; Flow Log có bộ lọc actor.
 6. **Copy variables to ▾** chép biến dữ liệu sang actor khác, không chép `credentials.*` / `auth.*`.
+7. Chuột phải request → **Test as the other actors** (hoặc chuột phải một ô trong Compare → **Test this step as the other actors**): chép biến dữ liệu của actor đang chọn sang mọi actor khác, chạy request đó cho mọi actor rồi mở Compare.
 
-Ví dụ IDOR nhanh: actor Alice chạy để tạo hoặc lấy `orderId`, **Copy variables to ▾ → Bob**, rồi chạy request đọc order bằng Bob và so sánh response. Corestra không tự kết luận lỗ hổng; bạn tự đánh giá.
+Ví dụ IDOR nhanh: actor Alice chạy để tạo hoặc lấy `orderId`, chuột phải request đọc order → **Test as the other actors**, rồi xem Compare. Corestra không tự kết luận lỗ hổng; bạn tự đánh giá.
 
 Hai actor dùng chung một TOTP secret sẽ chờ mã mới của nhau (khoảng 30 giây).
 
@@ -234,7 +235,7 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 
 ### So sánh actor và đưa sang Access Testing
 
-- View **Compare** (thanh icon mép phải, khi đang ở Manual Testing) hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect.
+- View **Compare** (thanh icon mép phải, khi đang ở Manual Testing) hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect. Với request GraphQL, cột step còn ghi tên operation (`POST /graphql · mutation UpdateUser`), và phần chi tiết cặp cho biết hai actor có gửi cùng operation GraphQL không (identical/differs).
 - **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị cũng có trong request của actor kia (chỉ là echo) hiện màu xám.
 - Bấm một ô để xem chi tiết cặp Reference ↔ actor đó: tóm tắt (status, kích thước, thời gian, số field), diff JSON theo field (Changed / Same / Ignored; mảng ghép theo `id`/`uuid` nếu có), header, các giá trị bị lộ và vị trí, và Authorization / cookie session / token param của hai request **khác nhau hay giống nhau**, để bắt trường hợp actor vẫn mang session của actor khác (dương tính giả).
 - **Ignore rules…** (theo project): các field hay thay đổi có sẵn (`*At`, timestamp, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) và rule của bạn (JSON key, JSON path, header, regex body), kèm số lần khớp. Field bị bỏ qua vẫn hiện (gạch ngang), chỉ không tính khi xếp nhóm.
@@ -266,9 +267,10 @@ Khi chép từ Flowise, các inject rule an toàn trở thành một phần nộ
 | Query/Form `id` từ biến `objectId` | `id={{objectId\|urlEncode}}` |
 | JSON path `token` từ biến `token` | `"token":"{{token\|jsonEscape}}"` |
 | Raw Body Replace từ biến `payload` | `{{payload}}` trong body |
-| Giá trị static | áp dụng ngay vào bản sao |
+| Giá trị static (không có transform chỉ chạy khi gửi) | áp dụng ngay vào bản sao |
+| Giá trị static có transform chỉ chạy khi gửi, ví dụ `totp` | `{{static.<rule>\|chain}}` kèm biến mặc định `static.<rule>` trong **⚙ Flow settings** |
 
-Transform của giá trị VARIABLE được giữ trong placeholder khi biểu diễn được. Phần query không liên quan giữ nguyên.
+Transform của giá trị VARIABLE được giữ trong placeholder khi biểu diễn được. Phần query không liên quan giữ nguyên. Giá trị static có chain chứa transform chỉ chạy khi gửi (`totp`, kể cả nằm trong transform group) không bị áp dụng lúc chép, nên mã TOTP được tính lại mỗi lần gửi; trùng tên biến mặc định có sẵn thì thêm hậu tố `_2`, `_3`… Chain static có đối số chứa placeholder (ví dụ `hmac:sha256:{{runtime.uuid}}`) ở lại tab **Rules** để chạy lúc gửi. Sau khi chép, hộp thoại liệt kê rule static đã ghi vào request, các biến `static.*` đã tạo và rule còn giữ trong **Rules**.
 
 Regex replacement, interactive input, template có transform phức tạp và các thay đổi khác không chuyển an toàn được sẽ ở lại dưới dạng rule **retained** trong tab **Rules**; các rule phía sau chúng cũng vậy, để giữ đúng thứ tự. Một hộp thoại liệt kê chúng sau khi chép. Retained rule chạy **sau** template và có thể ghi đè nội dung bạn gõ.
 
@@ -277,6 +279,8 @@ Muốn tạm ngưng retained rule, bỏ tick **Apply inject rules for this reque
 ## Rule dùng chung và biến mặc định
 
 Chọn dòng **⚙ Flow settings** ghim ở đầu danh sách request để đặt, cho cả manual flow, các inject/extract rule áp lên mọi request và các biến mặc định cho mỗi lần chạy. Cách dùng giống hệt Flowise; xem [Flow settings](VI-Flowise-Flows-and-Steps#flow-settings-rule-dùng-chung-và-biến-mặc-định). Rule riêng của request cùng target và selector (hoặc extractor ghi cùng biến) được ưu tiên hơn rule chung.
+
+Thêm hoặc sửa rule (trong tab **Rules** của request hay trong **⚙ Flow settings**) mở trang sửa rule ngay tại chỗ, giống Flowise; xem [Trang sửa rule](VI-Flowise-Extract-and-Inject#trang-sửa-rule). Rời tab **Rules** khi còn thay đổi chưa lưu sẽ hỏi **Save**, **Discard** hoặc **Keep editing**.
 
 ## Copy rule giữa các request
 
