@@ -231,7 +231,7 @@ Quy tắc:
 Importer đọc gì:
 
 - **OpenAPI**: `$ref` nội bộ (`#/components/...`, `#/definitions/...`) được đọc; `$ref` ra file khác (`other.yaml#/...`) chỉ hiện warning và bị bỏ. Header parameter thành header, cookie parameter gộp vào một header `Cookie`, đều là placeholder (bỏ qua parameter `Accept`, `Content-Type`, `Authorization` vì auth do Auth Provider gắn). Body ưu tiên JSON nếu operation có, rồi form urlencoded, rồi content type đầu tiên; không có example thì dựng từ schema (schema đệ quy dừng ở `$ref` lặp lại). Field JSON kiểu số/boolean nhận placeholder có kiểu như `"{{legacy.amount|number}}"`, khi render bỏ dấu nháy (`100` chứ không phải `"100"`).
-- **Server của operation**: `servers` khai báo ở mức operation mà cùng origin với API chỉ đổi base path (**Base path** vẫn thắng). Server nằm trên **host khác** bị bỏ qua kèm warning ghi tên operation và host, nên file spec không bao giờ hướng được credential của actor tới host bạn không chọn.
+- **Server của path và operation**: `servers` khai báo ở mức path áp dụng cho các operation của path đó, còn `servers` của operation thắng nó. URL tương đối (`/v2`) giữ host của API. `servers` cùng origin với API chỉ đổi base path (**Base path** vẫn thắng). Server nằm trên **host khác** bị bỏ qua kèm warning ghi tên operation và host, nên file spec không bao giờ hướng được credential của actor tới host bạn không chọn.
 - **Postman**: `{{baseUrl}}` (hay biến bất kỳ) ở host của URL được lấy giá trị từ mảng `variable` của collection; base URL mang theo scheme, port và base path. Không có giá trị thì dùng import defaults kèm warning ghi host. Giữ `url.port`; path variable (`/accounts/:accountId`) thành placeholder (`{{data.accountId}}`).
 
 Ánh xạ biến (placeholder ở path, query, body và biến Postman):
