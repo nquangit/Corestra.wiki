@@ -221,15 +221,15 @@ Workers have 10 s to prepare and 60 s to finish after the start gate opens; late
 
 **Results** lists every run: **Test Case**, **Status**, **Verdict**, **Reason**, **Finished**. Selecting a result shows:
 
-- **Redacted Request** and **Redacted Response** of the target (for a Flow Target, the evaluated step),
+- **Request** and **Response** of the target (for a Flow Target, the evaluated step),
 - **Post-checks**: each post-check's verdict, `PASS`/`FAIL` per assertion, its request/response, then a **Teardown** section with `OK`/`FAILED` per flow and `PASS`/`FAIL` per step.
 
 Read in this order:
 
 1. **Status**: `COMPLETED` (ran), `FAILED` (setup, auth or sending failed), `INVALID` (bad configuration or render failure), `SKIPPED`.
 2. **Verdict**: `OK`, `SUSPICIOUS` (likely finding), `REVIEW` (a human must decide), `ERROR` (5xx or run error), `NOT_RUN`.
-3. **Redacted Request**: endpoint, object ID, actor's auth present, no leftover `{{...}}`.
-4. **Redacted Response**: the real body, not only the status code.
+3. **Request**: endpoint, object ID, actor's auth present, no leftover `{{...}}`.
+4. **Response**: the real body, not only the status code.
 
 | Verdict | For a DENY row means |
 | --- | --- |
@@ -238,7 +238,7 @@ Read in this order:
 | REVIEW | Redirect, unusual status, failed baseline, or post-check without assertions |
 | ERROR | 5xx, or a run error |
 
-Tokens, passwords and cookies are redacted in Results and drafts. A result whose row was deleted shows `(deleted row)`.
+Results show the raw request and response; finding drafts and exported evidence redact tokens, passwords and cookies. A result whose row was deleted shows `(deleted row)`.
 
 ### Run history
 

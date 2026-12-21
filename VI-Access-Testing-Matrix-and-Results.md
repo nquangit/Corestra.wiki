@@ -221,15 +221,15 @@ Worker có 10 giây để chuẩn bị và 60 giây để hoàn tất sau khi ga
 
 **Results** liệt kê mọi lần chạy: **Test Case**, **Status**, **Verdict**, **Reason**, **Finished**. Chọn một kết quả sẽ hiện:
 
-- **Redacted Request** và **Redacted Response** của target (với Flow Target là step được đánh giá),
+- **Request** và **Response** của target (với Flow Target là step được đánh giá),
 - **Post-checks**: verdict của từng post-check, `PASS`/`FAIL` theo từng assertion, request/response của nó, rồi mục **Teardown** với `OK`/`FAILED` theo từng flow và `PASS`/`FAIL` theo từng step.
 
 Đọc theo thứ tự:
 
 1. **Status**: `COMPLETED` (đã chạy), `FAILED` (setup, auth hoặc gửi request thất bại), `INVALID` (cấu hình sai hoặc render lỗi), `SKIPPED`.
 2. **Verdict**: `OK`, `SUSPICIOUS` (nhiều khả năng là finding), `REVIEW` (cần người quyết định), `ERROR` (5xx hoặc lỗi khi chạy), `NOT_RUN`.
-3. **Redacted Request**: endpoint, ID object, có auth của actor, không còn `{{...}}`.
-4. **Redacted Response**: body thật, không chỉ status code.
+3. **Request**: endpoint, ID object, có auth của actor, không còn `{{...}}`.
+4. **Response**: body thật, không chỉ status code.
 
 | Verdict | Với row DENY nghĩa là |
 | --- | --- |
@@ -238,7 +238,7 @@ Worker có 10 giây để chuẩn bị và 60 giây để hoàn tất sau khi ga
 | REVIEW | Redirect, status bất thường, baseline thất bại, hoặc post-check không có assertion |
 | ERROR | 5xx, hoặc lỗi khi chạy |
 
-Token, password và cookie được redact trong Results và draft. Kết quả có row đã bị xóa hiện `(deleted row)`.
+Results hiện request và response nguyên bản; finding draft và evidence xuất ra file thì redact token, password và cookie. Kết quả có row đã bị xóa hiện `(deleted row)`.
 
 ### Lịch sử các lần chạy
 
