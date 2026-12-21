@@ -142,6 +142,8 @@ Candidates cover cookies, headers, JSON fields (nested and array values use `poi
 
 For both regex targets, `STATIC` and `TEMPLATE` values use Java replacement syntax (`$1` refers to a group); `VARIABLE` and `INTERACTIVE` values are inserted literally, so captured values containing `$` or `\` are safe.
 
+**Regex from selection** (inject rule page, under Target): select the value to replace in the request editor, then click. Corestra writes a regex whose whole match is exactly that value, using lookarounds such as `(?<=Bearer )\S+`, and checks it against the request. A body selection uses `REQUEST_REGEX_REPLACEMENT`. A selection in the request line or a header uses `REQUEST_FULL_REGEX_REPLACEMENT`, which is also kept when it is already chosen. The line under the button says whether the regex matches only the selection or several places; every match is replaced. The button is not shown in **⚙ Flow settings**, which has no editor.
+
 Example: rewrite the account ID in the path with `REQUEST_FULL_REGEX_REPLACEMENT`, selector `/accounts/\d+`, source `TEMPLATE`, template `/accounts/{{data.accountId}}`.
 
 ### Value sources

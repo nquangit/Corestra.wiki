@@ -142,6 +142,8 @@ Mọi nơi chọn giá trị từ JSON đều dùng cùng một bộ chọn: ext
 
 Với hai target regex, giá trị `STATIC` và `TEMPLATE` dùng cú pháp replacement của Java (`$1` là group); giá trị `VARIABLE` và `INTERACTIVE` được chèn nguyên văn, nên giá trị capture có `$` hoặc `\` vẫn an toàn.
 
+**Regex from selection** (trang inject rule, dưới Target): bôi chọn giá trị cần thay trong request editor rồi bấm. Corestra viết regex mà toàn bộ match đúng bằng giá trị đó, dùng lookaround như `(?<=Bearer )\S+`, và kiểm tra trên request. Vùng chọn trong body dùng `REQUEST_REGEX_REPLACEMENT`. Vùng chọn ở request line hoặc header dùng `REQUEST_FULL_REGEX_REPLACEMENT`; target này cũng được giữ nếu bạn đã chọn sẵn. Dòng dưới nút cho biết regex chỉ khớp đúng vùng chọn hay khớp nhiều chỗ; mọi chỗ khớp đều bị thay. **⚙ Flow settings** không có editor nên không hiện nút này.
+
 Ví dụ: thay account ID trong path bằng `REQUEST_FULL_REGEX_REPLACEMENT`, selector `/accounts/\d+`, nguồn `TEMPLATE`, template `/accounts/{{data.accountId}}`.
 
 ### Nguồn giá trị
