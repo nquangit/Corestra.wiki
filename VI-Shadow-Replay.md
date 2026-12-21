@@ -12,7 +12,7 @@ View **Shadow** gửi lại các request bạn thực hiện qua Burp dưới t�
 
 ## Mở view
 
-Bấm icon hai người ở nhóm dưới của thanh icon bên phải. Giống Watch và Log, view vẫn mở khi bạn chuyển tab. Số trên icon là số dòng kết quả mới kể từ lần cuối bạn xem. View có hai tab: **Settings** và **Results**.
+Bấm icon hai người ở nhóm **Live traffic** của thanh icon bên phải. Giống Watch và Log, view vẫn mở khi bạn chuyển tab. Số trên icon là số dòng kết quả mới kể từ lần cuối bạn xem. View có hai tab: **Settings** và **Results**.
 
 ## Cài đặt
 

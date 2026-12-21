@@ -20,12 +20,17 @@ The checklist icon on the rail (or the palette command **Getting started**) open
 
 ## Icon rail
 
-A 36 px strip of icons in Burp's panel colour, a shade darker, at Corestra's far right edge, on every tab:
+A strip of icons (36 px) in Burp's panel colour, a shade darker, at Corestra's far right edge, on every tab. From top to bottom, with a line (or a title, while names are shown) between groups:
 
-- **Top group**: views of the current tab (Flowise: **Target**, **If/Then** and **Trigger** of the selected step; Manual Testing: **If/Then** and **Compare**).
-- **Bottom group** (always there): **Watch** (`Ctrl+Alt+W`), **Global Retry** (`Ctrl+Alt+G`), **Log** (`Ctrl+Alt+N`), **Sessions** (key icon, `Ctrl+Alt+U`, see [Session Handler](Session-Handler#quick-actions-the-sessions-view)), **Shadow** (two-person icon, see [Shadow Replay](Shadow-Replay)) and **Getting started** (checklist icon). They are not tabs. The keys are customizable on Project > Hotkeys. The search button at the top opens the command palette.
+- The **search** button opens the command palette.
+- **Live traffic**: **Sessions** (`Ctrl+Alt+U`, see [Session Handler](Session-Handler#quick-actions-the-sessions-view)), **Shadow** (see [Shadow Replay](Shadow-Replay)), **Global Retry** (`Ctrl+Alt+G`), **Watch** (`Ctrl+Alt+W`). **Diagnostics**: **Log** (`Ctrl+Alt+N`). **Help**: **Getting started**. These are always there and keep their place on every tab. The keys are customizable on Project > Hotkeys.
+- The group named after the **current tab**: Flowise has **Target**, **If/Then** and **Trigger** of the selected step; Manual Testing has **Compare** and **If/Then**. Drawers set aside follow under **Waiting**.
+- **View names** (last button of the rail) chooses when the names are shown next to the icons, for all projects:
+  - **Show names on hover** (default): rest the mouse on the rail and the names open to the left, over the content, which does not move; they close once the mouse has left the whole open area. Clicking a bare icon opens its view and keeps the names in until the mouse leaves the rail.
+  - **Always show names**: the rail stays open and the content gets narrower.
+  - **Icons only**: the names never open; an icon's tooltip says what it is.
 - Click an icon to open its view, click it again to hide it (its state is kept). Every icon sits on a grey tile; the view on screen has a Burp-orange tile with a white icon, a hidden one an orange outline.
-- A neutral number pill at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings).
+- A neutral number pill at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings); a disc with **!** is a state that lasts until you change it (for example live session handling is paused).
 - A view opens as a drawer from the right edge: drag its left edge (the grip; only it shows the resize cursor) to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
 - Esc or a click outside an unpinned view: with **nothing unsaved** the view **closes** (no outline on its icon); with unsaved edits (for example the If/Then rule page, an unsaved Auth Provider) it is **stashed** and its icon gets an orange outline.
 - Each **kind** of drawer keeps one stash at a time: one Flow settings, one Auth Provider, one Auth Profile, one If/Then… can wait together, each with its own rail item. Opening the same kind for another record while the old one has unsaved edits asks **Back to …** or **Close it and open …**.
@@ -41,7 +46,7 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - A record that cannot be saved yet (for example the Flow Contract still has errors) asks **Discard and close** or **Keep editing**.
 - The left menu lists the sections; a badge next to a section shows its error or rule count.
 - Switching to another Corestra tab hides the drawer; coming back shows it again. A drawer page that was hidden while you switched Burp's theme is redrawn in the new theme when it opens.
-- One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon in the middle of the icon rail; click it, press `Ctrl+Alt+B`, or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
+- One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon on the icon rail, below the views (group **Waiting**); click it, press `Ctrl+Alt+B`, or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
 
 ## Left column and detail tabs (Flowise, Manual Testing)
 

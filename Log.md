@@ -2,7 +2,7 @@
 
 # Log
 
-The **Log** view (bottom of the icon rail at Corestra's right edge, `Ctrl+Alt+N`) is Corestra's single runtime log: errors, warnings and what Corestra did on its own, with trace ids that link a cause to its effects. Nothing is written to Burp's **Extensions** output any more.
+The **Log** view (icon rail at Corestra's right edge, `Ctrl+Alt+N`) is Corestra's single runtime log: errors, warnings and what Corestra did on its own, with trace ids that link a cause to its effects. Nothing is written to Burp's **Extensions** output any more.
 
 ## Before you start
 

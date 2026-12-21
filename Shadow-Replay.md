@@ -12,7 +12,7 @@ The **Shadow** view replays the requests you make through Burp as other actors a
 
 ## Open the view
 
-Click the two-person icon in the bottom group of the right-edge icon rail. Like Watch and Log, it stays open when you switch tabs. The rail count is the number of result rows added since you last looked. The view has two tabs: **Settings** and **Results**.
+Click the two-person icon in the **Live traffic** group of the right-edge icon rail. Like Watch and Log, it stays open when you switch tabs. The rail count is the number of result rows added since you last looked. The view has two tabs: **Settings** and **Results**.
 
 ## Settings
 

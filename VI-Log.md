@@ -2,7 +2,7 @@
 
 # Log
 
-View **Log** (cuối thanh icon ở mép phải Corestra, `Ctrl+Alt+N`) là log runtime duy nhất của Corestra: lỗi, cảnh báo và những gì Corestra tự làm, kèm trace id nối nguyên nhân với hậu quả. Không còn gì được ghi ra output **Extensions** của Burp.
+View **Log** (thanh icon ở mép phải Corestra, nhóm Diagnostics, `Ctrl+Alt+N`) là log runtime duy nhất của Corestra: lỗi, cảnh báo và những gì Corestra tự làm, kèm trace id nối nguyên nhân với hậu quả. Không còn gì được ghi ra output **Extensions** của Burp.
 
 ## Trước khi bắt đầu
 
