@@ -16,6 +16,7 @@ Read [Getting Started](Getting-Started) for the tab tour and vocabulary.
 | **HTTP send mode** | **Standard** / **Proxy Pipeline**, **Proxy host:**, **Port:** | Burp project |
 | **Organizer evidence (saved in this project)** | copy requests sent by Flowise and Manual Testing runs to Burp Organizer (on by default; see [Organizer Evidence](Organizer-Evidence)) | Burp project |
 | **Request throttle** (page **Sending & evidence**) | **Max concurrent requests per host**, **Minimum delay between requests (ms)** (see [Request throttle](#request-throttle)) | Burp project |
+| **Profile variables** | where `{{profile.<name>.<key>}}` is filled in live traffic: Repeater, Intruder (on), Proxy (off; Burp target scope or a host list) (see [Profile variables](Flowise-Values-and-Transforms#profile-variables-read-any-profile)) | Burp project |
 | **Import / Export** | **Import Project**, **Export Project**, **Secrets** mode, **Import Flow(s)**, **Export Flow(s)**, **Undo last import** | files you choose |
 | **Reusable transforms** | **Transform groups…**: named transform chains used in rules as `group:NAME` (see [Values and transforms](Flowise-Values-and-Transforms#transform-groups)) | project data |
 | **Extension (saved in Burp, all projects)** | update check checkbox, **TOTP: wait for a fresh code…** and **Re-authenticate shortly before an extracted JWT expires** checkboxes (both on by default), **TOTP clock offset** (seconds added to system time for every TOTP code, ±3600, default 0), hotkey fields, **Apply**, **Defaults** | Burp user settings |

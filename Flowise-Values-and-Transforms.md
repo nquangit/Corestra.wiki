@@ -211,6 +211,36 @@ Editing a group changes every rule that uses it. Manage groups from **Groups ▾
 
 The same placeholder repeated in one request gets one value, so a UUID in a header and in the body match. Add a label for different values: `{{runtime.uuid.a}}`, `{{runtime.uuid.b}}`. Unique sign-up e-mail: `user+{{runtime.randomAlnum.6}}@example.test`. In a request editor, **Ctrl+Alt+V** lists these values.
 
+## Profile variables: read any profile
+
+`{{profile.<name>.<key>}}` reads the stored value of the profile with that name, whatever session the request uses (or none). One request can mix values of several users.
+
+| Write | Reads |
+| --- | --- |
+| `{{profile.alice.auth.token}}`, `{{profile.alice.auth.header.X-Csrf}}`, `{{profile.alice.auth.cookie.sid}}` | state of Auth Profile "Alice" |
+| `{{profile.alice.credentials.password}}`, `{{totp:profile.alice.credentials.otp}}` | credentials of Auth Profile "Alice" |
+| `{{profile.alice-card.data.cardId}}` | Data Profile "Alice card" |
+| `{{profile.api.session.token}}` | standalone Session profile "api" |
+
+- **Name**: lower case, no accents, every character other than letters and digits becomes `-` (`Alice (VIP)` → `alice-vip`). After renaming a profile, update the placeholders. Two profiles of the same kind with the same name are an error; Corestra does not pick one.
+- **Read-only**: it never logs in and never writes back. The value of an expired session is still used, with a WARN line in the **Log**.
+- **A missing value stops the send**: Flowise and Manual Testing stop the step; Repeater, Intruder and Proxy get a Corestra `503` with the reason.
+- Pipe transforms work as usual: `{{profile.alice.auth.token|urlEncode}}`.
+- **Ctrl+Alt+V** in Repeater > **Any profile** lists them; the variable picker of inject rules has the group *Profile (any session)*.
+
+Where they are filled (**Project > Profile variables**, saved per project):
+
+| Where | Default |
+| --- | --- |
+| Flowise (inject rules, target rules), Manual Testing, inject rules of an Auto Trigger | Always on |
+| Repeater, Intruder | On; no matching session needed |
+| Proxy | **Off**. When on, only for hosts in Burp's target scope or in the host list you enter |
+| Access Testing, Auth Provider login flows | Not supported; the step stops with an error |
+
+Proxy is for apps, scripts and tools that send through Burp. Any page or app using the proxy can write a placeholder to ask for a value, so keep the host list narrow. Placeholders encoded as `%7B%7B…%7D%7D` in a URL or form are recognised too, and the value is percent-encoded. Proxy history shows the request as received, with the placeholder; **Logger** shows what was sent.
+
+The **Sessions** view on the rail has the quick switch **Profile variables in Proxy** and tells you when Proxy just saw a placeholder it did not fill. Turning off **Live session handling** also stops filling in Repeater, Intruder and Proxy. A project import (Replace) always lands with the Proxy part off.
+
 ## Pipe transforms in placeholders
 
 Append transforms to any placeholder with `|`. They run in order after the value is looked up.
