@@ -30,7 +30,7 @@ Dải icon rộng 36 px, màu nền panel của Burp đậm hơn một chút, �
   - **Show names on hover** (mặc định): dừng chuột trên rail thì tên mở sang trái, đè lên nội dung, nội dung không bị xê dịch; đưa chuột ra khỏi cả vùng đang mở thì đóng lại. Bấm thẳng vào icon thì view mở ra và tên không bung cho tới khi chuột rời rail.
   - **Always show names**: rail luôn mở, nội dung hẹp lại.
   - **Icons only**: không bao giờ mở tên; xem tooltip của icon.
-- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon nằm trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
+- Bấm icon để mở view, bấm lại để ẩn (giữ nguyên trạng thái). Mọi icon màu cam trên ô xám; view đang hiện có ô màu cam của Burp với icon trắng; view đang ẩn có viền cam.
 - Số (pill trung tính) ở góc trên phải = số thứ view đang có cho step đang chọn (ví dụ số rule If/Then đang bật; trên 9 hiện `9+`). Chấm ở góc dưới phải = có tin mới (tooltip của Log ghi số lỗi/cảnh báo mới); đĩa có dấu **!** = một trạng thái kéo dài tới khi bạn đổi (ví dụ đang tạm dừng live session handling).
 - View mở thành drawer từ mép phải: kéo mép trái (thanh grip, chỉ ở đó có con trỏ resize) để đổi độ rộng, **ghim** (pin) để drawer chiếm chỗ và nội dung tab co lại thay vì bị che. Độ rộng và trạng thái ghim được nhớ theo từng view.
 - Esc hoặc bấm ra ngoài một view chưa ghim: nếu **không có gì chưa lưu** thì view **đóng hẳn** (icon không còn viền); nếu đang sửa dở (ví dụ trang sửa rule If/Then, Auth Provider chưa lưu) thì view được **cất tạm (stash)**, icon có viền cam.

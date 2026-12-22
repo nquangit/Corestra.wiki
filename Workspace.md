@@ -29,7 +29,7 @@ A strip of icons (36 px) in Burp's panel colour, a shade darker, at Corestra's f
   - **Show names on hover** (default): rest the mouse on the rail and the names open to the left, over the content, which does not move; they close once the mouse has left the whole open area. Clicking a bare icon opens its view and keeps the names in until the mouse leaves the rail.
   - **Always show names**: the rail stays open and the content gets narrower.
   - **Icons only**: the names never open; an icon's tooltip says what it is.
-- Click an icon to open its view, click it again to hide it (its state is kept). Every icon sits on a grey tile; the view on screen has a Burp-orange tile with a white icon, a hidden one an orange outline.
+- Click an icon to open its view, click it again to hide it (its state is kept). Every icon is orange on a grey tile; the view on screen has a Burp-orange tile with a white icon, a hidden one an orange outline.
 - A neutral number pill at the top-right counts what the view holds for the selected step (for example the enabled If/Then rules; `9+` above 9). A dot at the bottom-right means news (the Log tooltip counts new errors and warnings); a disc with **!** is a state that lasts until you change it (for example live session handling is paused).
 - A view opens as a drawer from the right edge: drag its left edge (the grip; only it shows the resize cursor) to resize, **pin** it to dock it (the tab's content shrinks instead of being covered). Width and pin are remembered per view.
 - Esc or a click outside an unpinned view: with **nothing unsaved** the view **closes** (no outline on its icon); with unsaved edits (for example the If/Then rule page, an unsaved Auth Provider) it is **stashed** and its icon gets an orange outline.
