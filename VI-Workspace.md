@@ -61,7 +61,7 @@ mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ 
 - **⤢** phóng to vùng tab (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`); **▾** thu gọn
   (Ctrl+Alt+D); double-click tên tab cũng phóng to. Chế độ và divider được nhớ theo từng flow.
 - Nút **«** thu cả cột thành dải hẹp.
-- **⧉** đưa các tab chi tiết sang cửa sổ riêng (mỗi workspace một cửa sổ), ví dụ để trên màn hình
+- **⧉** đưa các tab chi tiết cùng các view của step trên thanh icon (Flowise: If/Then, Trigger, Target; Manual Testing: If/Then) sang cửa sổ riêng (mỗi workspace một cửa sổ), ví dụ để trên màn hình
   thứ hai. Cửa sổ đi theo step đang chọn; cột trái còn danh sách step và thanh **Bring back ·
   Focus**. Đóng cửa sổ (X, Esc) hoặc **Bring back** là gắn lại như cũ. Vị trí cửa sổ được nhớ; màn
   hình cũ không còn thì cửa sổ ra giữa màn hình của Burp.

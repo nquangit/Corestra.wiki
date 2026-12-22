@@ -206,7 +206,7 @@ Only **Rules** stays in the left column. **Target**, **If/Then** and **Trigger**
 
 There is no Execution or Notes tab.
 
-**Pop-out window.** ⧉ on the tab strip moves the Rules tab to a separate window (one per workspace, title `Corestra · flow › Step n: name`), for example on a second screen. It follows the selected step; the column keeps the step list over a **Bring back · Focus** bar. **Bring back**, the window's close button or Esc dock the tabs again with their tab, divider and maximized state. The window position is remembered and moved back onto a connected screen if needed.
+**Pop-out window.** ⧉ on the tab strip moves the Rules tab and the step's **If/Then**, **Trigger** and **Target** views to a separate window (one per workspace, title `Corestra · flow › Step n: name`), for example on a second screen. It follows the selected step; the column keeps the step list over a **Bring back · Focus** bar. **Bring back**, the window's close button or Esc dock the tabs again with their tab, divider and maximized state. The window position is remembered and moved back onto a connected screen if needed.
 
 ## Highlight view
 

@@ -206,7 +206,7 @@ Cột trái chỉ còn tab **Rules**. **Target**, **If/Then** và **Trigger** l�
 
 Không còn tab Execution và Notes.
 
-**Cửa sổ pop-out.** ⧉ trên dải tab đưa tab Rules sang cửa sổ riêng (mỗi workspace một cửa sổ, tiêu đề `Corestra · flow › Step n: tên`), ví dụ để trên màn hình thứ hai. Cửa sổ đi theo step đang chọn; cột trái giữ danh sách step và thanh **Bring back · Focus**. **Bring back**, nút đóng cửa sổ hoặc Esc gắn các tab lại với đúng tab, divider và chế độ phóng to cũ. Vị trí cửa sổ được nhớ và tự đưa về màn hình đang nối nếu cần.
+**Cửa sổ pop-out.** ⧉ trên dải tab đưa tab Rules cùng các view **If/Then**, **Trigger**, **Target** của step sang cửa sổ riêng (mỗi workspace một cửa sổ, tiêu đề `Corestra · flow › Step n: tên`), ví dụ để trên màn hình thứ hai. Cửa sổ đi theo step đang chọn; cột trái giữ danh sách step và thanh **Bring back · Focus**. **Bring back**, nút đóng cửa sổ hoặc Esc gắn các tab lại với đúng tab, divider và chế độ phóng to cũ. Vị trí cửa sổ được nhớ và tự đưa về màn hình đang nối nếu cần.
 
 ## Highlight view
 

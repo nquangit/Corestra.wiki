@@ -13,7 +13,7 @@ Extract rules read a value from a step's request or response and store it in a v
 
 ## The rule editor page
 
-Adding or editing a rule (double-click, Enter) opens it on a page inside the **Rules** tab, not in a dialog, so the request and response stay visible. The header reads **← Rules · Extract rule** (or **Inject rule**) with **Cancel** and **Save** (**Ctrl+S**). Errors show inline; **Suggest from editor selection** reads the editor selection at the moment you click it. Leaving the page with unsaved changes (**← Rules**, Cancel, Esc, another step, flow or detail tab) asks **Save**, **Discard** or **Keep editing**. If the rule or its step was deleted meanwhile, the page says so and offers **Save as new rule**. Manual Testing's **Rules** tab and the shared rules of **⚙ Flow settings** use the same inline page: in the Flow settings drawer the page replaces the rule tables, saves into the flow the drawer was opened for, and while it holds unsaved edits the drawer shows **Not saved**, Esc or a click outside only hides it, and **Ctrl+S** saves.
+Adding or editing a rule (double-click, Enter) opens it on a page inside the **Rules** tab, not in a dialog, so the request and response stay visible. The header reads **← Rules · Extract rule** (or **Inject rule**) with the **Enabled** switch and **Save** (**Ctrl+S**). The page shows the everyday fields and a one-line **Result** (the value found, or what changes in the request); name, write strategy, transforms and the full live test are under **▸ More**, which uses the whole column while open. Errors show inline; **Regex from selection** reads the editor selection at the moment you click it. Leaving the page with unsaved changes (**← Rules**, Esc, another step, flow or detail tab) asks **Save**, **Discard** or **Keep editing**. If the rule or its step was deleted meanwhile, the page says so and offers **Save as new rule**. Manual Testing's **Rules** tab and the shared rules of **⚙ Flow settings** use the same inline page: in the Flow settings drawer the page replaces the rule tables, saves into the flow the drawer was opened for, and while it holds unsaved edits the drawer shows **Not saved**, Esc or a click outside only hides it, and **Ctrl+S** saves.
 
 ## How values move through a flow
 
@@ -63,7 +63,7 @@ Copy shortcuts on the Extract Rules table: **Ctrl+C** (right-click **Copy placeh
   - `FULL_MESSAGE`: start line, headers, blank line and body.
   This works on both sides: a REQUEST rule with `FULL_MESSAGE` can read the method, path, query, any header and the body.
 - **Capture group:** `0` returns the whole match; `1` and up return that group.
-- **Suggest from editor selection**: select the exact value in the response (or request) editor. Choose type `REGEX` and click the button. Corestra sets the source side from the editor, picks `HEADERS`, `BODY` or `FULL_MESSAGE` from where the selection is, writes a regex with group `1`, and verifies it against the same text the rule will search at run time. A response selection wins when both editors have one.
+- **Regex from selection**: select the exact value in the response (or request) editor. Choose type `REGEX` and click the button. Corestra sets the source side from the editor, picks `HEADERS`, `BODY` or `FULL_MESSAGE` from where the selection is, writes a regex with group `1`, and verifies it against the same text the rule will search at run time. A response selection wins when both editors have one.
 
 Example (response body contains `"csrf":"x9F2kq"`):
 

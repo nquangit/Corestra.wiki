@@ -13,7 +13,7 @@ Extract rule đọc một giá trị từ request hoặc response của step và
 
 ## Trang sửa rule
 
-Thêm hoặc sửa rule (double-click, Enter) mở rule thành một trang ngay trong tab **Rules**, không phải dialog, nên request và response vẫn hiện. Đầu trang là **← Rules · Extract rule** (hoặc **Inject rule**) với **Cancel** và **Save** (**Ctrl+S**). Lỗi hiện ngay trên trang; **Suggest from editor selection** đọc vùng chọn của editor lúc bạn bấm. Rời trang khi còn thay đổi chưa lưu (**← Rules**, Cancel, Esc, đổi step, flow hoặc tab chi tiết) sẽ hỏi **Save**, **Discard** hoặc **Keep editing**. Nếu rule hoặc step đã bị xoá trong lúc sửa, trang báo lại và có **Save as new rule**. Tab **Rules** của Manual Testing và rule dùng chung trong **⚙ Flow settings** cũng dùng trang này: trong drawer Flow settings, trang thay chỗ các bảng rule, lưu vào đúng flow mà drawer được mở cho, và khi còn thay đổi chưa lưu thì drawer hiện **Not saved**, Esc hay bấm ra ngoài chỉ ẩn drawer, **Ctrl+S** để lưu.
+Thêm hoặc sửa rule (double-click, Enter) mở rule thành một trang ngay trong tab **Rules**, không phải dialog, nên request và response vẫn hiện. Đầu trang là **← Rules · Extract rule** (hoặc **Inject rule**) với công tắc **Enabled** và **Save** (**Ctrl+S**). Trang hiện các ô hay dùng và một dòng **Result** (giá trị lấy được, hoặc chỗ request thay đổi); tên, cách ghi, transform và live test đầy đủ nằm trong **▸ More**, mở ra thì trang chiếm cả cột. Lỗi hiện ngay trên trang; **Regex from selection** đọc vùng chọn của editor lúc bạn bấm. Rời trang khi còn thay đổi chưa lưu (**← Rules**, Esc, đổi step, flow hoặc tab chi tiết) sẽ hỏi **Save**, **Discard** hoặc **Keep editing**. Nếu rule hoặc step đã bị xoá trong lúc sửa, trang báo lại và có **Save as new rule**. Tab **Rules** của Manual Testing và rule dùng chung trong **⚙ Flow settings** cũng dùng trang này: trong drawer Flow settings, trang thay chỗ các bảng rule, lưu vào đúng flow mà drawer được mở cho, và khi còn thay đổi chưa lưu thì drawer hiện **Not saved**, Esc hay bấm ra ngoài chỉ ẩn drawer, **Ctrl+S** để lưu.
 
 ## Giá trị đi qua flow như thế nào
 
@@ -63,7 +63,7 @@ Phím tắt copy trên bảng Extract Rules: **Ctrl+C** (chuột phải **Copy p
   - `FULL_MESSAGE`: start line, header, dòng trống và body.
   Áp dụng cho cả hai phía: rule REQUEST với `FULL_MESSAGE` đọc được method, path, query, mọi header và body.
 - **Capture group:** `0` trả về toàn bộ match; `1` trở lên trả về group tương ứng.
-- **Suggest from editor selection**: bôi chọn đúng giá trị trong response editor (hoặc request editor). Chọn type `REGEX` rồi bấm nút. Corestra lấy source side theo editor, chọn `HEADERS`, `BODY` hoặc `FULL_MESSAGE` theo vị trí vùng chọn, viết regex với group `1` và kiểm tra trên đúng phần văn bản mà rule sẽ tìm khi chạy. Nếu cả hai editor đều có vùng chọn, response được ưu tiên.
+- **Regex from selection**: bôi chọn đúng giá trị trong response editor (hoặc request editor). Chọn type `REGEX` rồi bấm nút. Corestra lấy source side theo editor, chọn `HEADERS`, `BODY` hoặc `FULL_MESSAGE` theo vị trí vùng chọn, viết regex với group `1` và kiểm tra trên đúng phần văn bản mà rule sẽ tìm khi chạy. Nếu cả hai editor đều có vùng chọn, response được ưu tiên.
 
 Ví dụ (body response chứa `"csrf":"x9F2kq"`):
 
