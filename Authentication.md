@@ -182,7 +182,7 @@ On an Auth Provider card or Auth Profile row, click the switch at its right (or 
 
 1. Open **Authentication > Auth Profiles**.
 2. Right-click the list and choose **Add profile**. The **Add Auth Profile** dialog opens.
-   The list is grouped by Auth Provider (the provider's Anonymous profile as a thin last line, **Manual** last). Click a group heading to fold it; a folded group shows a summary (`2 valid`, `1 expired`), and the right-click menu has **Collapse all groups** / **Expand all groups**. The **▦ / ☰** button next to **+** and **⋯** switches between cards (default) and rows; Corestra remembers the layout you used last and the folded groups. Each profile shows an avatar (initials, soft colour by role; the same user keeps its colour in Session Handler), name, role and `TOTP` chips, the identifying credential (username, email, login…), a state pill with relative time (`Valid · 12 min left`, `Expired 5 min ago`; the exact time is in the pill's tooltip; the rest of a profile shows no tooltip, except clipped text) and the switch. With cards, ↑/↓ at a group's edge move to the next group. Right-click → **Open session profile** opens the user's Session profile in the **Session Handler** sub-tab; from a linked Session profile, **Open Auth Profile** comes back.
+   The list is grouped by Auth Provider (**Manual** last, then **Archived**; Anonymous profiles are not listed). Click a group heading to fold it; a folded group shows a summary (`2 valid`, `1 expired`), and the right-click menu has **Collapse all groups** / **Expand all groups**. The **▦ / ☰** button next to **+** and **⋯** switches between cards (default) and rows; Corestra remembers the layout you used last and the folded groups. Each profile shows an avatar (initials, soft colour by role; the same user keeps its colour in Session Handler), name, role and `TOTP` chips, the identifying credential (username, email, login…), a state pill with relative time (`Valid · 12 min left`, `Expired 5 min ago`; the exact time is in the pill's tooltip; the rest of a profile shows no tooltip, except clipped text) and the switch. With cards, ↑/↓ at a group's edge move to the next group. Right-click → **Open session profile** opens the user's Session profile in the **Session Handler** sub-tab; from a linked Session profile, **Open Auth Profile** comes back.
 3. Fill **Name** (for example `Alice`), **Enabled**, **Role** (for example `customer`) and **Provider** (`Retail Web Login`, or **Manual** for a profile with typed-in values and no flows).
 4. In the **Credentials** tab, add the stable login inputs as key/value rows: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Type the key without prefix; flows read it as `credentials.username`.
 5. Leave **Auth Variables**, **Headers** and **Cookies** empty for a provider-driven profile; Corestra fills Auth Variables after login. For a **Manual** profile, type the values here.
@@ -229,11 +229,30 @@ Every Auth Provider owns an Auth Profile **Anonymous - <provider name>** (role `
 It does the opposite of a normal profile: it never logs in and keeps no session, and instead of adding auth it **removes** it: every header, cookie and query parameter the provider's injection rules write (AWS SigV4 adds `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), plus the default identity names Access Testing strips (`Authorization`, `X-API-Key`, `X-Auth-Token`…, `access_token`/`api_key` query parameters, session/sid/token/auth/jwt/remember-like cookies; CSRF/XSRF cookies stay). It keeps working while the provider is disabled.
 
 - Use it wherever an actor is picked: matrix rows (the Anonymous strategy recognises it), Manual Testing lanes, Watch accounts, Ctrl+Alt+S. To strip auth from another profile's traffic, **⇄ bind** that profile to the Anonymous one.
-- It is **read-only**: only **Enabled** (and binding) can change. Edit, delete, duplicate, credentials and auth actions are not offered; **Clear all** skips it. Its drawer and Session Handler page list what it removes.
+- It is **not listed** in Auth Profiles, Session Handler or Sessions and has no switch: it is always on and only affects requests that name it or a profile bound to it. Menus group them under one **Anonymous** entry.
+- It is **read-only**: edit, delete, duplicate and credentials are not offered; **Clear all** skips it.
 
 ### Linked Session Handler profile is created for you
 
 Creating a new Auth Profile (from the form, the Flowise credential editor, **Duplicate** or **Duplicate as blank template**) also creates a **disabled** Session Handler profile with the same name (`Alice (2)` if the name is taken), linked to the new actor, with a Custom scope of one condition: `HEADER X-Corestra-User` matching `^Alice$`. Enable it in **Authentication > Session Handler** and send requests with `X-Corestra-User: Alice` to use Alice's session in Proxy or Repeater. Nothing is created on edits, on project import, or when a Session Profile already links that Auth Profile. Renaming the Auth Profile later renames that Session profile and rewrites its `X-Corestra-User` condition, unless you already changed the name or the condition yourself. An Auth Profile backs at most one Session profile: the Session profile's Auth Profile list hides ones already in use, a second link is refused (the message names the profile that has it), and **Duplicate** of a linked Session profile gives a copy with no Auth Profile. Details are in [Choosing a session](Choosing-a-Session).
+
+## Archive a provider or profile you no longer use
+
+Right-click an Auth Provider or Auth Profile > **Archive** to set it aside without deleting it. Credentials, tokens, flows and every switch are kept.
+
+- Archiving an **Auth Provider** also hides its Auth Profiles (its Anonymous one included) and their linked Session profiles.
+- Archiving an **Auth Profile** also hides its linked Session profile.
+- Session Handler has no archive action; a line under its list says how many sessions are hidden.
+
+**Archived (n)**, folded at the end of the Auth Providers and Auth Profiles tabs, lists them: right-click > **Restore** brings an item back with its switches as they were. A profile marked `with provider X` is hidden only because of its provider: restore the provider. A profile archived on its own stays archived when its provider is restored. **Clear all** never deletes archived items.
+
+While archived:
+
+- No login, refresh, keep-alive or schedule runs, not even by hand.
+- Live traffic skips that session (the next matching profile, or General, is used). A request that names it with `X-Corestra-User` or a mapped PwnFox colour is not sent: it gets a 503 "is archived".
+- Actor pickers leave it out. Places that already use it (matrix rows, lanes, Watch, Shadow, PwnFox colours) keep it, marked `(archived)`; matrix rows are skipped when run, other places say why.
+
+An older Corestra version does not know the flag: archived items show and work again there.
 
 ## Store a TOTP secret
 

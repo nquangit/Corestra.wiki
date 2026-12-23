@@ -182,7 +182,7 @@ Nếu Flow Contract cảnh báo extractor tên `auth.accessToken`, bấm **Fix a
 
 1. Mở **Authentication > Auth Profiles**.
 2. Chuột phải vào danh sách, chọn **Add profile**. Hộp thoại **Add Auth Profile** mở ra.
-   Danh sách nhóm theo Auth Provider (profile Anonymous của provider là dòng mảnh cuối nhóm, **Manual** ở cuối). Bấm tiêu đề nhóm để thu gọn; nhóm đã thu gọn hiện tóm tắt (`2 valid`, `1 expired`), chuột phải có **Collapse all groups** / **Expand all groups**. Nút **▦ / ☰** cạnh **+** và **⋯** đổi giữa dạng thẻ (mặc định) và dạng hàng; Corestra nhớ dạng dùng lần cuối và các nhóm đã thu gọn. Mỗi profile: avatar (chữ viết tắt, màu nhạt theo role; cùng user giữ màu đó ở Session Handler), tên, chip role và `TOTP`, credential nhận diện (username, email, login…), pill trạng thái với thời gian tương đối (`Valid · 12 min left`, `Expired 5 min ago`; giờ đầy đủ trong tooltip của pill; phần còn lại của profile không có tooltip, trừ chữ bị cắt) và công tắc. Ở dạng thẻ, ↑/↓ ở mép nhóm nhảy sang nhóm kế. Chuột phải → **Open session profile** mở Session profile của user đó ở sub-tab **Session Handler**; từ Session profile Linked, **Open Auth Profile** quay lại.
+   Danh sách nhóm theo Auth Provider (**Manual** rồi **Archived** ở cuối; profile Anonymous không hiện). Bấm tiêu đề nhóm để thu gọn; nhóm đã thu gọn hiện tóm tắt (`2 valid`, `1 expired`), chuột phải có **Collapse all groups** / **Expand all groups**. Nút **▦ / ☰** cạnh **+** và **⋯** đổi giữa dạng thẻ (mặc định) và dạng hàng; Corestra nhớ dạng dùng lần cuối và các nhóm đã thu gọn. Mỗi profile: avatar (chữ viết tắt, màu nhạt theo role; cùng user giữ màu đó ở Session Handler), tên, chip role và `TOTP`, credential nhận diện (username, email, login…), pill trạng thái với thời gian tương đối (`Valid · 12 min left`, `Expired 5 min ago`; giờ đầy đủ trong tooltip của pill; phần còn lại của profile không có tooltip, trừ chữ bị cắt) và công tắc. Ở dạng thẻ, ↑/↓ ở mép nhóm nhảy sang nhóm kế. Chuột phải → **Open session profile** mở Session profile của user đó ở sub-tab **Session Handler**; từ Session profile Linked, **Open Auth Profile** quay lại.
 3. Điền **Name** (ví dụ `Alice`), **Enabled**, **Role** (ví dụ `customer`) và **Provider** (`Retail Web Login`, hoặc **Manual** cho profile dùng giá trị nhập tay, không chạy flow).
 4. Trong tab **Credentials**, thêm các đầu vào login ổn định dạng key/value: `username = alice`, `password = alice-password-example`, `deviceId = alice-device`. Gõ key không prefix; flow đọc nó là `credentials.username`.
 5. Để trống **Auth Variables**, **Headers** và **Cookies** với profile dùng provider; Corestra tự điền Auth Variables sau khi login. Với profile **Manual**, nhập giá trị vào đây.
@@ -229,11 +229,30 @@ Mỗi Auth Provider tự có một Auth Profile **Anonymous - <tên provider>** 
 Nó làm ngược profile thường: không login, không giữ session, và thay vì chèn auth thì **xoá** auth: mọi header, cookie, query param mà injection rule của provider ghi (AWS SigV4 → `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), cộng các tên identity mặc định mà Access Testing vẫn bỏ (`Authorization`, `X-API-Key`, `X-Auth-Token`…, query `access_token`/`api_key`, cookie kiểu session/sid/token/auth/jwt/remember; cookie CSRF/XSRF được giữ). Vẫn chạy khi provider bị tắt.
 
 - Dùng được ở mọi chỗ chọn actor: Matrix (chiến lược Anonymous tự nhận ra), lane Manual Testing, Watch accounts, Ctrl+Alt+S. Muốn bỏ auth khỏi traffic của profile khác thì **⇄ bind** profile đó sang Anonymous.
-- **Read-only**: chỉ đổi được **Enabled** (và bind). Không có Edit, Delete, Duplicate, credential hay auth action; **Clear all** bỏ qua nó. Drawer của nó và trang Session Handler liệt kê những gì nó xoá.
+- **Không hiện** trong Auth Profiles, Session Handler và Sessions, không có công tắc: luôn bật và chỉ tác động lên request gọi đúng tên nó hoặc profile được bind sang nó. Các menu gộp chúng vào một mục **Anonymous**.
+- **Read-only**: không sửa, xoá, nhân bản hay thêm credential; **Clear all** bỏ qua nó.
 
 ### Session Handler profile liên kết được tạo sẵn
 
 Tạo Auth Profile mới (từ form, từ credential editor của Flowise, **Duplicate** hoặc **Duplicate as blank template**) đồng thời tạo một Session Handler profile **đang tắt** cùng tên (`Alice (2)` nếu tên đã có), liên kết với actor mới, với scope Custom gồm một điều kiện: `HEADER X-Corestra-User` khớp `^Alice$`. Bật nó trong **Authentication > Session Handler** và gửi request có `X-Corestra-User: Alice` để dùng session của Alice trong Proxy hoặc Repeater. Không tạo gì khi sửa profile, khi import project, hoặc khi đã có Session Profile liên kết Auth Profile đó. Khi đổi tên Auth Profile sau đó, Session profile này được đổi tên theo và điều kiện `X-Corestra-User` được viết lại, trừ khi bạn đã tự sửa tên hoặc điều kiện. Mỗi Auth Profile chỉ gắn với tối đa một Session profile: danh sách Auth Profile trong Session profile ẩn các profile đã được dùng, liên kết thứ hai bị từ chối (thông báo nêu tên profile đang giữ nó), và **Duplicate** một Session profile có liên kết sẽ cho bản sao không gắn Auth Profile. Chi tiết ở [Chọn session](VI-Choosing-a-Session).
+
+## Archive provider hoặc profile không còn dùng
+
+Chuột phải Auth Provider hoặc Auth Profile > **Archive** để cất đi mà không xoá. Credential, token, flow và mọi công tắc giữ nguyên.
+
+- Archive **Auth Provider** ẩn luôn các Auth Profile của nó (cả Anonymous) và Session profile liên kết.
+- Archive **Auth Profile** ẩn luôn Session profile liên kết.
+- Session Handler không có thao tác archive; dòng dưới danh sách cho biết bao nhiêu session đang ẩn.
+
+**Archived (n)**, gập sẵn ở cuối tab Auth Providers và Auth Profiles, liệt kê chúng: chuột phải > **Restore** để đưa về, công tắc như trước khi cất. Profile ghi `with provider X` chỉ ẩn vì provider: Restore provider đó. Profile tự được archive vẫn ở lại khi provider được Restore. **Clear all** không bao giờ xoá mục archived.
+
+Khi đang archived:
+
+- Không login, refresh, keep-alive hay chạy lịch, kể cả bấm tay.
+- Traffic live bỏ qua session đó (dùng profile khớp kế tiếp hoặc General). Request gọi đúng tên nó bằng `X-Corestra-User` hoặc màu PwnFox đã gán thì không được gửi: nhận 503 "is archived".
+- Các bộ chọn actor không còn nó. Chỗ đã dùng từ trước (Matrix row, lane, Watch, Shadow, màu PwnFox) giữ nguyên, ghi `(archived)`; Matrix row bị bỏ qua khi chạy, chỗ khác báo lý do.
+
+Bản Corestra cũ hơn không biết cờ này: mục archived sẽ hiện lại và hoạt động ở đó.
 
 ## Lưu TOTP secret
 
