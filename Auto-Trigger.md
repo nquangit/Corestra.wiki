@@ -103,6 +103,8 @@ When a Repeater request carries `X-User: user-x`, the Session Handler picks Sess
 3. Leave **Where** empty unless steps call other origins. Enter exact origins (scheme, host, port), for example `https://api.example.test, https://files.example.test:8443`, and press **Enter**. No wildcards, paths or credentials.
 4. Send from Repeater with `X-User: user-x`; the next run with `user-y` uses Y. Child flows started by `TRIGGER_FLOW` inherit the binding.
 
+No Session profile for that request? Set **Session from** to **Own cookies/headers · (Auth Provider name)**: the provider's enabled Header, Cookie and Query injection rules say where the session sits in the live request. The values are read before the first step and pinned on every step, and placeholders such as `Bearer {{auth.accessToken}}` also become variables for the flow. A missing or differently shaped field stops the request, and the Log names every one. Body, Path, AWS SigV4 and TOTP rules cannot be read back, so they stop it too.
+
 How it behaves:
 
 - Ordinary inject rules run first; the bound session's injection is applied last, so stale tokens in templates cannot win. Session injection uses the original tool (for example REPEATER) for its tool filter.

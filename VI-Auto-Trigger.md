@@ -103,6 +103,8 @@ Khi request Repeater mang `X-User: user-x`, Session Handler chọn Session Profi
 3. Để trống mục **Where** trừ khi các step gọi tới origin khác. Nhập origin chính xác (scheme, host, port), ví dụ `https://api.example.test, https://files.example.test:8443`, rồi nhấn **Enter**. Không wildcard, không path, không thông tin đăng nhập.
 4. Gửi từ Repeater với `X-User: user-x`; lần chạy sau với `user-y` sẽ dùng Y. Child flow chạy bởi `TRIGGER_FLOW` thừa hưởng ràng buộc.
 
+Request không có Session Profile? Đặt **Session from** thành **Own cookies/headers · (tên Auth Provider)**: các injection rule Header, Cookie và Query đang bật của provider cho biết session nằm ở đâu trong request thật. Giá trị được đọc trước step đầu tiên rồi áp cho mọi step; placeholder như `Bearer {{auth.accessToken}}` cũng thành biến cho flow. Trường nào thiếu hoặc sai dạng thì request bị dừng và Log ghi đủ tên. Rule Body, Path, AWS SigV4 và TOTP không đọc ngược được nên cũng làm request dừng.
+
 Hành vi:
 
 - Inject rule thông thường chạy trước; injection của session được ràng buộc áp sau cùng, nên token cũ trong template không thể thắng. Session injection lọc theo tool gốc (ví dụ REPEATER).
