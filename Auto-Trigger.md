@@ -13,9 +13,9 @@ Auto Trigger runs a flow around live Burp traffic. When a request from Repeater,
 
 For each live request, Corestra scans enabled flows and their enabled steps in order; the first step whose trigger matches wins (one match per request).
 
-1. **Check inputs.** Every variable the executed steps need must come from the selected profiles or an earlier extractor. Otherwise the live request is dropped.
+1. **Check inputs.** Every variable the executed steps need must come from the selected profiles or an earlier extractor. Otherwise the live request is [stopped](#when-a-request-is-stopped).
 2. **Prerequisites.** Steps before the matched step run from their stored templates, with their own inject, extract and condition/action rules.
-3. **Live request.** REQUEST-side extract rules of the matched step read the live request, then its inject rules are applied to it (required mode: a rule that cannot be applied drops the request). Burp sends the result; the original live payload is kept everywhere no rule writes.
+3. **Live request.** REQUEST-side extract rules of the matched step read the live request, then its inject rules are applied to it (required mode: a rule that cannot be applied stops the request). Burp sends the result; the original live payload is kept everywhere no rule writes.
 4. **Live response.** RESPONSE-side extract rules of the matched step read the real response.
 5. **Downstream.** Steps after the matched step, up to the chosen scope, run in the background with all those variables.
 
@@ -68,10 +68,13 @@ The **Auth Profile:** and **Data Profile:** selectors in the **Trigger** view's 
 | Selection | Supplies |
 | --- | --- |
 | **Auth Profile = Alice** | `credentials.*` and unexpired auth state as `auth.*`, `auth.header.*`, `auth.cookie.*` (plus unprefixed aliases such as `username` for older login flows) |
+| **Auth Profile = Same user as the session** | The same, from the user the live request's session belongs to; found again on every run |
 | **Data Profile = Account A** | `data.*` |
 | **None** | Nothing from that profile type |
 
 Choosing an Auth Profile only reads its data. It does not log in, does not apply Auth Provider injection rules and does not change the Session Handler. Expired auth state is left out (credentials are still supplied, so a login step can run). A Data Profile owned by Bob does not select Bob's credentials; pairing Alice with Bob's data is a valid cross-access test.
+
+**Same user as the session** is offered once **Use the session of the triggering request for the whole run** is on, and is preselected if you had not picked a profile. With **Session from** = the Session profile, it is the Auth Profile linked to that Session profile. With **Own cookies/headers**, it is the only enabled Auth Profile of that provider whose stored values equal those in the request (for example the same token). If no user or several users fit, Corestra does not guess: the flow still runs unless it needs a profile value such as `credentials.pin`. Pick a fixed profile for cross-user tests. Existing triggers keep their choice.
 
 **Check inputs…** opens **Auto-trigger input check**: each **Step**, **Variable** and **Source / status** (`Selected profile`, an extractor, or `Missing / blank`). No values are displayed. The status line under the selectors summarises missing inputs.
 
@@ -81,6 +84,10 @@ What stops the live request:
 - A selected profile was deleted or disabled.
 - An enabled inject rule cannot be applied (for example invalid JSON body).
 - An extractor that should have produced a value did not, by the time the step that needs it runs.
+
+### When a request is stopped
+
+Nothing is sent to the server for the live request. Repeater, Proxy, Intruder and other tools show a `503` written by Corestra (header `X-Corestra-Blocked`) with the flow, the step and the detailed reason, for example the missing keys or the prerequisite that failed. Scanner and other extensions get a dropped request instead, so they never take that text for a server response.
 
 **None** never means "use the value in the captured request". Fields with no inject rule keep their live value; fields with an enabled rule are never sent stale. Disabled rules and steps outside the scope need no input.
 
@@ -155,7 +162,7 @@ Output `token` from step 1 is usable as `token` or `auth.token` in later steps (
 - Clearing every **Tools** chip means the trigger never fires. **Extensions** must always be ticked explicitly.
 - Condition/action rules of the matched step do not run on the live request, and Corestra never re-sends the live request; a connection error on it is handled by Burp. Prerequisites and downstream steps do get retries. For live retries see [Global Retry](Global-Retry).
 - When a prerequisite has a retry action, prerequisite runs of that flow are serialised: other payloads wait during Sleep and retry. This slows scans but avoids hammering a rate-limited endpoint.
-- A failure before the live request drops it (Burp may show an aborted or empty response). Prerequisites already sent are not undone. After the live request, a failure stops only downstream steps.
+- A failure before the live request [stops it](#when-a-request-is-stopped). Prerequisites already sent are not undone. After the live request, a failure stops only downstream steps.
 - Downstream steps wait for the live response for at most 5 minutes; after that the pending run is discarded.
 - Errors appear in the Corestra [Log](Log) tab (area **Auto Trigger**) as `Auto-trigger stopped [flow / step] [messageId=N]: reason`, naming the missing keys and the producing step. Injection errors describe the body shape (method, Content-Type, size), never its content.
 - Profile selections store only IDs. A flow exported alone does not carry profiles; reselect them after import. Projects without bindings open with **None**.

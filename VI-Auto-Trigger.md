@@ -13,9 +13,9 @@ Auto Trigger chạy một flow quanh traffic live của Burp. Khi request từ R
 
 Với mỗi request live, Corestra duyệt các flow đang bật và các step đang bật theo thứ tự; step đầu tiên có trigger khớp sẽ được chọn (mỗi request chỉ một match).
 
-1. **Kiểm tra input.** Mọi biến mà các step sẽ chạy cần đến phải có từ profile đã chọn hoặc từ một extractor phía trước. Nếu không, request live bị drop.
+1. **Kiểm tra input.** Mọi biến mà các step sẽ chạy cần đến phải có từ profile đã chọn hoặc từ một extractor phía trước. Nếu không, request live [bị dừng](#khi-request-bị-dừng).
 2. **Prerequisite.** Các step đứng trước step khớp chạy từ template đã lưu, với inject, extract và condition/action rule của chính chúng.
-3. **Request live.** Extract rule phía REQUEST của step khớp đọc request live, rồi inject rule của step được áp vào nó (chế độ bắt buộc: rule nào không áp được thì request bị drop). Burp gửi kết quả; payload live gốc được giữ nguyên ở mọi chỗ không có rule ghi đè.
+3. **Request live.** Extract rule phía REQUEST của step khớp đọc request live, rồi inject rule của step được áp vào nó (chế độ bắt buộc: rule nào không áp được thì request bị dừng). Burp gửi kết quả; payload live gốc được giữ nguyên ở mọi chỗ không có rule ghi đè.
 4. **Response live.** Extract rule phía RESPONSE của step khớp đọc response thật.
 5. **Downstream.** Các step sau step khớp, tới phạm vi đã chọn, chạy ở nền với toàn bộ biến trên.
 
@@ -68,10 +68,13 @@ Bộ chọn **Auth Profile:** và **Data Profile:** trong mục **As whom** củ
 | Lựa chọn | Cung cấp |
 | --- | --- |
 | **Auth Profile = Alice** | `credentials.*` và auth state chưa hết hạn dưới dạng `auth.*`, `auth.header.*`, `auth.cookie.*` (cùng alias không prefix như `username` cho các flow login cũ) |
+| **Auth Profile = Same user as the session** | Như trên, của user đang giữ session của request live; tìm lại ở mỗi lần chạy |
 | **Data Profile = Account A** | `data.*` |
 | **None** | Không lấy gì từ loại profile đó |
 
 Chọn Auth Profile chỉ đọc dữ liệu của nó. Không login, không áp injection rule của Auth Provider và không thay đổi Session Handler. Auth state đã hết hạn bị bỏ ra (credentials vẫn được cung cấp, nên step login vẫn chạy được). Data Profile có owner là Bob không tự chọn credentials của Bob; ghép Alice với dữ liệu của Bob là một phép thử truy cập chéo hợp lệ.
+
+**Same user as the session** xuất hiện khi bật **Use the session of the triggering request for the whole run**, và được chọn sẵn nếu bạn chưa chọn profile nào. Với **Session from** = Session profile, đó là Auth Profile liên kết với Session profile ấy. Với **Own cookies/headers**, đó là Auth Profile đang bật duy nhất của provider có giá trị đã lưu trùng với giá trị trong request (ví dụ cùng token). Không có user nào khớp, hoặc nhiều user cùng khớp, thì Corestra không đoán: flow vẫn chạy trừ khi cần giá trị của profile như `credentials.pin`. Hãy chọn một profile cố định khi thử chéo user. Trigger cũ giữ nguyên lựa chọn.
 
 **Check inputs…** mở **Auto-trigger input check**: mỗi **Step**, **Variable** và **Source / status** (`Selected profile`, một extractor, hoặc `Missing / blank`). Không hiển thị giá trị nào. Dòng trạng thái dưới các bộ chọn tóm tắt các input còn thiếu.
 
@@ -81,6 +84,10 @@ Những gì làm request live bị dừng:
 - Profile đã chọn bị xoá hoặc bị tắt.
 - Inject rule đang bật không áp được (ví dụ body JSON không hợp lệ).
 - Extractor lẽ ra tạo giá trị nhưng không tạo được, tính đến lúc step cần giá trị đó chạy.
+
+### Khi request bị dừng
+
+Request live không được gửi đến server. Repeater, Proxy, Intruder và các tool khác hiện response `503` do Corestra viết (header `X-Corestra-Blocked`), ghi flow, step và lý do chi tiết, ví dụ key còn thiếu hoặc prerequisite bị lỗi. Scanner và extension khác chỉ nhận request bị drop, để không nhầm đoạn chữ đó là response của server.
 
 **None** không bao giờ có nghĩa là "dùng giá trị trong request đã capture". Field không có inject rule giữ giá trị live; field có rule đang bật không bao giờ bị gửi với giá trị cũ. Rule đang tắt và step ngoài phạm vi không cần input.
 
@@ -155,7 +162,7 @@ Output `token` của step 1 dùng được ở các step sau dưới tên `token
 - Bỏ mọi chip **Tools** nghĩa là trigger không bao giờ chạy. **Extensions** luôn phải tick tường minh.
 - Condition/action rule của step khớp không chạy trên request live, và Corestra không bao giờ gửi lại request live; lỗi kết nối của nó do Burp xử lý. Prerequisite và downstream thì được retry. Muốn retry traffic live, xem [Global Retry](VI-Global-Retry).
 - Khi một prerequisite có action retry, các lượt prerequisite của flow đó được chạy tuần tự: payload khác chờ trong lúc Sleep và retry. Việc này làm scan chậm hơn nhưng tránh dồn request vào endpoint đang bị rate limit.
-- Lỗi xảy ra trước request live sẽ drop nó (Burp có thể hiện request bị huỷ hoặc response rỗng). Prerequisite đã gửi không được hoàn tác. Sau request live, lỗi chỉ dừng các step downstream.
+- Lỗi xảy ra trước request live sẽ [dừng nó](#khi-request-bị-dừng). Prerequisite đã gửi không được hoàn tác. Sau request live, lỗi chỉ dừng các step downstream.
 - Downstream chờ response live tối đa 5 phút; quá thời gian đó lượt chờ bị huỷ.
 - Lỗi hiện trong tab [Log](VI-Log) của Corestra (area **Auto Trigger**) dạng `Auto-trigger stopped [flow / step] [messageId=N]: lý do`, nêu các key thiếu và step tạo ra chúng. Lỗi injection mô tả hình dạng body (method, Content-Type, kích thước), không bao giờ in nội dung.
 - Lựa chọn profile chỉ lưu ID. Flow export riêng không mang theo profile; chọn lại sau khi import. Project chưa có binding mở ra với **None**.
