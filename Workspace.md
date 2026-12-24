@@ -44,9 +44,10 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - Auth Provider and Auth Profile drawers also save when they are **hidden** (a click outside, Esc, another drawer, another Corestra tab), so a run started elsewhere sees what the drawer shows. A record that is not valid stays stashed with the reason on a **Not saved** pill.
 - Views with an explicit **Save** (Global Retry, Shadow settings, the Flow settings rule editor) show a **Not saved** pill while they hold edits; Esc or a click outside then only hides them (stashed, edits kept) and **Ctrl+S** saves.
 - A record that cannot be saved yet (for example the Flow Contract still has errors) asks **Discard and close** or **Keep editing**.
+- Forms that are not records (finding draft, **Generate Matrix**, **Run race**, template import) are also set aside with what you typed when you click outside; opening another one asks first (v0.56.0).
 - The left menu lists the sections; a badge next to a section shows its error or rule count.
 - Switching to another Corestra tab hides the drawer; coming back shows it again. A drawer page that was hidden while you switched Burp's theme is redrawn in the new theme when it opens.
-- One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon on the icon rail, below the views (group **Waiting**); click it, press `Ctrl+Alt+B`, or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
+- One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon on the icon rail, below the views (group **Waiting**); click it, press `Ctrl+Alt+B` (a waiting drawer comes back first), or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
 
 ## Left column and detail tabs (Flowise, Manual Testing)
 

@@ -59,7 +59,7 @@ Details:
 If you browse with PwnFox containers, map each container colour to a user: **PwnFox colours…** (Session Handler, next to **Send with session…**) maps blue, cyan, green, yellow, orange, red, pink and magenta to Auth Profiles. Stored per project.
 
 - A request from a mapped container (`X-PwnFox-Color`) uses that Auth Profile's linked Session profile, found by link, so a renamed profile such as `admin (2)` still works. It never falls back to General: when that user is off or has no linked profile, Burp gets the same Corestra `503`.
-- A container sends its colour to every site it opens, so the session is added only when the request is **in Burp's target scope** or matches the **profile's own non-header conditions** (for example its login hosts). Other hosts get no session (a DEBUG line in the Log).
+- A container sends its colour to every site it opens, so the session is added only when the request is **in Burp's target scope** or matches the **profile's own non-header conditions** (for example its login hosts). Other hosts get no session: one WARN line per host in the Log, and **PwnFox colours…** lists the hosts it skipped (v0.56.0).
 - An explicit `X-Corestra-User` wins over the colour.
 - An unmapped colour is logged once at WARN and the request uses the normal scope.
 - `X-PwnFox-Color` is always removed before a request leaves.

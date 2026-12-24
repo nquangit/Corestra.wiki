@@ -112,6 +112,8 @@ When a Repeater request carries `X-User: user-x`, the Session Handler picks Sess
 
 No Session profile for that request? Set **Session from** to **Own cookies/headers · (Auth Provider name)**: the provider's enabled Header, Cookie and Query injection rules say where the session sits in the live request. The values are read before the first step and pinned on every step, and placeholders such as `Bearer {{auth.accessToken}}` also become variables for the flow. A missing or differently shaped field stops the request, and the Log names every one. Body, Path, AWS SigV4 and TOTP rules cannot be read back, so they stop it too.
 
+**Without the binding** (v0.56.0): when an inject rule of the step would replace a field the request's session put there (for example the `Authorization` of another login), the request is stopped with the reason instead of leaving as another user. Turn the binding on to run the whole flow as that user, or turn on **Let this step's rules replace that session** when the other sign-in is intended (the Log then names the replaced fields). A trigger with a chosen Auth Profile is not checked, and tokens that belong to one request (CSRF, nonce) do not count.
+
 How it behaves:
 
 - Ordinary inject rules run first; the bound session's injection is applied last, so stale tokens in templates cannot win. Session injection uses the original tool (for example REPEATER) for its tool filter.

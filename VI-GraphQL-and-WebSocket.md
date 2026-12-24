@@ -64,7 +64,7 @@ Cả hai thao tác giữ `{{placeholder}}` (kể cả placeholder không có ngo
 3. Với mỗi actor, request upgrade được chuẩn bị như một lần gửi lại của [Shadow](VI-Shadow-Replay): login nếu cần, bỏ identity đã capture, thêm auth của actor, bỏ `X-Corestra-User`. Burp mở một socket bằng đúng request đó, gồm cả header và cookie.
 4. Gõ message rồi bấm **Send to all**: một text message tới mọi socket đang mở.
 5. Mỗi actor một cột: `→` đã gửi, `←` đã nhận, kèm giờ; frame binary hiện dạng hex. Socket không mở được ghi lý do (login failed, `Burp could not open the WebSocket: connection failed (server answered 403 Forbidden)`…); tooltip ở tiêu đề cột hiện request đã gửi.
-6. **Reconnect** đóng rồi mở lại; **Close sockets** hoặc đóng drawer thì đóng hết.
+6. **Reconnect** đóng rồi mở lại; log cũ được giữ và nối tiếp dưới dòng `reconnected`. Bấm ra ngoài khi socket còn mở chỉ cất tạm drawer; **Close sockets** hoặc nút **Close** mới đóng hết.
 
 Ví dụ: mở socket chat dưới tên Alice và Bob, gửi `{"type":"whoami"}` rồi so hai cột; Logger thấy hai request upgrade với auth khác nhau.
 

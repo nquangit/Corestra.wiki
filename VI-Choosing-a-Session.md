@@ -59,7 +59,7 @@ Chi tiết:
 Nếu bạn duyệt web bằng container của PwnFox, hãy gán mỗi màu container cho một user: nút **PwnFox colours…** (Session Handler, cạnh **Send with session…**) gán blue, cyan, green, yellow, orange, red, pink, magenta cho các Auth Profile. Cài đặt lưu theo project.
 
 - Request từ container có màu đã gán (header `X-PwnFox-Color`) dùng Session profile linked của Auth Profile đó, tìm theo liên kết nên profile bị đổi tên như `admin (2)` vẫn đúng. Không bao giờ rơi về General: user tắt hoặc không có profile linked thì Burp nhận cùng `503` của Corestra.
-- Container gửi màu tới mọi site nó mở, nên session chỉ được thêm khi request **nằm trong Burp target scope** hoặc khớp **các điều kiện không phải header của chính profile đó** (ví dụ login host). Host khác không nhận session (Log ghi một dòng DEBUG).
+- Container gửi màu tới mọi site nó mở, nên session chỉ được thêm khi request **nằm trong Burp target scope** hoặc khớp **các điều kiện không phải header của chính profile đó** (ví dụ login host). Host khác không nhận session: Log ghi một dòng WARN cho mỗi host, và **PwnFox colours…** liệt kê các host đã bỏ qua (v0.56.0).
 - `X-Corestra-User` ghi rõ trong request thắng màu.
 - Màu chưa gán: Log ghi WARN một lần cho mỗi màu, request đi theo scope bình thường.
 - `X-PwnFox-Color` luôn bị gỡ trước khi request đi ra.

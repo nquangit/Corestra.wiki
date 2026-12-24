@@ -213,7 +213,7 @@ Toolbar có một chip cho mỗi actor, sau nhóm nút chạy: chấm màu, tên
 4. Từ hai actor trở lên có ô chọn chế độ chạy: **All actors · one by one**, **All actors · in parallel**, **Selected actor only**. Mỗi actor chạy trọn đoạn đã chọn; Stop huỷ mọi actor.
 5. Bấm chip để xem biến của actor đó; **Response of** đổi response đang xem; dòng request (màu nền, trạng thái, mã HTTP) luôn theo **actor đang chọn**, bấm chip khác là đổi theo; dưới mỗi request có một dòng pill cho mọi actor (màu, tên khi đủ chỗ, mã HTTP, hoặc `✗` lỗi / `…` đang chạy / `—` chưa chạy; pill của actor đang chọn được tô đậm; rê chuột xem chi tiết; từ 4 actor pill xếp 2 dòng, vẫn không đủ chỗ thì bỏ tên rồi gom phần còn lại vào `+N`); chấm của flow ở ngăn Flows là actor tệ nhất; Flow Log có bộ lọc actor.
 6. **Copy variables to ▾** chép biến dữ liệu sang actor khác, không chép `credentials.*` / `auth.*`.
-7. Chuột phải request → **Test as the other actors** (hoặc chuột phải một ô trong Compare → **Test this step as the other actors**): chép biến dữ liệu của actor đang chọn sang mọi actor khác, chạy request đó cho mọi actor rồi mở Compare.
+7. Chuột phải request → **Test as the other actors** (hoặc chuột phải một ô trong Compare → **Test this step as the other actors**): cho mọi actor khác mượn biến dữ liệu của actor đang chọn chỉ trong lần gửi đó, chạy request cho mọi actor rồi mở Compare. Gửi xong, mỗi actor có lại biến riêng của mình (v0.56.0).
 
 Ví dụ IDOR nhanh: actor Alice chạy để tạo hoặc lấy `orderId`, chuột phải request đọc order → **Test as the other actors**, rồi xem Compare. Corestra không tự kết luận lỗ hổng; bạn tự đánh giá.
 
@@ -238,7 +238,8 @@ Một actor thì breakpoint chỉ để sửa biến trước khi gửi. Retry/j
 ### So sánh actor và đưa sang Access Testing
 
 - View **Compare** (thanh icon mép phải, khi đang ở Manual Testing) hiện mọi actor cùng lúc: mỗi hàng là một request, mỗi cột là một actor (kèm giờ chạy gần nhất). Ô hiện `status · kích thước · nhóm`: các actor cùng chữ cái nhận cùng status và body (sau ignore rules); actor **Reference** luôn là A. Ô 3xx hiện đích redirect. Với request GraphQL, cột step còn ghi tên operation (`POST /graphql · mutation UpdateUser`), và phần chi tiết cặp cho biết hai actor có gửi cùng operation GraphQL không (identical/differs).
-- **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị cũng có trong request của actor kia (chỉ là echo) hiện màu xám.
+- **⚑n**: có n giá trị của actor Reference (biến của nó và các định danh trong response của chính nó) xuất hiện trong response của actor kia. Giá trị mà actor kia tự gửi trong request (chỉ là echo) không được đếm, hiện màu xám ở phần chi tiết.
+- **A\***: giống A chỉ vì ignore rule đã bỏ qua phần khác nhau. Ô không có response ghi lý do, ví dụ `not sent: csrf missing`.
 - Bấm một ô để xem chi tiết cặp Reference ↔ actor đó: tóm tắt (status, kích thước, thời gian, số field), diff JSON theo field (Changed / Same / Ignored; mảng ghép theo `id`/`uuid` nếu có), header, các giá trị bị lộ và vị trí, và Authorization / cookie session / token param của hai request **khác nhau hay giống nhau**, để bắt trường hợp actor vẫn mang session của actor khác (dương tính giả).
 - **Ignore rules…** (theo project): các field hay thay đổi có sẵn (`*At`, timestamp, requestId/traceId/nonce, csrf, iat/exp/jti; Date, ETag, Set-Cookie, X-Request-Id, Content-Length) và rule của bạn (JSON key, JSON path, header, regex body), kèm số lần khớp. Field bị bỏ qua vẫn hiện (gạch ngang), chỉ không tính khi xếp nhóm.
 - Chuột phải ô: so với actor khác, gửi response của mọi actor ở step đó sang Burp Comparer, bỏ qua một JSON path, promote.

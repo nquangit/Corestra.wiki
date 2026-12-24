@@ -101,9 +101,9 @@ The **Console** tab probes whenever you want, without sending a Repeater request
 
 - **Context** picks whose request context the probe uses (the last live request by default); **Run on manual sends** also runs the watch around Manual Testing sends (results show the source `Manual · <actor>`; **Probe as** picks whose headers the probe inherits).
 - **Snapshot baseline** records the current values; **Check now** (`F5`, customizable) probes again; **Poll** repeats every 5 s, 30 s or 1 min (Off stops).
-- The **Timeline** shows every capture (baseline, changed, same, failed). Compare **vs baseline**, **vs previous** or **pick 2** (click a point, Ctrl+click the second).
+- The **Timeline** shows every capture (baseline, changed, same, failed). Compare **vs baseline**, **vs previous** or **pick 2** (click a point, Ctrl+click the second). A point is red (failed) when any account could not be read.
 - **Observed keys** lists Baseline / Now / Δ / Expect / Result for your observations (**Changed** or **All** rows).
-- **Probe response diff** (JSON or Raw) lists every path that changed between the two captures; select a row and click **Watch this JSON path** to add it as an observation, or **Send both to Comparer**.
+- **Probe response diff** (JSON or Raw) lists every path that changed between the two captures (with several accounts, pick whose response; accounts that changed are marked); select a row and click **Watch this JSON path** to add it as an observation, or **Send both to Comparer**.
 
 Console checks send only the probe, never the watched request.
 
@@ -219,7 +219,7 @@ A placeholder that is not a request variable of this watch only gives a save war
 
 The view has two modes at the top: **Board** (default once a watch exists) and **Configure** (one tab per watch over the editor; `+` new, double-click rename, drag to reorder, right-click Duplicate / Delete). With no watch it shows **+ New watch**.
 
-**Board.** One row per enabled watch. The left cell shows status, last run time and the triggering request (`POST /api/transfer (alice)`), **▶** Check now and **⟳** auto refresh (Off / 5 s / 30 s / 1 min, off by default, one watch at a time). Then one tile per observation, one line per account: the value after the last request and that request's own change (`▲ +3` / `▼ -50` / `=`), `➜` marking the sender, a sparkline per account, a green/red edge from the expectations and a short flash on change. A later poll that reads a different value adds `now X`. Above the tiles, chips show that request's parameters (request variables first, then query/body parameters; cookies left out).
+**Board.** One row per enabled watch. The left cell shows status, last run time and the triggering request (`POST /api/transfer (alice)`), **▶** Check now and **⟳** auto refresh (Off / 5 s / 30 s / 1 min, off by default, one watch at a time). Then one tile per observation, one line per account: the value after the last request and that request's own change (`▲ +3` / `▼ -50` / `=`), `➜` marking the sender, a sparkline per account, a green/red edge from the expectations and a short flash on change. A later poll that reads a different value adds `now X`; a value that could not be read says `not read`, never `0`. Above the tiles, chips show that request's parameters (request variables first, then query/body parameters; cookies left out).
 
 **Several accounts.** General › **Accounts** ticks up to 8 Auth Profiles. Each run probes once per account, in turn, with the session of the account's linked Session profile (enable it in Session Handler), like a fixed Manual Testing lane. The sender is recognised from `X-Corestra-User` or the session the Session Handler applied. Expectations get **Applies to**: All accounts / Triggering account / Other accounts.
 

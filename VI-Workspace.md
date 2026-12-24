@@ -47,10 +47,11 @@ mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ 
 - View có nút **Save** riêng (Global Retry, Settings của Shadow, trang sửa rule của Flow settings) hiện pill **Not saved** khi còn thay đổi chưa lưu; khi đó Esc hay bấm ra ngoài chỉ ẩn view (cất tạm, giữ phần đang sửa) và **Ctrl+S** để lưu.
 - Bản ghi chưa hợp lệ (ví dụ Flow Contract còn lỗi) sẽ hỏi **Discard and close** hoặc
   **Keep editing**.
+- Các form không phải bản ghi (finding draft, **Generate Matrix**, **Run race**, import template) cũng được cất tạm cùng phần đã gõ khi bấm ra ngoài; mở form khác cùng loại thì hỏi trước (v0.56.0).
 - Menu bên trái là các mục; huy hiệu cạnh mục cho biết số lỗi/số rule.
 - Chuyển sang tab gốc khác thì drawer tạm ẩn, quay lại vẫn còn. Trang drawer đang ẩn lúc đổi theme Burp sẽ được vẽ lại theo theme mới khi mở.
 - Mỗi lúc chỉ một drawer trên màn hình. Drawer được cất tạm (ví dụ **⚙ Flow settings** còn sửa dở) hiện thành một icon tạm trên
-  thanh icon bên phải, dưới các view (nhóm **Waiting**); bấm icon đó, `Ctrl+Alt+B`, hoặc mở lại đúng bản ghi đó (ví dụ bấm lại
+  thanh icon bên phải, dưới các view (nhóm **Waiting**); bấm icon đó, `Ctrl+Alt+B` (drawer đang chờ hiện lại trước), hoặc mở lại đúng bản ghi đó (ví dụ bấm lại
   **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi bản ghi chỉ có một drawer.
 
 ## Cột trái và tab chi tiết (Flowise, Manual Testing)

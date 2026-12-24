@@ -101,7 +101,7 @@ Tab **Console** cho probe bất cứ lúc nào, không cần gửi request Repea
 
 - **Context** chọn ngữ cảnh request mà probe dùng (mặc định request sống gần nhất); **Run on manual sends** chạy watch quanh các lần gửi của Manual Testing (kết quả có nguồn `Manual · <actor>`; **Probe as** chọn header mà probe kế thừa).
 - **Snapshot baseline** lưu giá trị hiện tại; **Check now** (`F5`, đổi được) probe lại; **Poll** lặp mỗi 5 s, 30 s hoặc 1 min (Off để dừng).
-- **Timeline** hiện mọi lần capture (baseline, changed, same, failed). So sánh **vs baseline**, **vs previous** hoặc **pick 2** (bấm một điểm, Ctrl+click điểm thứ hai).
+- **Timeline** hiện mọi lần capture (baseline, changed, same, failed). So sánh **vs baseline**, **vs previous** hoặc **pick 2** (bấm một điểm, Ctrl+click điểm thứ hai). Điểm màu đỏ (failed) khi có bất kỳ account nào không đọc được.
 - **Observed keys** liệt kê Baseline / Now / Δ / Expect / Result của các observation (lọc **Changed** hoặc **All**).
 - **Probe response diff** (JSON hoặc Raw) liệt kê mọi path đổi giữa hai lần capture; chọn dòng rồi bấm **Watch this JSON path** để thêm thành observation, hoặc **Send both to Comparer**.
 
@@ -219,7 +219,7 @@ Placeholder không phải request variable của watch này chỉ cho cảnh bá
 
 Phía trên view có hai chế độ: **Board** (mặc định khi đã có watch) và **Configure** (mỗi watch một tab trên trình sửa; `+` tạo mới, double-click đổi tên, kéo để đổi thứ tự, chuột phải Duplicate / Delete). Chưa có watch: nút **+ New watch**.
 
-**Board.** Mỗi watch đang bật là một dòng. Ô trái: trạng thái, giờ chạy gần nhất, request kích hoạt (`POST /api/transfer (alice)`), **▶** Check now và **⟳** tự probe (Off / 5 s / 30 s / 1 min, mặc định Off, mỗi lúc một watch). Tiếp theo là một ô cho mỗi observation, mỗi account một dòng: giá trị sau request gần nhất và thay đổi before→after của chính request đó (`▲ +3` / `▼ -50` / `=`), `➜` = người gửi, sparkline theo từng account, viền xanh/đỏ theo expectation, nháy nhẹ khi đổi. Lần poll sau đọc ra giá trị khác thì thêm `now X`. Phía trên các ô là chip tham số của request (request variables trước, rồi tham số query/body; bỏ cookie).
+**Board.** Mỗi watch đang bật là một dòng. Ô trái: trạng thái, giờ chạy gần nhất, request kích hoạt (`POST /api/transfer (alice)`), **▶** Check now và **⟳** tự probe (Off / 5 s / 30 s / 1 min, mặc định Off, mỗi lúc một watch). Tiếp theo là một ô cho mỗi observation, mỗi account một dòng: giá trị sau request gần nhất và thay đổi before→after của chính request đó (`▲ +3` / `▼ -50` / `=`), `➜` = người gửi, sparkline theo từng account, viền xanh/đỏ theo expectation, nháy nhẹ khi đổi. Lần poll sau đọc ra giá trị khác thì thêm `now X`; giá trị không đọc được ghi `not read`, không bao giờ ghi `0`. Phía trên các ô là chip tham số của request (request variables trước, rồi tham số query/body; bỏ cookie).
 
 **Nhiều account.** General › **Accounts**: tick tối đa 8 Auth Profile. Mỗi lần chạy probe lần lượt từng account bằng session của Session profile liên kết (bật nó trong Session Handler), giống lane FIXED của Manual Testing. Người gửi được nhận ra qua `X-Corestra-User` hoặc session Session Handler đã áp. Expectation có **Applies to**: All accounts / Triggering account / Other accounts.
 

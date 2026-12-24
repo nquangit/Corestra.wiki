@@ -64,7 +64,7 @@ Both actions keep `{{placeholders}}` (also unquoted ones such as `{"id": {{data.
 3. For each actor the upgrade request is prepared like a [Shadow](Shadow-Replay) replay: login if needed, captured identity removed, the actor's auth added, `X-Corestra-User` removed. Burp opens one socket with that whole request, headers and cookies included.
 4. Type a message and click **Send to all**: it goes as one text message to every open socket.
 5. One column per actor lists what was sent (`→`) and received (`←`) with the time; binary frames show as hex. A socket that did not open shows why (login failed, `Burp could not open the WebSocket: connection failed (server answered 403 Forbidden)`, …); the column title's tooltip shows the request sent.
-6. **Reconnect** closes and reopens; **Close sockets**, or closing the drawer, closes them all.
+6. **Reconnect** closes and reopens; the log goes on below a `reconnected` line. A click outside while sockets are open only sets the drawer aside; **Close sockets** or **Close** ends them all.
 
 Example: open a chat socket as Alice and Bob, send `{"type":"whoami"}` and compare the two columns; Logger shows two upgrade requests with different auth.
 

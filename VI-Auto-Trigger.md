@@ -112,6 +112,8 @@ Khi request Repeater mang `X-User: user-x`, Session Handler chọn Session Profi
 
 Request không có Session Profile? Đặt **Session from** thành **Own cookies/headers · (tên Auth Provider)**: các injection rule Header, Cookie và Query đang bật của provider cho biết session nằm ở đâu trong request thật. Giá trị được đọc trước step đầu tiên rồi áp cho mọi step; placeholder như `Bearer {{auth.accessToken}}` cũng thành biến cho flow. Trường nào thiếu hoặc sai dạng thì request bị dừng và Log ghi đủ tên. Rule Body, Path, AWS SigV4 và TOTP không đọc ngược được nên cũng làm request dừng.
 
+**Khi không ràng buộc** (v0.56.0): nếu một inject rule của step sẽ thay trường mà session của request đã đặt (ví dụ `Authorization` của một login khác), request bị dừng kèm lý do thay vì gửi đi dưới tên user khác. Bật ràng buộc để cả flow chạy bằng user đó, hoặc bật **Let this step's rules replace that session** khi bạn cố ý dùng đăng nhập khác (Log sẽ ghi tên các trường bị thay). Trigger đã chọn Auth Profile cụ thể không bị kiểm tra này, và các token chỉ dùng cho một request (CSRF, nonce) không tính.
+
 Hành vi:
 
 - Inject rule thông thường chạy trước; injection của session được ràng buộc áp sau cùng, nên token cũ trong template không thể thắng. Session injection lọc theo tool gốc (ví dụ REPEATER).
