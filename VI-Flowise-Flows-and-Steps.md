@@ -17,7 +17,7 @@ Mở **Corestra > Flowise**.
 | --- | --- |
 | Tab flow (phía trên) | Mỗi flow một tab, có thể xếp vào [nhóm flow](#nhóm-flow-trên-dải-tab) có màu. **+** (tooltip "Add new flow") tạo flow; chuột phải tab để mở menu flow. |
 | Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
-| Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó mỗi step một dòng theo thứ tự chạy: checkbox bật/tắt, số thứ tự, method, tên, status code và thời gian của lần chạy gần nhất, badge. |
+| Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó là các step dạng timeline theo thứ tự chạy: số thứ tự trong vòng tròn, công tắc bật/tắt, tên, status code và thời gian của lần chạy gần nhất, method, endpoint, badge. |
 | Cột trái, phía dưới | Tab **Rules** của step đang chọn (xem [Chi tiết của step](#chi-tiết-của-step)). ⧉ đưa nó ra cửa sổ riêng. |
 | Thanh icon (mép phải) | **Target**, **If/Then** và **Trigger** của step đang chọn, mỗi view có badge số (xem [Chi tiết của step](#chi-tiết-của-step)). |
 | Bên phải, hết chiều cao | **Editor** hiện request và response của step đang chọn: mặc định là **Template** / **Saved** đã lưu, hoặc **Last sent** / **Last run** lấy từ Flow Log (xem [Last sent và Last run](#xem-request-gửi-gần-nhất-và-response-lần-chạy-gần-nhất)); **Editor \| ◉ Highlight** cho thấy rule đọc/ghi ở đâu (xem [Highlight view](#highlight-view)). **Flow Log** hiện mọi request/response thực tế đã gửi/nhận. |
@@ -66,15 +66,17 @@ Capture từ hai request trở lên cùng lúc thì Corestra còn tự correlate
 | Cách gửi | Chuột phải > **Send via** (xem bên dưới). |
 | Access Testing | Chuột phải > **Convert Step to Access Template**, **Add Step as Matrix Target**, **Suggest Setup from This Step**. Xem [Tổng quan Access Testing](VI-Access-Testing-Overview). |
 
-Dòng step (một dòng):
+Dòng step (hai dòng chữ):
 
 | Phần | Ý nghĩa |
 | --- | --- |
-| Số, method, tên | Vị trí, method của request và tên step. Hover để xem endpoint, số rule và ghi chú của step; chuột phải > **Clear note** xoá ghi chú. |
+| Số trong vòng tròn | Vị trí của step, nối bằng một đường theo thứ tự chạy và tô màu theo lần chạy gần nhất: xanh 2xx, vàng 3xx hoặc đang chạy, đỏ 4xx/5xx hoặc lỗi, không màu khi chưa chạy. |
+| Tên, method, endpoint | Tên step ở trên, method và endpoint ở dưới. Hover để xem số rule và ghi chú của step; chuột phải > **Clear note** xoá ghi chú. |
 | Trạng thái (bên phải) | Status code và thời gian của lần chạy gần nhất trong phiên; cập nhật trực tiếp khi đang chạy (đang chạy / xong / lỗi). |
 | **E**n / **I**n | Số extract rule và inject rule. |
 | **⑂ If** | Step có rule If/Then; bấm để mở view **If/Then**. |
 | **⚡** | Step đang bật Auto Trigger. |
+| **×** | Xoá step (có hỏi lại). Hiện ở dòng đang rê chuột và dòng đang chọn. |
 
 ## Quản lý flow## Quản lý flow
 

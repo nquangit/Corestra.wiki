@@ -17,7 +17,7 @@ Open **Corestra > Flowise**.
 | --- | --- |
 | Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
 | Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
-| Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then one line per step in execution order: enable checkbox, position, method, name, status code and time of the last run, badges. |
+| Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then the steps as a timeline in execution order: numbered disc, enable switch, name, status code and time of the last run, method, endpoint, badges. |
 | Left column, bottom | The **Rules** tab of the selected step (see [Step details](#step-details)). ⧉ pops it out to its own window. |
 | Icon rail (far right) | **Target**, **If/Then** and **Trigger** of the selected step, each with a number badge (see [Step details](#step-details)). |
 | Right, full height | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Editor \| ◉ Highlight** shows where rules read and write (see [Highlight view](#highlight-view)). **Flow Log** shows everything that was actually sent and received. |
@@ -66,15 +66,17 @@ Capturing two or more requests in one go also correlates them: Corestra looks fo
 | Send mode | Right-click > **Send via** (see below). |
 | Access Testing | Right-click > **Convert Step to Access Template**, **Add Step as Matrix Target**, **Suggest Setup from This Step**. See [Access Testing Overview](Access-Testing-Overview). |
 
-Step row (one line):
+Step row (two lines):
 
 | Part | Meaning |
 | --- | --- |
-| Number, method, name | Position, request method and step name. Hover for the endpoint, rule counts and the step's note; right-click > **Clear note** removes a note. |
+| Numbered disc | Position, joined by a line in run order and coloured by the last run: green 2xx, amber 3xx or running, red 4xx/5xx or failed, plain before any run. |
+| Name, method, endpoint | Step name over the request method and endpoint. Hover for the rule counts and the step's note; right-click > **Clear note** removes a note. |
 | Status (right) | Status code and time of the last run in this session; updated live while a run is going (running / done / failed). |
 | **E**n / **I**n | Number of extract and inject rules. |
 | **⑂ If** | The step has If/Then rules; click it to open the **If/Then** view. |
 | **⚡** | Auto Trigger is enabled on this step. |
+| **×** | Removes the step (asks first). Shown on the row under the pointer and on the selected one. |
 
 ## Manage flows## Manage flows
 

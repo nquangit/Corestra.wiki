@@ -173,6 +173,7 @@ When a request waits for a fresh TOTP code, the status bar counts down the secon
 | Green, **Done** | Step executed. The HTTP status is shown next to the name (`200`, `302`, `403`; `—` if no response). |
 | Red, **Failed** | Execution error, e.g. missing variable or send failure. Full error in the tooltip and **Flow Log**. |
 | Gray, **Not run** | Not reached in this run. |
+| Numbered disc | Position in the run order; coloured by the HTTP status: green 2xx, amber 3xx or running, red 4xx/5xx or failed. |
 | Gray, **Skipped / Stopped** | Disabled or outside the chosen range, or stopped. |
 
 The header shows done / total for the run. **Done** means the step ran, not that the test passed or the session was valid: a `302` or `4xx` still needs your review. Progress is kept per manual flow in memory, cleared by **Reset runtime**, and the running row scrolls into view without changing the selected request or your unsaved edits. When the project's request throttle holds sends back, the status line shows **throttled: N waiting** (see [Request throttle](Access-Testing-Matrix-and-Results#run-a-plan)).

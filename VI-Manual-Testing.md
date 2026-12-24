@@ -173,6 +173,7 @@ Khi một request đang chờ mã TOTP mới, status bar đếm ngược số gi
 | Xanh lá, **Done** | Step đã chạy xong. HTTP status hiện cạnh tên (`200`, `302`, `403`; `—` nếu không có response). |
 | Đỏ, **Failed** | Lỗi thực thi, ví dụ thiếu biến hoặc gửi thất bại. Lỗi đầy đủ ở tooltip và **Flow Log**. |
 | Xám, **Not run** | Chưa tới lượt trong lần chạy này. |
+| Số trong vòng tròn | Vị trí theo thứ tự chạy; màu theo HTTP status: xanh 2xx, vàng 3xx hoặc đang chạy, đỏ 4xx/5xx hoặc lỗi. |
 | Xám, **Skipped / Stopped** | Đang tắt hoặc nằm ngoài đoạn được chọn, hoặc bị dừng. |
 
 Phần đầu danh sách hiện số done / tổng của lượt chạy. **Done** nghĩa là step đã chạy, không có nghĩa test đạt hay session hợp lệ: `302` hay `4xx` vẫn cần bạn xem lại. Tiến trình được giữ theo từng manual flow trong RAM, bị xoá bởi **Reset runtime**, và dòng đang chạy được cuộn vào tầm nhìn mà không đổi request đang chọn hay nội dung chưa lưu. Khi request throttle của project giữ request lại, dòng trạng thái hiện **throttled: N waiting** (xem [Request throttle](VI-Access-Testing-Matrix-and-Results#chạy-plan)).
