@@ -207,12 +207,26 @@ Cơ chế bảo vệ:
 - Mỗi session bị mất chỉ xác thực lại một lần; các response khác của nó đang bay được gửi lại bằng session mới mà không login thêm.
 - Login tự động thất bại (login khi cần, login lại từ live traffic, theo lịch) thì các lần sau chờ 30 giây, rồi 1, 2, 4, tối đa 5 phút, để Intruder hay Scanner không bắn dồn vào endpoint login hoặc khóa tài khoản. Login lại "vô ích" cũng tính là thất bại: request gửi lại vẫn khớp failure rule (ví dụ rule khớp một 403 vốn là từ chối bình thường), hoặc quá 5 lần login lại trong một phút.
 - Sau 5 lần thất bại liên tiếp, profile **tạm dừng** (paused): không login tự động nữa cho tới khi bạn bấm **Retry now** trong [view Sessions](#thao-tác-nhanh-view-sessions-trên-rail). Login thủ công thành công, **Clear state**, **Expire now**, sửa state hay lưu profile cũng xoá backoff. Backoff và tạm dừng chỉ ở runtime.
-- Live extract cập nhật giá trị nhưng không kéo dài thời hạn: login khi cần vẫn chạy khi TTL của lần login hết.
+- Token xoay vòng và thời hạn: xem [Token xoay vòng trong một session](#token-xoay-vòng-trong-một-session).
+- Request gửi lại được dựng từ request gốc: `{{auth.*}}` render lại bằng session mới và rule Append chỉ thêm một lần. Phần mà handler khác đã đổi (Auto Trigger, extension khác) được giữ nguyên. Session mới chưa sẵn sàng thì không gửi lại, trừ khi chính sách là **Send anyway**.
 - Trang lỗi không bao giờ được dùng làm nguồn cho extraction rule.
 - Lần gửi lại đi thẳng (không qua Proxy Pipeline) và là traffic của Corestra, nên Session Handler và Auto Trigger không xử lý lại. History hiển thị request gốc; công cụ nhận response của lần gửi lại.
 - Mọi bước ghi vào tab [Log](VI-Log) của Corestra (area **Session**) dưới trace `L-<message id>` của request sống: Failure rule khớp, lần login lại và auth flow của nó, request có được gửi lại không và vì sao. Lane Manual Testing bị hỏng vì lần login lại đó sẽ ghi nó là nguyên nhân.
 
 Global Retry chạy trước Session Handler, nên response báo mất session sau khi retry vẫn kích hoạt login lại. Xem [Global Retry](VI-Global-Retry).
+
+## Token xoay vòng trong một session
+
+Áp dụng cho profile linked có provider dùng rule **Live extract** (v0.56.1):
+
+- Response mang **session token mới** (giá trị mà login hoặc refresh flow cũng extract và một injection rule đang dùng) làm **State TTL** của provider tính lại từ lúc đó, không vượt quá `exp` của JWT. Giá trị khác, ví dụ CSRF token, chỉ được cập nhật chứ không kéo dài hạn. TTL `0` vẫn nghĩa là auth cho mọi target.
+- Việc này tự động, không có công tắc. App có hạn tuyệt đối (ví dụ 8 giờ dù vẫn đang dùng) cần **Failure** rule để Corestra biết session đã mất.
+- **Login lại** xoá các giá trị Live extract mà login flow không trả về, nên CSRF token cũ không đi cùng session mới. Trong lúc chưa response nào mang giá trị mới, request được gửi **không có field đó**; đây không tính là "chưa sẵn sàng". Giá trị mà login phải trả về mà thiếu thì vẫn chặn.
+- Trong login hoặc refresh flow, extractor hỏng làm flow dừng thay vì dùng giá trị cũ.
+- Token xoay trong lúc Manual chạy với session đã ghim, hoặc giữa các step của Auto Trigger, không còn làm dừng lượt chạy: step kế tiếp dùng token mới. Login lại hoặc sửa state bằng tay vẫn làm dừng.
+- Cookie extract từ response lấy `Set-Cookie` **cuối cùng** của tên đó như trình duyệt; cookie bị xoá là không có giá trị.
+
+Profile standalone thì khác: live extract không bao giờ kéo dài hạn.
 
 ## Khi session chưa sẵn sàng (fail closed)
 
@@ -232,7 +246,7 @@ Một profile có login được coi là **chưa sẵn sàng** khi login khi c�
 
 **Strip captured identity** (Auth Provider → **Live traffic**, mặc định tắt): trước khi inject session của user liên kết, gỡ cookie, header và query parameter của identity lúc capture: các tên mà rule của provider đặt và các tên session thông dụng như `PHPSESSID`, `token`, `Authorization`. Nhờ vậy request capture bằng Alice mà gửi dưới tên Bob không còn mang cookie của Alice.
 
-Rule của provider inject vào Body JSON, Body form hay Path chỉ chạy trong Access Testing; Session Handler ghi một WARN cho mỗi rule như vậy.
+Rule của provider inject vào Body JSON, Body form hay Path (dữ liệu cũ) không có tác dụng ở đâu cả, kể cả Access Testing; Session Handler ghi một WARN cho mỗi rule như vậy. Viết `{{auth.…}}` ngay trong request thay cho nó.
 
 ## Trong lúc làm mới session
 

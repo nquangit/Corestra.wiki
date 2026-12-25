@@ -119,7 +119,7 @@ How it behaves:
 - Ordinary inject rules run first; the bound session's injection is applied last, so stale tokens in templates cannot win. Session injection uses the original tool (for example REPEATER) for its tool filter.
 - Only the triggering request's origin plus the extra origins may receive the session; other destinations stop the run.
 - Session rules must be `OVERWRITE` with a resolvable, non-empty value, and must use Header, Cookie, Query Parameter, Form Field, JSON Path or Raw Body Replace targets. Regex replacement and Raw Body Append rules are refused for binding.
-- Before each request Corestra checks that the profile is still enabled and unexpired and unchanged. A login or refresh during the run invalidates it and the run stops; a keep-alive that only extends TTL does not.
+- Before each request Corestra checks that the profile is still enabled, unexpired and on the same login. A login or refresh during the run invalidates it and the run stops; a token rolled by a response within that login (provider **Live extract**) or a keep-alive that only extends TTL does not.
 - Failures stop the run (even with retry actions) and are logged as `Trigger stopped` / `Auto-trigger stopped` with `[SESSION_BINDING_ABORTED]`.
 - The binding injects authentication only. Variables such as `auth.*`, `credentials.*` or `data.*` used by inject rules still need a profile input or an extractor.
 

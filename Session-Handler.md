@@ -207,12 +207,26 @@ Safeguards:
 - Only one re-authentication per lost session; other in-flight responses from it are resent with the new session without another login.
 - After a failed automatic login (login on demand, live re-login, scheduled), further attempts wait 30 s, then 1, 2, 4 and at most 5 minutes, so Intruder or Scanner cannot hammer the login endpoint or lock the account. A useless re-login counts as a failure too: the resent request still matches a failure rule (for example a rule matching an ordinary 403), or more than 5 re-logins happen within a minute.
 - After 5 failures in a row the profile is **paused**: no automatic login until you press **Retry now** in the [Sessions view](#quick-actions-the-sessions-view). A manual login that works, **Clear state**, **Expire now**, a state edit or saving the profile also clears the back-off. Back-off and pause are runtime only.
-- Live extraction updates values but not the expiry: login on demand still runs when the login's TTL ends.
+- Rolling tokens and the expiry: see [Tokens that roll during a session](#tokens-that-roll-during-a-session).
+- The resent request is built from the original one: `{{auth.*}}` is rendered again with the new session and an Append rule is applied once. Parts another handler changed (Auto Trigger, another extension) are kept. Nothing is resent when the new session is not ready, unless the policy is **Send anyway**.
 - A failure page is never used as a source for extraction rules.
 - The resend goes directly (not through Proxy Pipeline) and is Corestra traffic, so Session Handler and Auto Trigger do not process it again. History shows the original request; the tool gets the resent response.
 - Every step goes to the Corestra [Log](Log) tab (area **Session**) under the live request's trace `L-<message id>`: the matched Failure rule, the re-login and its auth flow, and whether the request was resent or why not. A Manual Testing lane broken by that re-login names it as the cause.
 
 Global Retry runs before the Session Handler, so a session-lost response after retries still triggers re-login. See [Global Retry](Global-Retry).
+
+## Tokens that roll during a session
+
+For linked profiles whose provider has **Live extract** rules (v0.56.1):
+
+- A response that brings a **new session token** (a value the login or refresh flow also extracts and an injection rule uses) restarts the provider's **State TTL** from that moment, never past the JWT `exp`. Other values, such as a CSRF token, are updated without extending anything. TTL `0` still means "authenticate every target".
+- This is automatic and has no switch. An app with an absolute limit (for example 8 hours even while active) needs a **Failure** rule so that Corestra notices the lost session.
+- A **new login** drops live-extracted values the login flow does not return, so an old CSRF token never leaves with a new session. Until a response brings a new one, requests are sent **without that field**; this does not count as "not ready". A value the login should return still blocks when it is missing.
+- In a login or refresh flow, an extractor that fails stops the flow instead of using the old value.
+- A token that rolls during a Manual run with a pinned session, or between Auto Trigger steps, no longer stops the run: the next step uses the new token. A re-login or a hand-edited state still stops it.
+- Cookies extracted from a response use the **last** `Set-Cookie` of that name, as browsers do; a deleted cookie is no value.
+
+Standalone profiles are different: live extraction never extends their expiry.
 
 ## When the session is not ready (fail closed)
 
@@ -232,7 +246,7 @@ A profile that can log in is **not ready** when its login on demand failed, logi
 
 **Strip captured identity** (Auth Provider → **Live traffic**, off by default): before a linked user's session is injected, the cookies, headers and query parameters the request was captured with are removed: the names the provider's rules set plus usual session names such as `PHPSESSID`, `token`, `Authorization`. A request captured as Alice and sent as Bob then no longer carries Alice's cookies.
 
-Provider rules that inject into Body JSON, Body form or Path work in Access Testing only; the Session Handler logs one WARN per such rule.
+Provider rules that inject into Body JSON, Body form or Path (old documents) have no effect anywhere, Access Testing included; the Session Handler logs one WARN per such rule. Write `{{auth.…}}` in the request instead.
 
 ## During renewal
 

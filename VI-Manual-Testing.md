@@ -200,7 +200,7 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 - **Rule tool** (mặc định `REPEATER`): loại tool mà filter của rule Session Handler nhìn thấy cho các lần gửi manual. Nó không gửi gì sang tab Repeater. Chọn `PROXY`, `SCANNER` hoặc `INTRUDER` để khớp filter khác.
 - Đổi session của actor hoặc **Rule tool** sẽ xoá runtime để bạn không gửi giá trị của actor này bằng session của actor khác. Muốn làm vậy có chủ ý (test IDOR), tick **Keep variables when changing session** trước. Session binding vẫn bị xoá.
 - Các chế độ ghim (**ask once**, tên profile) cần injection rule kiểu ghi đè và áp dụng lặp lại an toàn: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex và Raw Body Append không dùng được cho session injection khi ghim.
-- Runtime đã ghim sẽ dừng khi session hết hạn, profile/actor/provider bị tắt, login/refresh đổi session, hoặc token/cookie thay đổi. **Reset runtime** rồi chạy lại các step lấy dữ liệu theo session. Keep-alive chỉ kéo dài TTL thì không làm dừng.
+- Runtime đã ghim sẽ dừng khi session hết hạn, profile/actor/provider bị tắt, login/refresh thay session, hoặc state bị sửa bằng tay. Chạy lại vẫn giữ session cũ: dùng **Reset this actor** hoặc **Reset runtime**, rồi chạy lại các step lấy dữ liệu theo session. Token do response xoay trong cùng lần login (**Live extract** của provider) không làm dừng, keep-alive chỉ kéo dài TTL cũng vậy.
 - Response extraction của Session Handler có thể cập nhật state chung của profile như traffic thường. Biến của manual flow là riêng, không tự đồng bộ từ `auth.*`: hãy nạp Auth profile hoặc extract đúng key cần dùng.
 
 ## Nhiều actor (lanes)
@@ -299,7 +299,7 @@ Có trong cả Flowise và Manual Testing:
 4. Tick **Use** ở các field cần lấy, xem **Sample value**, đổi tên biến. **Select all** / **Clear selection** giúp chọn nhanh.
 5. **Apply selected** tạo các extract rule bình thường cho request đó.
 
-JSON lồng nhau dùng selector như `pointer:/data/items/0/id`. Nguồn đã có rule sẽ bị bỏ qua. Khi có nhiều header/cookie cùng tên, giá trị đầu tiên được hiển thị, đúng như lúc chạy. Phân tích giới hạn 500 gợi ý, 2.000 JSON node, độ sâu 32 và 1 Mi ký tự JSON. Chi tiết về selector: [Flowise Extract and Inject](VI-Flowise-Extract-and-Inject).
+JSON lồng nhau dùng selector như `pointer:/data/items/0/id`. Nguồn đã có rule sẽ bị bỏ qua. Khi có nhiều header cùng tên, giá trị đầu tiên được hiển thị; với cookie cùng tên là `Set-Cookie` cuối cùng chưa bị xoá, đúng như lúc chạy. Phân tích giới hạn 500 gợi ý, 2.000 JSON node, độ sâu 32 và 1 Mi ký tự JSON. Chi tiết về selector: [Flowise Extract and Inject](VI-Flowise-Extract-and-Inject).
 
 ## Response binary
 

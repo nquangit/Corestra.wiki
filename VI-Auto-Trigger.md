@@ -119,7 +119,7 @@ Hành vi:
 - Inject rule thông thường chạy trước; injection của session được ràng buộc áp sau cùng, nên token cũ trong template không thể thắng. Session injection lọc theo tool gốc (ví dụ REPEATER).
 - Chỉ origin của request kích hoạt và các origin bổ sung được nhận session; đích khác làm lượt chạy dừng.
 - Rule session phải là `OVERWRITE` với giá trị giải được và không rỗng, và phải dùng target Header, Cookie, Query Parameter, Form Field, JSON Path hoặc Raw Body Replace. Rule regex replacement và Raw Body Append bị từ chối khi ràng buộc.
-- Trước mỗi request, Corestra kiểm tra profile còn bật, chưa hết hạn và không đổi. Login hoặc refresh giữa lượt chạy làm ràng buộc hết hiệu lực và lượt chạy dừng; keep-alive chỉ kéo dài TTL thì không.
+- Trước mỗi request, Corestra kiểm tra profile còn bật, chưa hết hạn và vẫn cùng một lần login. Login hoặc refresh giữa lượt chạy làm ràng buộc hết hiệu lực và lượt chạy dừng; token do response xoay trong cùng lần login (**Live extract** của provider) hoặc keep-alive chỉ kéo dài TTL thì không.
 - Lỗi luôn dừng lượt chạy (kể cả có action retry) và được ghi là `Trigger stopped` / `Auto-trigger stopped` kèm `[SESSION_BINDING_ABORTED]`.
 - Ràng buộc chỉ inject phần xác thực. Biến như `auth.*`, `credentials.*`, `data.*` mà inject rule dùng vẫn cần input từ profile hoặc extractor.
 

@@ -122,7 +122,7 @@ Với ví dụ: một rule `HEADER / Authorization / Bearer {{auth.accessToken}}
 
 ### Live extract
 
-Dùng tab **Live extract** khi server xoay vòng cookie/token trong response bình thường. Mỗi dòng gồm **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** và **Save to auth.** (tên key). Rule chạy trên mọi response Session Handler xử lý cho user linked của provider này, sau Failure rule, và ghi giá trị khớp vào `auth.<key>` của đúng user đó, nên injection `{{auth.<key>}}` gửi giá trị mới ở request kế tiếp. Không khớp hoặc rỗng thì giữ giá trị cũ; response của request gửi trước lần login lại bị bỏ qua. Access Testing run không dùng Live extract. Chuột phải để **Add rule**, **Add header rule**, **Add JSON path rule**.
+Dùng tab **Live extract** khi server xoay vòng cookie/token trong response bình thường. Mỗi dòng gồm **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** và **Save to auth.** (tên key). Rule chạy trên mọi response Session Handler xử lý cho user linked của provider này, sau Failure rule, và ghi giá trị khớp vào `auth.<key>` của đúng user đó, nên injection `{{auth.<key>}}` gửi giá trị mới ở request kế tiếp. Không khớp hoặc rỗng thì giữ giá trị cũ; response của request gửi trước lần login lại bị bỏ qua. Token xoay ảnh hưởng TTL và lần login sau thế nào: [Token xoay vòng trong một session](VI-Session-Handler#token-xoay-vòng-trong-một-session). Access Testing run không dùng Live extract. Chuột phải để **Add rule**, **Add header rule**, **Add JSON path rule**.
 
 Injection rule của provider chỉ áp vào target và live traffic. Chúng **không** áp vào các step của chính login, refresh, validate hay keep-alive flow của provider; các step đó cần inject rule Flowise riêng.
 

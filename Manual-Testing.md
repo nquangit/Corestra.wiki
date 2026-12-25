@@ -200,7 +200,7 @@ template {{variables}} -> retained inject rules -> session injection -> send -> 
 - **Rule tool** (default `REPEATER`): the tool type Session Handler rule filters see for manual sends. It does not send anything to the Repeater tab. Choose `PROXY`, `SCANNER` or `INTRUDER` to match other filters.
 - Changing an actor's session or the **Rule tool** clears the runtime so you do not send one actor's values with another actor's session. To do that on purpose (IDOR testing), tick **Keep variables when changing session** first. The session binding is still cleared.
 - Pinned modes (**ask once**, a profile name) need injection rules that overwrite and can be reapplied safely: Header, Cookie, Query, Form, JSON, Raw Body Replace. Regex and Raw Body Append cannot be used for pinned session injection.
-- A pinned runtime stops when the session expires, the profile/actor/provider is disabled, login/refresh changes the session, or the token/cookie changes. **Reset runtime** and rerun the steps that fetch per-session data. Keep-alive that only extends the TTL does not stop it.
+- A pinned runtime stops when the session expires, the profile/actor/provider is disabled, a login/refresh replaces the session, or its state is edited by hand. Running again keeps the old session: use **Reset this actor** or **Reset runtime**, then rerun the steps that fetch per-session data. A token that a response rolls within the same login (provider **Live extract**) does not stop it, nor does a keep-alive that only extends the TTL.
 - Session Handler response extraction can update the profile's shared state like normal traffic. Manual flow variables are separate and are not synced from `auth.*` automatically: load the Auth profile or extract the key you need.
 
 ## Multiple actors (lanes)
@@ -299,7 +299,7 @@ Available in both Flowise and Manual Testing:
 4. Tick **Use** on the fields you want, check **Sample value**, rename the variable. **Select all** / **Clear selection** help.
 5. **Apply selected** creates normal extract rules for that request.
 
-Nested JSON uses selectors like `pointer:/data/items/0/id`. Sources that already have a rule are skipped. With several headers/cookies of the same name, the first value is shown, as at run time. Analysis is limited to 500 suggestions, 2,000 JSON nodes, depth 32 and 1 Mi characters of JSON. Details on selectors: [Flowise Extract and Inject](Flowise-Extract-and-Inject).
+Nested JSON uses selectors like `pointer:/data/items/0/id`. Sources that already have a rule are skipped. With several headers of the same name, the first value is shown; with several cookies, the last `Set-Cookie` that is not deleted, as at run time. Analysis is limited to 500 suggestions, 2,000 JSON nodes, depth 32 and 1 Mi characters of JSON. Details on selectors: [Flowise Extract and Inject](Flowise-Extract-and-Inject).
 
 ## Binary responses
 
