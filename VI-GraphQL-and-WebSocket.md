@@ -62,11 +62,29 @@ Cả hai thao tác giữ `{{placeholder}}` (kể cả placeholder không có ngo
 1. Chuột phải request upgrade WebSocket (Proxy HTTP history, Repeater…) hoặc một message trong **Proxy > WebSockets history** → **Corestra → Open this WebSocket as actors…**.
 2. Drawer mở ra (vẫn giữ khi đổi tab). Tick các actor (Auth Profile đang bật; profile Anonymous mặc định không tick) rồi nhấn **Connect**.
 3. Với mỗi actor, request upgrade được chuẩn bị như một lần gửi lại của [Shadow](VI-Shadow-Replay): login nếu cần, bỏ identity đã capture, thêm auth của actor, bỏ `X-Corestra-User`. Burp mở một socket bằng đúng request đó, gồm cả header và cookie.
-4. Gõ message rồi bấm **Send to all**: một text message tới mọi socket đang mở.
+4. Gõ message rồi bấm **Send to all**: một text message tới mọi socket đang mở. Placeholder nhận [giá trị riêng của từng actor](#giá-trị-riêng-của-từng-actor-trong-message).
 5. Mỗi actor một cột: `→` đã gửi, `←` đã nhận, kèm giờ; frame binary hiện dạng hex. Socket không mở được ghi lý do (login failed, `Burp could not open the WebSocket: connection failed (server answered 403 Forbidden)`…); tooltip ở tiêu đề cột hiện request đã gửi.
 6. **Reconnect** đóng rồi mở lại; log cũ được giữ và nối tiếp dưới dòng `reconnected`. Bấm ra ngoài khi socket còn mở chỉ cất tạm drawer; **Close sockets** hoặc nút **Close** mới đóng hết.
 
 Ví dụ: mở socket chat dưới tên Alice và Bob, gửi `{"type":"whoami"}` rồi so hai cột; Logger thấy hai request upgrade với auth khác nhau.
+
+### Giá trị riêng của từng actor trong message
+
+Nhiều app đăng nhập bằng message WebSocket đầu tiên. Nếu bạn dán token của một user, mọi socket đều thành user đó và kết quả so sánh sẽ sai. Hãy dùng placeholder:
+
+```json
+{"type":"auth","token":"{{auth.token}}"}
+```
+
+- **Dùng được**: `{{auth.*}}`, `{{credentials.*}}`, `{{totp:credentials.otp}}`, `{{runtime.*}}` và `{{profile.<tên>.<key>}}`, kèm pipe transform. `{{profile.…}}` đọc đúng profile được nêu tên nên mọi actor nhận cùng một giá trị. **Insert variable…** (hoặc Ctrl+Alt+V trong ô message) liệt kê các biến của những actor đang tick.
+- **Đã gửi gì**: ô message giữ nguyên placeholder, mỗi cột hiện đúng đoạn text đã gửi, và dòng dưới ô đếm số actor đã gửi và không gửi.
+- **Không gửi**: actor thiếu giá trị, giá trị rỗng, transform lỗi hoặc placeholder viết sai thì không được gửi message. Cột của actor ghi `not sent: …` kèm lý do; các actor khác vẫn được gửi. Anonymous không có `auth.*` hay `credentials.*`.
+- **Session**: giá trị được đọc lúc gửi, nên login mới được dùng ngay. Gửi message không tự login; login đã hết hạn vẫn được gửi, kèm ghi chú trong cột.
+- **Dấu ngoặc kép và xuống dòng** trong giá trị làm hỏng message JSON. Message vẫn được gửi, kèm ghi chú. Hãy viết `"{{credentials.name | jsonEscape}}"`.
+- **TOTP**: mã đã dùng sẽ đợi mã kế tiếp, thường tối đa 30 giây. Các actor dùng chung một secret đợi nối tiếp nhau: 3 actor thì tối đa 3 chu kỳ.
+- **Key** có dấu cách hoặc dấu tiếng Việt dùng được (`{{credentials.mật khẩu}}`). Key chứa `|`, `{` hoặc `}` thì không, nên không được liệt kê.
+- **Đoạn `{{…}}` khác**, ví dụ `{{7*7}}`, được gửi như bạn gõ. Đoạn bắt đầu bằng `{{auth.`, `{{credentials.`, `{{runtime.`, `{{profile.`, `{{data.`, `{{session.` hoặc `{{totp:` luôn được hiểu là placeholder, nên không gửi được `{{session.clear()}}` từ đây. `data.*` và `session.*` chỉ dùng được qua `{{profile.<tên>.…}}`.
+- Không có hỗ trợ riêng cho Socket.IO, SignalR hay STOMP: hãy gõ cả frame.
 
 ## Giới hạn và lưu ý
 

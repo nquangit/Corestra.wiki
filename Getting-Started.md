@@ -63,7 +63,7 @@ A 36 px icon rail at Corestra's right edge, on every tab, opens side views as dr
 | **Shadow** | Replay your live requests as other actors and compare the responses. | [Shadow Replay](Shadow-Replay) |
 | **Getting started** | Three short recipes that tick themselves as the project gets there; opens by itself on an empty project. | [Workspace](Workspace#getting-started) |
 
-Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Open this WebSocket as actors…** (on WebSocket upgrades and messages), and, in an editable request editor, **Add session selection header** and **Select session**.
+Corestra also adds a **Corestra** submenu to Burp's right-click menu on requests (under **Extensions** in recent Burp versions): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Take session for** (one request; see [Authentication](Authentication#take-a-session-from-a-browser-request)), **Open this WebSocket as actors…** (on WebSocket upgrades and messages), and, in an editable request editor, **Add session selection header** and **Select session**.
 
 ## Core concepts
 

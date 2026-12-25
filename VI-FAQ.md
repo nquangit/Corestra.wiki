@@ -49,7 +49,7 @@ bảng mặc định lấy `{{placeholder}}`, muốn giá trị thô thì dùng 
 
 - Flow, Auth/Session profile, state, cấu hình Access: trong **project Burp** (mất khi dùng temporary project).
 - Hotkey, kích thước dialog, các tuỳ chọn extension: preference của Burp (dùng chung mọi project).
-- Không lưu: Log (ring buffer trong RAM), session bind, kết quả compare đang cache.
+- Không lưu: Log (ring buffer trong RAM), session bind, CSRF token đã nhận, kết quả compare đang cache.
 - Dữ liệu lưu bị hỏng được chuyển sang vùng cách ly và ghi log, không bị ghi đè bằng mặc định.
 - Export project làm sạch secret; Import **Merge** chỉ gộp flow, manual draft và watch.
 
@@ -123,8 +123,10 @@ làm mới không thể ghi đè state mới. Request đã được chuẩn bị
 
 Thường do request mang cookie mới nhưng hidden field (page ID, processor ID, CSRF) của form mở **trước** khi
 login lại. Session Handler chỉ làm mới authentication, không dựng lại ngữ cảnh form. Cách xử lý: một setup step
-mở lại trang bằng session mới, extract hidden field, rồi inject vào action
+mở lại trang bằng session mới, extract hidden field (**Suggest** tạo sẵn rule), rồi inject vào action
 ([Session Handler](VI-Session-Handler#tình-huống-session-mới-nhưng-action-vẫn-trả-về-trang-login)).
+Nếu chỉ field CSRF bị cũ, bật [CSRF token](VI-Session-Handler#csrf-token) rồi mở lại trang; Corestra không bao giờ
+tự gọi trang.
 
 ### Một request live dùng session nào?
 
@@ -153,10 +155,19 @@ Autorize cố ý gửi session của người khác).
 Có. Request của Flowise đi qua Session Handler như traffic Proxy: nếu một Session Profile đang bật có scope khớp
 request, session của nó được inject; state cũ thì login theo yêu cầu trước. Thứ tự: template → target rule →
 inject rule của flow/step → session injection → gửi. Bộ lọc **Requests from** không áp dụng cho request của
-Corestra.
+Corestra. [CSRF token](VI-Session-Handler#csrf-token) không được điền cho Flowise: hãy extract và inject trong flow.
 
 Muốn flow **không** nhận session: tắt hoặc thu hẹp scope profile (ví dụ dựa vào `X-Corestra-User` thay vì Burp
 target scope), hoặc đảm bảo General không khớp.
+
+Step có header `X-Corestra-User` ghi tên user không có session dùng được sẽ làm flow dừng chứ không gửi
+([chi tiết](VI-Choosing-a-Session#header-đánh-dấu-x-corestra-user)). Muốn gửi nguyên trạng thì xoá header đó khỏi step.
+
+### Dùng session đã đăng nhập bằng trình duyệt (SSO, CAPTCHA, passkey) được không?
+
+Được. Chuột phải một request được gửi sau khi đăng nhập > **Corestra > Take session for** > chọn user
+([Lấy session từ một request của browser](VI-Authentication#lấy-session-từ-một-request-của-browser)). Không cần login
+flow.
 
 ### Step trong flow nhận 401 giữa chừng thì Corestra có login lại không?
 

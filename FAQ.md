@@ -49,7 +49,7 @@ exported files hold every value as it is, so protect them. Table copy gives the 
 
 - Flows, Auth/Session profiles, state, Access setup: in the **Burp project** (lost with a temporary project).
 - Hotkeys, dialog sizes, extension options: Burp preferences (shared by all projects).
-- Not stored: the Log (in-memory ring buffer), session binds, cached compare results.
+- Not stored: the Log (in-memory ring buffer), session binds, received CSRF tokens, cached compare results.
 - Unreadable saved data is quarantined and logged, never overwritten with defaults.
 - Project export strips secrets; Import **Merge** only merges flows, manual drafts and watches.
 
@@ -125,8 +125,11 @@ prepared with.
 
 Usually the request carries new cookies but hidden fields (page ID, processor ID, CSRF) from a form opened
 **before** the re-login. The Session Handler renews authentication, not the form context. Fix it with a setup
-step that reopens the page with the new session, extracts the hidden fields and injects them into the action
+step that reopens the page with the new session, extracts the hidden fields (**Suggest** writes the rules) and
+injects them into the action
 ([Session Handler](Session-Handler#case-new-session-but-the-action-still-returns-the-login-page)).
+If only the CSRF field is old, switch on [CSRF tokens](Session-Handler#csrf-tokens) and reopen the page; Corestra
+never requests the page itself.
 
 ### Which session does a live request get?
 
@@ -155,10 +158,20 @@ scope narrow (tools such as Autorize send another user's session on purpose).
 Yes. Flowise requests pass through the Session Handler like Proxy traffic: when an enabled Session Profile's
 scope matches the request, its session is injected, logging in on demand if the state is stale. Order: template
 → target rules → flow/step inject rules → session injection → send. The **Requests from** filter does not apply
-to Corestra's own requests.
+to Corestra's own requests. [CSRF tokens](Session-Handler#csrf-tokens) are not filled in for Flowise: extract and
+inject them in the flow.
 
 To keep a flow **without** a session: disable or narrow the profile's scope (for example scope on
 `X-Corestra-User` instead of Burp's target scope), and make sure General does not match.
+
+A step whose `X-Corestra-User` header names a user without a usable session stops the flow instead of being sent
+([details](Choosing-a-Session#the-x-corestra-user-marker-header)). Remove the header from the step to send it as it is.
+
+### Can I use a session I logged in to with the browser (SSO, CAPTCHA, passkey)?
+
+Yes. Right-click one request sent after the login > **Corestra > Take session for** > the user
+([Take a session from a browser request](Authentication#take-a-session-from-a-browser-request)). No login flow is
+needed.
 
 ### A step gets a 401 mid-flow. Does Corestra log in again?
 

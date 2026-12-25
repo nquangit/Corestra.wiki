@@ -58,6 +58,8 @@ HEADER / X-CSRF-Token  / {{auth.csrfToken}}          / OVERRIDE
 
 When the CSRF token is bound to the session cookie, extract both from the same login/refresh flow so you never pair values from two different sessions.
 
+This recipe fits one token per login, sent in a header. When the token sits in pages or form fields, or changes from page to page, use **Live traffic > CSRF tokens** of the provider instead of the `X-CSRF-Token` row: [CSRF tokens](Session-Handler#csrf-tokens). With both, the row wins. That feature covers live traffic and Manual Testing only, so Access Testing still needs the row.
+
 ## 4. Several cookies
 
 One row per cookie:
@@ -189,6 +191,12 @@ Authorization code + PKCE also asks for the **Authorization endpoint** and **Red
 
 `{{pkce.verifier}}` / `{{pkce.challenge}}` are explained in [Values and transforms](Flowise-Values-and-Transforms#signatures-and-pkce).
 
+## 15. Login with an HTML form or SSO
+
+**With a login flow.** Capture the whole chain (page with the form → POST login → redirects), select those requests and send them to Flowise at once. Corestra finds the hidden fields and redirect parameters and writes the rules; no regex to write. What it reads and which rules it makes: [HTML forms and redirects](Flowise-Extract-and-Inject#html-forms-and-redirects).
+
+**Without a login flow** (CAPTCHA, passkey, an SSO you cannot script): log in with the browser and use [Take session for](Authentication#take-a-session-from-a-browser-request).
+
 ## What is not supported
 
 | Case | Workaround |
@@ -196,7 +204,7 @@ Authorization code + PKCE also asks for the **Authorization endpoint** and **Red
 | Auth value in a JSON body, form field or URL path | Provider injection only does `HEADER`, `COOKIE`, `QUERY`. Old `BODY_JSON`, `BODY_FORM`, `PATH` rows only warn. Put `{{auth.key}}` in the Access Template, use a Flow Target with Flowise inject rules, or add a local Session Handler injection rule (it supports form, JSON path and body targets). |
 | Success/failure on a JSON field or custom logic | Use `JSON_PATH` with an operator (e.g. `$.authenticated EQUALS true`), `VARIABLE` on an extracted token, and AND groups to combine checks. See [Success and Failure rules](Authentication#success-and-failure-rules). |
 | Counter-based OTP (`otpauth://hotp`) | Not supported; enter the code interactively (see [Values and transforms](Flowise-Values-and-Transforms)). |
-| CAPTCHA on login | Not automated. Log in manually and type the resulting values into the profile (Manual provider, or Auth Variables with `MANUAL_ONLY`). |
+| CAPTCHA on login | Not automated. Log in with the browser, then [take the session from one of its requests](Authentication#take-a-session-from-a-browser-request). |
 
 ## Quick diagnosis
 

@@ -31,7 +31,7 @@ Scope, danh sách bỏ qua, Compare, Dedupe và Queue chờ bấm **Save** (ho�
 ## Mỗi lần gửi lại làm gì
 
 1. Login actor nếu state thiếu hoặc đã cũ (giống Access Testing). Login lỗi thì ô của actor là `!` kèm lý do.
-2. Bỏ identity đã capture: tên header, cookie, query mà provider đặt, các tên trong state của actor, và các tên phổ biến (`Authorization`, `X-Api-Key`, cookie session…). Bỏ luôn `X-Corestra-User` và `X-PwnFox-Color`.
+2. Bỏ identity đã capture: tên header, cookie, query mà provider đặt, các tên trong state của actor, và các tên phổ biến (`Authorization`, `X-Api-Key`, cookie session, [cookie đăng nhập của nền tảng](VI-Session-Handler#strip-captured-identity)…). Bỏ luôn `X-Corestra-User` và `X-PwnFox-Color`.
 3. Áp auth của actor: rule của provider, header/cookie thủ công, ký AWS SigV4 sau cùng. Anonymous chỉ bỏ, không thêm. Nếu body bị đổi (ví dụ bỏ field form `access_token`), `Content-Length` được tính lại.
 4. Gửi thẳng qua Burp (không qua Proxy Pipeline) dưới dạng traffic của Corestra: Session Handler, Auto Trigger, Watch và chính Shadow không xử lý lại. Logger ghi là traffic Extensions.
 
@@ -71,6 +71,7 @@ Alice duyệt `https://app.example.com/orders` trong trình duyệt của Burp. 
 - Request HTTP/2 được gửi lại với dòng request `HTTP/2` như Flowise; kiểm tra trong Logger nếu target chỉ nhận HTTP/2.
 - **Hộp thoại "Authentication required" của Burp**: request gửi lại nhận `401` kèm `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` (hay gặp với Anonymous) làm Burp hỏi platform credential, và lần gửi lại đứng chờ tới khi đóng hộp thoại (Shadow kẹt ở "running N"). Trước khi gửi lại dưới actor khác, bỏ tick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, hoặc chọn không hỏi lại cho host đó. Montoya không có cách tắt hộp thoại này theo từng request.
 - Mỗi lần gửi lại là một request thật. Gửi lại POST/PUT/PATCH/DELETE sẽ lặp side effect một lần cho mỗi actor.
+- CSRF token trong request gửi lại vẫn là của user gốc. Với POST/PUT/PATCH/DELETE, `403` hoặc `419` có thể do kiểm tra CSRF chứ không phải do phân quyền.
 
 ## Xem thêm
 

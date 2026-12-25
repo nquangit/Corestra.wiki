@@ -219,6 +219,24 @@ Missing values: in a normal **Run Flow** a rule whose variable is missing is ski
 
 Correlation looks at headers (including the `Bearer` prefix), cookies, query, form and JSON fields and path segments. Response sources win over request sources; a value first sent in an earlier request becomes a REQUEST-side extractor. Noise is ignored: Host, User-Agent, Content-Length, short values and values present in every request. Words without digits are only offered at low confidence and never auto-applied. New extractors are re-verified against the stored message before they are proposed.
 
+### HTML forms and redirects
+
+**Suggest**, **Analyze & apply rules…** and multi-request capture also read the pages a classic or SSO login goes through. Capture the whole chain (page with the form → POST → redirects) and send the requests to Flowise at once, or press **Suggest** on the step that needs the value.
+
+| Source in an earlier response | Examples | Rule made |
+| --- | --- | --- |
+| `<input name value>`, `<meta name content>` | `csrf_token`, `__VIEWSTATE`, `__EVENTVALIDATION`, `SAMLResponse`, meta `csrf-token` | `REGEX` on the body, group 2, transform `htmlDecode` |
+| Parameters in a form's `action` URL | Keycloak `session_code`, `execution`, `tab_id` | `REGEX` on the body, transform `urldecode` |
+| Query or fragment parameters of the `Location` header | OAuth `code`, `state`; `SAMLRequest`, `RelayState` | `REGEX` on the headers, transform `urldecode` |
+| URL-encoded cookie that a later header sends decoded | Laravel `XSRF-TOKEN=abc%3D` → `X-XSRF-TOKEN: abc=` | `COOKIE`, transform `urldecode`, variable `XSRF-TOKEN_decoded` |
+
+- Only values that a later request really sends are proposed. Nothing is sent to find them. The results are ordinary rules you can edit; attribute order and quote style do not matter.
+- **Two forms with the same field name** and different values: the rule is tied to its form by the first of `action` path, `id` and `name` that the other form lacks. If there is none, nothing is proposed. A page captured with one such form gives a rule that is not tied to it; check the rule if other forms can appear later.
+- **ASP.NET postbacks**: each step uses the `__VIEWSTATE` of the last full page before it (`{{__VIEWSTATE}}`, `{{__VIEWSTATE2}}`, …). UpdatePanel answers (`|hiddenField|__VIEWSTATE|…`) are not read: such a match is listed unticked and names the step with the newer value; add that extractor by hand.
+- **Reissued cookies** (a `laravel_session` that changes) get one extractor per issue (`{{laravel_session2}}`). A value issued again later wins over an older extractor that only shares its name.
+- **LOW**, so listed but never ticked or applied for you: words and URLs without a digit (`Login`, `redirect_uri`), numbers read from a page (`id=100236`) and, under another field name, anything that does not look like a token (dates, versions).
+- **Not read**: fields sent in a multipart form, values in links, scripts, `<select>` or `<textarea>`, a field after an attribute that contains `<` or `>`, values with spaces or line breaks, values over 256 K characters, and anything after the first 2 MB of a page.
+
 ## Worked example
 
 Flow `Accounts - Read` on `app.example.com`: step 1 `POST /api/login` returns `{"data":{"accessToken":"tkn-test-111"}}`; step 2 `GET /api/accounts/1001` needs `Authorization: Bearer ...`.

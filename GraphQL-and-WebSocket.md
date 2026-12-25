@@ -62,11 +62,29 @@ Both actions keep `{{placeholders}}` (also unquoted ones such as `{"id": {{data.
 1. Right-click a WebSocket upgrade request (Proxy HTTP history, Repeater…) or a message in **Proxy > WebSockets history** → **Corestra → Open this WebSocket as actors…**.
 2. A drawer opens (it stays when you switch tabs). Tick the actors (enabled Auth Profiles; Anonymous profiles start unticked) and press **Connect**.
 3. For each actor the upgrade request is prepared like a [Shadow](Shadow-Replay) replay: login if needed, captured identity removed, the actor's auth added, `X-Corestra-User` removed. Burp opens one socket with that whole request, headers and cookies included.
-4. Type a message and click **Send to all**: it goes as one text message to every open socket.
+4. Type a message and click **Send to all**: it goes as one text message to every open socket. Placeholders get [each actor's own value](#each-actors-own-values-in-a-message).
 5. One column per actor lists what was sent (`→`) and received (`←`) with the time; binary frames show as hex. A socket that did not open shows why (login failed, `Burp could not open the WebSocket: connection failed (server answered 403 Forbidden)`, …); the column title's tooltip shows the request sent.
 6. **Reconnect** closes and reopens; the log goes on below a `reconnected` line. A click outside while sockets are open only sets the drawer aside; **Close sockets** or **Close** ends them all.
 
 Example: open a chat socket as Alice and Bob, send `{"type":"whoami"}` and compare the two columns; Logger shows two upgrade requests with different auth.
+
+### Each actor's own values in a message
+
+Many apps log in with the first WebSocket message. If you paste one user's token, every socket becomes that user and the comparison is wrong. Use a placeholder instead:
+
+```json
+{"type":"auth","token":"{{auth.token}}"}
+```
+
+- **What you can use**: `{{auth.*}}`, `{{credentials.*}}`, `{{totp:credentials.otp}}`, `{{runtime.*}}` and `{{profile.<name>.<key>}}`, with pipe transforms. `{{profile.…}}` reads the named profile, so every actor gets the same value. **Insert variable…** (or Ctrl+Alt+V in the message box) lists the variables of the ticked actors.
+- **What was sent**: the box keeps the placeholders, each column shows the text really sent, and the line under the box counts the actors sent and not sent.
+- **Not sent**: an actor with a missing or empty value, a failed transform or a malformed placeholder gets no message. Its column says `not sent: …` with the reason; the others still get theirs. Anonymous has no `auth.*` or `credentials.*`.
+- **Session**: values are read when you send, so a new login is used at once. Sending never logs in; an expired login is sent with a note in the column.
+- **Quotes and line breaks** in a value break a JSON message. It is still sent, with a note. Write `"{{credentials.name | jsonEscape}}"`.
+- **TOTP**: a code already used waits for the next one, usually up to 30 seconds. Actors that share a secret wait one after another: 3 actors, up to 3 periods.
+- **Keys** with spaces or accents work (`{{credentials.mật khẩu}}`). Keys with `|`, `{` or `}` do not, so they are not listed.
+- **Other `{{…}}` text**, such as `{{7*7}}`, goes out as typed. Text that starts with `{{auth.`, `{{credentials.`, `{{runtime.`, `{{profile.`, `{{data.`, `{{session.` or `{{totp:` is always read as a placeholder, so `{{session.clear()}}` cannot be sent from here. `data.*` and `session.*` are only available through `{{profile.<name>.…}}`.
+- There is no special support for Socket.IO, SignalR or STOMP: type the whole frame.
 
 ## Limits and gotchas
 

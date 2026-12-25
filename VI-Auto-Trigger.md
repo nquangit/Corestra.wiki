@@ -91,6 +91,8 @@ Request live không được gửi đến server. Repeater, Proxy, Intruder và 
 
 **None** không bao giờ có nghĩa là "dùng giá trị trong request đã capture". Field không có inject rule giữ giá trị live; field có rule đang bật không bao giờ bị gửi với giá trị cũ. Rule đang tắt và step ngoài phạm vi không cần input.
 
+Step prerequisite có header `X-Corestra-User` ghi tên user không có session dùng được cũng làm dừng request live: xem [Chọn session](VI-Choosing-a-Session#header-đánh-dấu-x-corestra-user).
+
 ## Giữ payload của Scanner: Target inject rules
 
 Nếu Scanner đang fuzz `accountId` trong khi step khớp inject `data.accountId`, injection sẽ ghi đè mọi payload.

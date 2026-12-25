@@ -191,7 +191,7 @@ Kết quả:
 
 **Run step** không chạy các step trước: biến mà các step đó lẽ ra extract lấy từ lần chạy trước của flow hoặc từ **Context ▾**. Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
 
-- **Render** hiện đúng request mà **Run step** sẽ gửi cho step đang chọn (target rule, inject session, ký AWS SigV4) trong một dialog chỉ đọc, không gửi đi. [Flow Log](#xem-traffic-trong-flow-log) ghi nó là `RENDERED` (chưa gửi), không phải lỗi.
+- **Render** hiện request mà step đang chọn tạo ra (target rule, inject rule, ký AWS SigV4) trong một dialog chỉ đọc, không gửi đi. Session của Session Handler chỉ được thêm khi **Run step** gửi thật nên Render không hiện; xem request đã gửi trong Flow Log. [Flow Log](#xem-traffic-trong-flow-log) ghi nó là `RENDERED` (chưa gửi), không phải lỗi.
 - **Strict** không cho chạy khi còn biến được tham chiếu mà chưa có giá trị, và dừng ở inject rule đầu tiên không áp được thay vì gửi request thiếu nó. Lựa chọn được nhớ theo từng flow trong lúc Burp còn chạy.
 - Flow rỗng hiện hướng dẫn capture request (chuột phải › Extensions › Corestra › Add to Corestra Flow, hoặc **Ctrl+Alt+F**).
 

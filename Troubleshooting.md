@@ -73,6 +73,7 @@ See [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | No flows in the Auth Provider flow dropdowns | Flow not created yet, or provider points at a deleted flow | Create the flow in Flowise first, then reopen the provider editor; a deleted flow shows as a missing option you can replace. |
+| A new Auth Provider without a login flow cannot be saved | The login flow is required unless **Fallback** is **Manual only** | Set **Flows > Fallback** to **Manual only** and leave **Failure & retry** at **No retry**, or select a login flow. |
 | Login runs before every request | No expiry extracted and Auth State TTL is `0` | Extract the expiry or set a TTL. |
 | Alice sends Bob's token | Wrong Auth Profile on the row, shared credentials, or a token hardcoded in the template | Check the profile choice, separate credentials per profile, replace literals with `{{auth.*}}`. |
 | Cookie is not injected | COOKIE target selector must be the cookie name; the `auth.*` key does not exist after login | Check the selector and the provider's extracted keys. |
@@ -95,10 +96,13 @@ Details: [Authentication](Authentication), [Auth Recipes](Auth-Recipes).
 | No re-login when the app returns 401 | No "session lost" condition configured | Linked: enable provider failure rules and a Target Retry Policy. Standalone: set **Re-login on status** / **Re-login if body contains**. |
 | Re-login stops for a while | Failed logins back off (30 s up to 5 min); after 5 in a row automatic login is paused | Fix the login flow; read the pill in the **Sessions** view, then **Retry now**. |
 | Burp gets `503` with `Corestra: session '…' not ready` | The session cannot be used (login failing, backing off with an expired session, an injection rule without value) and the policy is **Corestra response** | Fix the login (see the Log), or set **When the session is not ready** to **Drop** / **Send anyway** on the provider's **Live traffic** page. |
-| Burp gets `503` `no session for X-Corestra-User: …` | The named user's profile is off, does not take that tool, or does not exist; a named user never falls back to General | Enable the profile (the **Sessions** view offers **Enable**), widen its **Requests from**, or fix the header value. |
+| Burp gets `503` `no session for X-Corestra-User: …`, or a Flowise or Manual Testing run fails with it | The named user's profile is off, does not take that tool, or does not exist; a named user never falls back to General | Enable the profile (the **Sessions** view offers **Enable**), widen its **Requests from**, or fix or remove the header. |
 | Not sure which profile handled a request | Several profiles, binds, PwnFox colours | Open **Sessions › Why this session**: reason, rules applied and not applied, the request as sent. |
 | PwnFox container gets no session on some sites | The colour only applies in Burp's target scope or on the profile's own non-header conditions | Add the host to Burp's target scope or to the profile's scope. |
 | Request replayed twice | Re-login resends the failed request once | Use `NO_RETRY` (linked) or clear **Resend the failed request once** (standalone) for non-idempotent operations. |
+| CSRF token refused although **Keep CSRF tokens fresh** is on | No token received on that host since the last login, the field name is not in **Token fields**, or a one-time token was already sent | Read the Log or **Sessions › Why this session**, add the name, reopen the page with this session, then send. See [CSRF tokens](Session-Handler#csrf-tokens). |
+| Your own value in a CSRF field, or an Intruder payload, is not what gets sent | **Keep CSRF tokens fresh** replaces it with a valid token; the response then has `X-Corestra-Csrf: replaced …` | Add the request header `X-Corestra-Csrf: keep`. See [Send your own CSRF value](Session-Handler#send-your-own-csrf-value). |
+| Requests stop with a message to take the session again | A JWT in a session that no flow can renew has passed its `exp` | Log in with the browser and [take the session again](Authentication#take-a-session-from-a-browser-request). |
 | Scheduled re-auth looks late | Workers busy or backoff after failures | Check **Project > Scheduler Jobs**: **State**, **Next run (estimated)**, **Last result**. |
 
 Details: [Session Handler](Session-Handler).

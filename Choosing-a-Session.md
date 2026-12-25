@@ -54,6 +54,8 @@ Details:
 - `… does not take INTRUDER requests` (the profile's **Requests from** excludes the tool);
 - `no Session profile matches …`.
 
+**Flowise and Manual Testing stop too.** This covers Flowise runs and Manual Testing actors on **default** (Session Handler scope / selection). A request naming such a user is not sent, and the run fails with the same `no session for X-Corestra-User: Bob (…)`, also in the Log. They also stop when Bob's profile is on but not ready (login failed, Auth Profile or Provider off), whatever the provider's **Live traffic** choice is. When a prerequisite step of an [Auto Trigger](Auto-Trigger#when-a-request-is-stopped) names such a user, the live request is stopped. Requests that name nobody are not affected. To send a step as it is, remove the header from it.
+
 ## PwnFox colours
 
 If you browse with PwnFox containers, map each container colour to a user: **PwnFox colours…** (Session Handler, next to **Send with session…**) maps blue, cyan, green, yellow, orange, red, pink and magenta to Auth Profiles. Stored per project.

@@ -63,7 +63,7 @@ Thanh icon rộng 36 px ở mép phải Corestra, có ở mọi tab, mở các v
 | **Shadow** | Gửi lại request live dưới tên actor khác và so sánh response. | [Shadow Replay](VI-Shadow-Replay) |
 | **Getting started** | Ba công thức ngắn, tự đánh dấu khi project đạt tới; tự mở trên project trống. | [Workspace](VI-Workspace#getting-started) |
 
-Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Open this WebSocket as actors…** (trên request upgrade và message WebSocket), và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
+Corestra cũng thêm menu con **Corestra** vào menu chuột phải trên request của Burp (nằm trong **Extensions** ở các bản Burp mới): **Add to Access Templates**, **Add to Active Flow**, **Add to Corestra Flow**, **Send to Active Manual Flow**, **Send to Manual Testing**, **Test this request as other actors…**, **Take session for** (một request; xem [Authentication](VI-Authentication#lấy-session-từ-một-request-của-browser)), **Open this WebSocket as actors…** (trên request upgrade và message WebSocket), và trong request editor sửa được thì có thêm **Add session selection header** và **Select session**.
 
 ## Khái niệm cốt lõi
 

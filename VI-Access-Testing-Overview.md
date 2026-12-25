@@ -68,6 +68,8 @@ Sau đó Corestra:
 
 Template, Data Profile và các row được giữ lại để sau này chạy lại trong plan.
 
+**CSRF.** Request giữ CSRF token của user lúc capture: [Keep CSRF tokens fresh](VI-Session-Handler#giới-hạn-của-csrf-token) không áp dụng cho Access Testing. Khi đó `403` hoặc `419` có thể do kiểm tra CSRF chứ không phải do phân quyền. Với request như vậy, dùng một [flow target](VI-Access-Testing-Flow-Targets) mở trang và extract token trước.
+
 ## Ví dụ xuyên suốt: Bob có đọc được tài khoản của Alice không?
 
 Alice và Bob đều là user `CUSTOMER` của `app.example.com`. Alice sở hữu tài khoản `acct-alice-001`. Endpoint là `GET /api/accounts/{accountId}`.
@@ -114,7 +116,7 @@ Chuột phải > **Duplicate as blank template** copy các key với value rỗn
 
 3. Để trống **Body**, **OK**.
 
-Không dán token của Alice vào template. Khi chạy, Corestra loại bỏ identity đã capture (header Authorization, X-Api-Key và các header tương tự, cookie trông giống session, query parameter chứa token, và mọi thứ mà auth của actor sẽ đặt lại) trước khi áp auth của chính actor. Giá trị có chứa placeholder `{{...}}` được giữ nguyên.
+Không dán token của Alice vào template. Khi chạy, Corestra loại bỏ identity đã capture (header Authorization, X-Api-Key và các header tương tự, cookie trông giống session, [cookie đăng nhập của nền tảng](VI-Session-Handler#strip-captured-identity), query parameter chứa token, và mọi thứ mà auth của actor sẽ đặt lại) trước khi áp auth của chính actor. Giá trị có chứa placeholder `{{...}}` được giữ nguyên.
 
 Các cách khác để có Template:
 

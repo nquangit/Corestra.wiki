@@ -191,7 +191,7 @@ Results:
 
 **Run step** does not run earlier steps: variables they would extract come from the last run of the flow or from **Context ▾**. Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
 
-- **Render** shows the exact request **Run step** would send for the selected step (target rule, session injection, AWS SigV4 signing) in a read-only dialog, without sending it. The [Flow Log](#inspect-traffic-in-the-flow-log) lists it as `RENDERED` (not sent), not as a failure.
+- **Render** shows the request the selected step builds (target rule, inject rules, AWS SigV4 signing) in a read-only dialog, without sending it. A Session Handler session is added only when **Run step** sends, so Render does not show it; read the sent request in the Flow Log. The [Flow Log](#inspect-traffic-in-the-flow-log) lists it as `RENDERED` (not sent), not as a failure.
 - **Strict** refuses to start while a referenced variable has no value, and stops at the first inject rule that cannot be applied instead of sending the request without it. It is remembered per flow while Burp runs.
 - An empty flow shows how to capture requests (right-click › Extensions › Corestra › Add to Corestra Flow, or **Ctrl+Alt+F**).
 

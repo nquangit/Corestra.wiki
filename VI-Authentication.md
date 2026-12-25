@@ -73,7 +73,7 @@ Fallback policy:
 | `LOGIN_ONLY` (mặc định) | Chạy login flow. |
 | `REFRESH_THEN_LOGIN` | Chạy refresh flow; thất bại thì login. Nếu input của refresh (ví dụ `auth.refreshToken`) thiếu hoặc rỗng, refresh bị bỏ qua trước khi gửi bất cứ gì và chuyển sang login. |
 | `VALIDATE_THEN_REFRESH_THEN_LOGIN` | Chạy validate trước; chỉ refresh rồi login khi validate thất bại. |
-| `MANUAL_ONLY` | Không bao giờ chạy flow. Dùng giá trị bạn nhập tay vào Auth Profile. |
+| `MANUAL_ONLY` | Không bao giờ chạy flow. Dùng giá trị bạn nhập tay vào Auth Profile. Hoặc [lấy từ một request của browser](#lấy-session-từ-một-request-của-browser). |
 
 Target retry policy (dùng cho Access Testing, Race run và live traffic của Session Handler profile liên kết provider này):
 
@@ -122,9 +122,13 @@ Với ví dụ: một rule `HEADER / Authorization / Bearer {{auth.accessToken}}
 
 ### Live extract
 
-Dùng tab **Live extract** khi server xoay vòng cookie/token trong response bình thường. Mỗi dòng gồm **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** và **Save to auth.** (tên key). Rule chạy trên mọi response Session Handler xử lý cho user linked của provider này, sau Failure rule, và ghi giá trị khớp vào `auth.<key>` của đúng user đó, nên injection `{{auth.<key>}}` gửi giá trị mới ở request kế tiếp. Không khớp hoặc rỗng thì giữ giá trị cũ; response của request gửi trước lần login lại bị bỏ qua. Token xoay ảnh hưởng TTL và lần login sau thế nào: [Token xoay vòng trong một session](VI-Session-Handler#token-xoay-vòng-trong-một-session). Access Testing run không dùng Live extract. Chuột phải để **Add rule**, **Add header rule**, **Add JSON path rule**.
+Dùng tab **Live extract** khi server xoay vòng cookie/token trong response bình thường. Mỗi dòng gồm **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** và **Save to auth.** (tên key). Rule chạy trên mọi response Session Handler xử lý cho user linked của provider này, sau Failure rule, và ghi giá trị khớp vào `auth.<key>` của đúng user đó, nên injection `{{auth.<key>}}` gửi giá trị mới ở request kế tiếp. Không khớp hoặc rỗng thì giữ giá trị cũ; response của request gửi trước lần login lại bị bỏ qua. Token xoay ảnh hưởng TTL và lần login sau thế nào: [Token xoay vòng trong một session](VI-Session-Handler#token-xoay-vòng-trong-một-session). Access Testing run không dùng Live extract. CSRF token đổi theo từng trang thì không cần rule ở đây: dùng [CSRF token](#csrf-token). Chuột phải để **Add rule**, **Add header rule**, **Add JSON path rule**.
 
 Injection rule của provider chỉ áp vào target và live traffic. Chúng **không** áp vào các step của chính login, refresh, validate hay keep-alive flow của provider; các step đó cần inject rule Flowise riêng.
+
+### CSRF token
+
+Mục **Live traffic > CSRF tokens** trong drawer: bật **Keep CSRF tokens fresh** khi app đặt CSRF token trong trang hoặc form. **Token fields** là một danh sách tên field và header dùng cho cả app; không cần flow hay extract rule. Áp dụng cho live traffic và Manual Testing, không áp dụng cho Access Testing. Rule Injection như **Add CSRF header** cho cùng header sẽ thắng tính năng này, nên hãy xoá rule đó nếu chỉ live traffic và Manual Testing cần token. Cách cài đặt, cách chọn token, test token sai và giới hạn: [CSRF token](VI-Session-Handler#csrf-token).
 
 ### Success và Failure rule
 
@@ -226,7 +230,7 @@ Khi một plan Access Testing đang chạy, việc chỉnh sửa Authentication 
 
 Mỗi Auth Provider tự có một Auth Profile **Anonymous - <tên provider>** (role `anonymous`) và một Session Handler profile cùng tên, **bật sẵn**, scope theo `X-Corestra-User: Anonymous - <tên provider>`. Tạo, nhân bản hay đổi tên provider thì chúng được tạo/đổi tên theo; project cũ được tạo bù khi mở; xoá provider thì xoá luôn.
 
-Nó làm ngược profile thường: không login, không giữ session, và thay vì chèn auth thì **xoá** auth: mọi header, cookie, query param mà injection rule của provider ghi (AWS SigV4 → `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), cộng các tên identity mặc định mà Access Testing vẫn bỏ (`Authorization`, `X-API-Key`, `X-Auth-Token`…, query `access_token`/`api_key`, cookie kiểu session/sid/token/auth/jwt/remember; cookie CSRF/XSRF được giữ). Vẫn chạy khi provider bị tắt.
+Nó làm ngược profile thường: không login, không giữ session, và thay vì chèn auth thì **xoá** auth: mọi header, cookie, query param mà injection rule của provider ghi (AWS SigV4 → `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), cộng các tên identity mặc định mà Access Testing vẫn bỏ (`Authorization`, `X-API-Key`, `X-Auth-Token`…, query `access_token`/`api_key`, cookie kiểu session/sid/token/auth/jwt/remember và [cookie đăng nhập của nền tảng](VI-Session-Handler#strip-captured-identity); cookie CSRF/XSRF được giữ). Vẫn chạy khi provider bị tắt.
 
 - Dùng được ở mọi chỗ chọn actor: Matrix (chiến lược Anonymous tự nhận ra), lane Manual Testing, Watch accounts, Ctrl+Alt+S. Muốn bỏ auth khỏi traffic của profile khác thì **⇄ bind** profile đó sang Anonymous.
 - **Không hiện** trong Auth Profiles, Session Handler và Sessions, không có công tắc: luôn bật và chỉ tác động lên request gọi đúng tên nó hoặc profile được bind sang nó. Các menu gộp chúng vào một mục **Anonymous**.
@@ -282,6 +286,51 @@ Khi test tay (ví dụ đăng nhập web trên trình duyệt) không cần mở
 Trong 5 phút sau lần copy gần nhất, Ctrl+Alt+O mở thẳng vào user vừa dùng, nên đăng nhập web là: Ctrl+Alt+O → chọn user → username, dán; Ctrl+Alt+O → password, dán; Ctrl+Alt+O → OTP, dán. Nếu chỉ có một Auth Profile thì popup mở thẳng vào profile đó.
 
 Menu chuột phải có một submenu cho mỗi user; submenu hiển thị giá trị tại lúc mở menu (mã TOTP khi click vẫn tính lại) và có mục **Live picker…** ở cuối. Bản thân TOTP secret không bao giờ bị copy. Đổi hoặc xóa phím tắt ở **Project > Extension** (ô **Copy credential / TOTP**). Muốn gửi mã mà không copy, viết `{{totp:credentials.otp}}` trong request Repeater đi qua session: xem [Template trong Repeater](VI-Choosing-a-Session#template-trong-repeater).
+
+## Lấy session từ một request của browser
+
+Dùng khi không có login flow, hoặc bạn không muốn viết: SSO, CAPTCHA, passkey, OTP. Bạn đăng nhập bằng trình duyệt, Corestra lấy session đó để dùng.
+
+1. Auth Provider cần rule **Injection** cho biết session nằm ở đâu, ví dụ cookie `sid` = `{{auth.sid}}`, hoặc header `Authorization` = `Bearer {{auth.token}}`. Với provider mới không có login flow, đặt **Flows > Fallback** thành **Manual only** và để **Failure & retry** ở **No retry**; nếu không thì không lưu được.
+2. Đăng nhập bằng trình duyệt qua Burp. Chuột phải **một** request được gửi sau khi đăng nhập (Proxy history, Repeater, Logger…) → **Corestra > Take session for** → chọn user.
+3. Hộp thoại liệt kê từng giá trị (**Value**, **New**, **Current**, **Read from**), hạn dùng và các cảnh báo. **OK** lưu tất cả.
+
+Từ lần gửi kế tiếp, Session Handler, Flowise, Access Testing, Shadow replay, WebSocket as actors và Manual Testing dùng session mới. Actor Manual Testing đã ghim session thì phải bấm **▾ > Reset runtime…** trước. Nếu Session profile của user đang tắt, hộp thoại báo live traffic chưa dùng session này.
+
+Corestra đọc những gì:
+
+- Các injection rule Header, Cookie, Query đang bật, đọc ngược lại, cộng với header và cookie mà chính profile đang lưu. Nhờ vậy profile **Manual** cũng dùng được: thêm sẵn tên header hoặc cookie trong **Session Handler > State**.
+- **Không lưu gì cả** khi thiếu một giá trị, một chỗ có hai giá trị khác nhau, hoặc giá trị vẫn là `{{placeholder}}`. Thông báo nêu từng chỗ. Giá trị thiếu mà **Live extract** sẽ lấy từ response kế tiếp thì chỉ cảnh báo; khi không có gì login được cho user, ngoại lệ này chỉ dành cho CSRF token (tên có `csrf` hoặc `xsrf`).
+- Rule không đọc ngược được (có transform, secret của AWS SigV4, tên là template) được nêu tên kèm lý do. Nếu profile chưa có giá trị đó, nhập trong **Session Handler > State** rồi lấy lại session. Nếu đã có, giá trị cũ được giữ, kèm cảnh báo.
+- Giá trị request không mang theo, ví dụ refresh token, được giữ nguyên và ghi rõ trong hộp thoại.
+
+| Cảnh báo | Ý nghĩa |
+| --- | --- |
+| `equals the current value of 'Bob'` | Trình duyệt có thể đang đăng nhập bằng Bob, không phải user bạn chọn. |
+| `These values are stored already` | Session Handler có thể đã chèn session cũ vào chính request này. Chọn request được gửi sau lần đăng nhập mới. |
+| `This request asks for 'Bob'` | Request có `X-Corestra-User` hoặc màu PwnFox của Bob. |
+| Giá trị `credentials.…` khác | Request có thể là của user khác. |
+| JWT hết hạn | Token trong request đã hết hạn. |
+
+**Trình duyệt và Corestra dùng chung một session.** Đăng xuất trên trình duyệt là cả hai cùng mất. Nếu provider có login hoặc refresh flow, lần login hay refresh sau đó của Corestra có thể làm session trên trình duyệt hết hiệu lực. Corestra không tự đồng bộ: đăng nhập lại trên trình duyệt thì lấy session lại.
+
+### Session đã lấy dùng được bao lâu
+
+Khi provider không có login, refresh hay keep-alive flow, **State TTL (s)** không áp dụng. Session được dùng tới khi một JWT trong đó qua `exp`, hoặc tới khi bạn thay nó.
+
+- **Target từ chối session**: thêm rule **Failure**, ví dụ status `401`. Log sẽ báo một lần cho mỗi session. Session vẫn được giữ vì `401` có thể là từ chối đúng quyền.
+- **Một JWT trong đó đã hết hạn**: request dừng với thông báo lấy lại session. Nếu việc này chặn luôn lần đăng nhập của trình duyệt, tạm tắt **Live session handling** trong view **Sessions**.
+- **Bạn lấy hoặc dán một JWT vốn đã hết hạn**: vẫn được gửi, để bạn thử server có kiểm tra `exp` không. Nhãn trạng thái ghi **JWT ended**.
+- **Một hạn khác đã lưu bị quá**, ví dụ TTL từ lần validate trước: session vẫn được gửi và Log cảnh báo một lần. **Session Handler > State > Expiry > Never** bỏ hạn đó.
+
+Các trường hợp khác:
+
+| Trường hợp | Điều xảy ra |
+| --- | --- |
+| [Auto Trigger](VI-Auto-Trigger) có chọn Auth Profile | Không dùng session đã quá hạn lưu, dù hạn đó từ đâu. |
+| Access Testing với profile **Manual** | Vẫn gửi session sau khi JWT hết hạn. |
+| Provider có keep-alive flow nhưng không có login flow | Request cũng dừng như vậy khi keep-alive thấy session hết hạn. |
+| Provider có login hoặc refresh flow nhưng policy không chạy flow nào (**Manual only**) | Sau khi hết hạn, live traffic và Access Testing vẫn gửi session cũ. Actor Manual Testing cần login hoặc lấy lại session. |
 
 ## Giữ session sống (Keep-alive flow)
 

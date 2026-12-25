@@ -219,6 +219,24 @@ Khi thiếu giá trị: trong **Run Flow** thông thường, rule có biến b�
 
 Correlation xét header (gồm cả tiền tố `Bearer`), cookie, query, form, field JSON và đoạn path. Nguồn từ response được ưu tiên hơn nguồn từ request; giá trị xuất hiện lần đầu trong request trước sẽ thành extractor phía REQUEST. Nhiễu bị bỏ qua: Host, User-Agent, Content-Length, giá trị ngắn và giá trị có ở mọi request. Từ không có chữ số chỉ được gợi ý ở mức tin cậy thấp và không bao giờ tự áp. Extractor mới được kiểm tra lại trên message đã lưu trước khi đề xuất.
 
+### Form HTML và redirect
+
+**Suggest**, **Analyze & apply rules…** và capture nhiều request còn đọc các trang mà login kiểu cũ hoặc SSO đi qua. Capture cả chuỗi (trang có form → POST → các redirect) rồi gửi các request vào Flowise trong một lần, hoặc bấm **Suggest** ở step cần giá trị.
+
+| Nguồn trong response trước đó | Ví dụ | Rule được tạo |
+| --- | --- | --- |
+| `<input name value>`, `<meta name content>` | `csrf_token`, `__VIEWSTATE`, `__EVENTVALIDATION`, `SAMLResponse`, meta `csrf-token` | `REGEX` trên body, group 2, transform `htmlDecode` |
+| Tham số trong URL `action` của form | Keycloak `session_code`, `execution`, `tab_id` | `REGEX` trên body, transform `urldecode` |
+| Tham số query hoặc fragment của header `Location` | OAuth `code`, `state`; `SAMLRequest`, `RelayState` | `REGEX` trên headers, transform `urldecode` |
+| Cookie URL-encode mà header sau gửi bản đã decode | Laravel `XSRF-TOKEN=abc%3D` → `X-XSRF-TOKEN: abc=` | `COOKIE`, transform `urldecode`, biến `XSRF-TOKEN_decoded` |
+
+- Chỉ đề xuất giá trị mà request sau thật sự gửi. Corestra không gửi request nào để tìm. Kết quả là rule thường, sửa được; thứ tự thuộc tính và kiểu dấu nháy không ảnh hưởng.
+- **Hai form cùng tên field** nhưng khác giá trị: rule được gắn vào form của nó theo cái đầu tiên trong path của `action`, `id`, `name` mà form kia không có. Không có cái nào thì không đề xuất. Trang lúc capture chỉ có một form như vậy thì rule không gắn vào form; hãy kiểm tra lại rule nếu sau này trang có thêm form khác.
+- **ASP.NET postback**: mỗi step dùng `__VIEWSTATE` của trang đầy đủ gần nhất trước nó (`{{__VIEWSTATE}}`, `{{__VIEWSTATE2}}`, …). Response UpdatePanel (`|hiddenField|__VIEWSTATE|…`) không được đọc: dòng khớp như vậy được liệt kê nhưng không tick, và nêu step có giá trị mới hơn; hãy tự thêm extractor đó.
+- **Cookie được cấp lại** (`laravel_session` thay đổi) có extractor riêng cho từng lần (`{{laravel_session2}}`). Giá trị được cấp lại sau thắng extractor cũ chỉ trùng tên.
+- **LOW**, tức là được liệt kê nhưng không tự tick hay tự áp: chữ và URL không có chữ số (`Login`, `redirect_uri`), số lấy từ trang (`id=100236`) và, ở field khác tên, mọi giá trị không giống token (ngày, phiên bản).
+- **Không đọc**: field gửi trong form multipart, giá trị trong link, script, `<select>` hoặc `<textarea>`, field đứng sau một thuộc tính có chứa `<` hoặc `>`, giá trị có khoảng trắng hoặc xuống dòng, giá trị trên 256 K ký tự, và phần trang sau 2 MB đầu.
+
 ## Ví dụ xuyên suốt
 
 Flow `Accounts - Read` trên `app.example.com`: step 1 `POST /api/login` trả về `{"data":{"accessToken":"tkn-test-111"}}`; step 2 `GET /api/accounts/1001` cần `Authorization: Bearer ...`.

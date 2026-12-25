@@ -91,6 +91,8 @@ Nothing is sent to the server for the live request. Repeater, Proxy, Intruder an
 
 **None** never means "use the value in the captured request". Fields with no inject rule keep their live value; fields with an enabled rule are never sent stale. Disabled rules and steps outside the scope need no input.
 
+A prerequisite step whose `X-Corestra-User` header names a user without a usable session also stops the live request: see [Choosing a session](Choosing-a-Session#the-x-corestra-user-marker-header).
+
 ## Keep Scanner payloads: Target inject rules
 
 If Scanner fuzzes `accountId` while the matched step injects `data.accountId`, the injection would overwrite every payload.

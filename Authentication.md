@@ -73,7 +73,7 @@ Fallback policies:
 | `LOGIN_ONLY` (default) | Run the login flow. |
 | `REFRESH_THEN_LOGIN` | Run the refresh flow; if it fails, run login. If the refresh inputs (for example `auth.refreshToken`) are missing or blank, refresh is skipped before anything is sent and login runs. |
 | `VALIDATE_THEN_REFRESH_THEN_LOGIN` | Run the validate flow first; refresh, then login, only if validation fails. |
-| `MANUAL_ONLY` | Never run flows. Use the values you typed into the Auth Profile. |
+| `MANUAL_ONLY` | Never run flows. Use the values you typed into the Auth Profile. Or [take them from a browser request](#take-a-session-from-a-browser-request). |
 
 Target retry policies (used by Access Testing, Race runs and live traffic of Session Handler profiles linked to this provider):
 
@@ -122,9 +122,13 @@ For the example: one rule `HEADER / Authorization / Bearer {{auth.accessToken}} 
 
 ### Live extract
 
-Use the **Live extract** tab when the server rotates a cookie or token in ordinary responses. Each row is **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** and **Save to auth.** (the key). The rules run on every response the Session Handler handles for a linked user of this provider, after the Failure rules, and store a match as `auth.<key>` of that user, so `{{auth.<key>}}` injection sends the new value on the next request. No match or an empty value keeps the old value; a response to a request sent before a re-login is ignored. How a rolled token affects the TTL and a later login: [Tokens that roll during a session](Session-Handler#tokens-that-roll-during-a-session). Access Testing runs do not use Live extract. Right-click for **Add rule**, **Add header rule**, **Add JSON path rule**.
+Use the **Live extract** tab when the server rotates a cookie or token in ordinary responses. Each row is **Enabled**, **Side**, **Type** (`COOKIE`, `HEADER`, `JSON_PATH`, `REGEX`, …), **Selector** and **Save to auth.** (the key). The rules run on every response the Session Handler handles for a linked user of this provider, after the Failure rules, and store a match as `auth.<key>` of that user, so `{{auth.<key>}}` injection sends the new value on the next request. No match or an empty value keeps the old value; a response to a request sent before a re-login is ignored. How a rolled token affects the TTL and a later login: [Tokens that roll during a session](Session-Handler#tokens-that-roll-during-a-session). Access Testing runs do not use Live extract. A CSRF token that changes with every page needs no rule here: use [CSRF tokens](#csrf-tokens). Right-click for **Add rule**, **Add header rule**, **Add JSON path rule**.
 
 Provider injection rules apply to target and live traffic only. They are **not** applied to the steps of the provider's own login, refresh, validate or keep-alive flows; those steps need their own Flowise inject rules.
+
+### CSRF tokens
+
+Drawer section **Live traffic > CSRF tokens**: switch on **Keep CSRF tokens fresh** when the app puts a CSRF token in its pages or forms. **Token fields** is one list of field and header names for the whole app; no flow or extract rule is needed. It works in live traffic and Manual Testing, not in Access Testing. An Injection rule such as **Add CSRF header** for the same header wins over it, so remove that rule if only live traffic and Manual Testing need the token. Setup, choice of token, tests with a wrong token and limits: [CSRF tokens](Session-Handler#csrf-tokens).
 
 ### Success and Failure rules
 
@@ -226,7 +230,7 @@ While an Access Testing plan is running, Authentication editing is locked and a 
 
 Every Auth Provider owns an Auth Profile **Anonymous - <provider name>** (role `anonymous`) and a Session Handler profile of the same name, **enabled** and scoped by `X-Corestra-User: Anonymous - <provider name>`. Creating, duplicating or renaming the provider creates or renames them; older projects get them when opened; deleting the provider deletes them.
 
-It does the opposite of a normal profile: it never logs in and keeps no session, and instead of adding auth it **removes** it: every header, cookie and query parameter the provider's injection rules write (AWS SigV4 adds `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), plus the default identity names Access Testing strips (`Authorization`, `X-API-Key`, `X-Auth-Token`…, `access_token`/`api_key` query parameters, session/sid/token/auth/jwt/remember-like cookies; CSRF/XSRF cookies stay). It keeps working while the provider is disabled.
+It does the opposite of a normal profile: it never logs in and keeps no session, and instead of adding auth it **removes** it: every header, cookie and query parameter the provider's injection rules write (AWS SigV4 adds `Authorization`, `X-Amz-Date`, `X-Amz-Security-Token`, `X-Amz-Content-Sha256`), plus the default identity names Access Testing strips (`Authorization`, `X-API-Key`, `X-Auth-Token`…, `access_token`/`api_key` query parameters, session/sid/token/auth/jwt/remember-like cookies and [platform login cookies](Session-Handler#strip-captured-identity); CSRF/XSRF cookies stay). It keeps working while the provider is disabled.
 
 - Use it wherever an actor is picked: matrix rows (the Anonymous strategy recognises it), Manual Testing lanes, Watch accounts, Ctrl+Alt+S. To strip auth from another profile's traffic, **⇄ bind** that profile to the Anonymous one.
 - It is **not listed** in Auth Profiles, Session Handler or Sessions and has no switch: it is always on and only affects requests that name it or a profile bound to it. Menus group them under one **Anonymous** entry.
@@ -282,6 +286,51 @@ During manual testing (for example logging in to the web UI in a browser) you do
 For 5 minutes after a copy, Ctrl+Alt+O opens straight into the same user, so a browser login is: Ctrl+Alt+O → pick the user → username, paste; Ctrl+Alt+O → password, paste; Ctrl+Alt+O → OTP, paste. With a single Auth Profile the picker opens inside it.
 
 The right-click menu has one submenu per user; it shows the values as of opening the menu (a TOTP click still recomputes) and ends with **Live picker…**. A TOTP secret itself is never copied. Change or clear the key in **Project > Extension** (field **Copy credential / TOTP**). To send the code without copying it, write `{{totp:credentials.otp}}` in a Repeater request that goes through a session: see [Request templates in Repeater](Choosing-a-Session#request-templates-in-repeater).
+
+## Take a session from a browser request
+
+Use this when there is no login flow, or you do not want to write one: SSO, CAPTCHA, passkey, OTP. You log in with the browser and Corestra takes over that session.
+
+1. The Auth Provider needs **Injection** rules that say where the session goes, for example cookie `sid` = `{{auth.sid}}`, or header `Authorization` = `Bearer {{auth.token}}`. On a new provider without a login flow, set **Flows > Fallback** to **Manual only** and leave **Failure & retry** at **No retry**; otherwise it cannot be saved.
+2. Log in with the browser through Burp. Right-click **one** request sent after the login (Proxy history, Repeater, Logger…) → **Corestra > Take session for** → the user.
+3. The dialog lists each value (**Value**, **New**, **Current**, **Read from**), the expiry and any warnings. **OK** stores all of them.
+
+The next send uses the new session in Session Handler, Flowise, Access Testing, Shadow replay, WebSocket as actors and Manual Testing. A Manual Testing actor that is already pinned to its session needs **▾ > Reset runtime…** first. If the user's Session profile is off, the dialog says that live traffic does not use the session yet.
+
+What is read:
+
+- The enabled Header, Cookie and Query injection rules, read backwards, plus the headers and cookies the profile stores itself. So a **Manual** profile works too: add the header or cookie names first in **Session Handler > State**.
+- **Nothing is stored** when a value is missing, one place has two different values, or a value is still a `{{placeholder}}`. The message names each one. A missing value that **Live extract** brings with the next response is only a warning; when nothing can log the user in, that holds for CSRF tokens only (a name with `csrf` or `xsrf`).
+- A rule that cannot be read backwards (a transform, an AWS SigV4 secret, a templated name) is named with the reason. If the profile has no value for it yet, enter it in **Session Handler > State** and take the session again. If it has one, the old value stays, with a warning.
+- Values the request does not carry, such as a refresh token, are kept and listed.
+
+| Warning | Meaning |
+| --- | --- |
+| `equals the current value of 'Bob'` | The browser may be logged in as Bob, not as the user you picked. |
+| `These values are stored already` | The Session Handler may have put the old session into this request. Pick a request sent after the new login. |
+| `This request asks for 'Bob'` | The request has Bob's `X-Corestra-User` or PwnFox colour. |
+| A different `credentials.…` value | The request may belong to another user. |
+| An expired JWT | The token in the request has already ended. |
+
+**The browser and Corestra share one session.** Logging out in the browser ends it for both. If the provider has a login or refresh flow, a later login or refresh by Corestra may end the browser's session. Nothing is synchronized: after a new login in the browser, take the session again.
+
+### How long a taken session is used
+
+When the provider has no login, refresh or keep-alive flow, **State TTL (s)** does not apply. The session is used until a JWT in it passes its `exp`, or until you replace it.
+
+- **The target refuses it**: add a **Failure** rule, for example status `401`. The Log then tells you once per session. The session is kept, because a `401` may be a correct denial.
+- **A JWT in it has ended**: requests stop with a message to take the session again. If that also blocks the browser's own login, pause **Live session handling** in the **Sessions** view meanwhile.
+- **You took or pasted a JWT that had already ended**: it is still sent, so you can test whether the server checks `exp`. The state pill reads **JWT ended**.
+- **Another stored expiry has passed**, for example the TTL of an earlier validation: the session is still sent and the Log warns once. **Session Handler > State > Expiry > Never** removes that expiry.
+
+Other cases:
+
+| Case | What happens |
+| --- | --- |
+| [Auto Trigger](Auto-Trigger) with a chosen Auth Profile | Does not use a session past its stored expiry, whatever set it. |
+| Access Testing with a **Manual** profile | Still sends the session after its JWT has ended. |
+| Provider with a keep-alive flow but no login flow | Requests stop in the same way when keep-alive finds the session expired. |
+| Provider with a login or refresh flow, but a policy that runs none (**Manual only**) | After the expiry, live traffic and Access Testing still send the old session. A Manual Testing actor needs a login, or the session taken again. |
 
 ## Keep the session alive (Keep-alive flow)
 

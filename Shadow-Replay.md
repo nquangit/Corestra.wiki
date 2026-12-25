@@ -31,7 +31,7 @@ Scope, skip lists, Compare, Dedupe and Queue wait for **Save** (or **Ctrl+S**). 
 ## What each replay does
 
 1. Logs the actor in when its state is missing or stale (as Access Testing runs do). A failed login makes that actor's cell `!` with the reason.
-2. Removes the captured identity: the header, cookie and query names the provider sets, the names in the actor's own state, and well-known ones (`Authorization`, `X-Api-Key`, session cookies…). `X-Corestra-User` and `X-PwnFox-Color` are removed too.
+2. Removes the captured identity: the header, cookie and query names the provider sets, the names in the actor's own state, and well-known ones (`Authorization`, `X-Api-Key`, session cookies, [platform login cookies](Session-Handler#strip-captured-identity)…). `X-Corestra-User` and `X-PwnFox-Color` are removed too.
 3. Applies the actor's auth: provider rules, manual headers/cookies, AWS SigV4 signing last. Anonymous only removes. When that changed the body (for example a removed `access_token` form field), `Content-Length` is recomputed.
 4. Sends straight through Burp (never through Proxy Pipeline) as Corestra traffic: Session Handler, Auto Trigger, Watch and Shadow itself never process it. Logger lists it as Extensions traffic.
 
@@ -71,6 +71,7 @@ Alice browses `https://app.example.com/orders` in the Burp browser. Shadow is se
 - HTTP/2 requests are replayed with an `HTTP/2` request line, as in Flowise; check Logger if the target only accepts HTTP/2.
 - **Burp's "Authentication required" prompt**: a replayed request that gets `401` with `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` (typical as Anonymous) makes Burp ask for platform credentials, and the replay waits until the prompt is closed (Shadow shows "running N" that never drops). Before replaying as other actors, untick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, or tell the prompt not to ask again for that host. Montoya offers no per-request way to suppress it.
 - Each replay is a real request. Replaying POST/PUT/PATCH/DELETE repeats side effects once per actor.
+- The CSRF token in a replayed request is still the original user's. With POST/PUT/PATCH/DELETE, a `403` or `419` may come from the CSRF check and not from access control.
 
 ## See also
 

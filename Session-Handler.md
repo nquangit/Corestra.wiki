@@ -26,6 +26,7 @@ Every edit saves immediately. Watch the status text: `Not saved: ...` means the 
 | Expiry | Provider expiry / State TTL | **TTL (s):** on the General tab (`0` = never expires) |
 | Injection | Provider injection rules + profile Headers/Cookies, automatically | Local **Injection** rules using `{{session.key}}` |
 | Live extraction | None (tab hidden; no local rules) | Local **Extraction** rules into session state |
+| CSRF tokens | Provider switch **Keep CSRF tokens fresh** (see [CSRF tokens](#csrf-tokens)) | Not available |
 | Live re-login | Provider **Failure** rules + **Target retry** + **Live resend** | **Live re-login on failure match:** policy + Failure Rules + **Live resend:** on General |
 | Keep-alive | Provider **Keep-alive flow** | Scheduler re-runs the auth flow |
 
@@ -172,7 +173,7 @@ Scheduler behaviour: it checks every second, starting about 5 seconds after load
 
 - **Login**, **Refresh**, **Validate**, **Keep-alive**: only that flow, no fallback. A failed refresh does not log in; a failed validation only reports and changes nothing; a keep-alive that finds the session expired does not log in (and ignores the scheduler's backoff).
 - **Auto (provider policy)**: the same as Run Auth Now.
-- **Expire now**: keeps the stored values but marks them expired, so the next matching request authenticates again (handy to test re-login).
+- **Expire now**: keeps the stored values but marks them expired, so the next matching request authenticates again (handy to test re-login). When no flow logs the user in by itself, the old session is normally still sent; the message after the click says which applies. Use **Clear state** to stop using it.
 - **Clear state**: deletes the stored values (credentials stay).
 
 Actions that cannot run stay in the menu, greyed, with the reason (for example `Auth Provider 'X' has no refresh flow`, `Keep-alive is not enabled`, `No auth state yet: log in first`). A standalone profile only has its login flow; link an Auth Profile to use refresh, validate or keep-alive.
@@ -184,6 +185,8 @@ The **State** tab lists every stored value with its **Type** (`value` for a stan
 - A linked profile's state is the Auth Profile's state, so an edit also applies to that actor's Access Testing runs.
 - If a login, refresh or live extract changed the state while you were editing, the save is refused and the table reloads.
 - Edited values last until the next login, refresh or extraction overwrites them.
+- When you change a value and leave the expiry as it was, the expiry is taken from the new values (the `exp` of a JWT, otherwise unknown). A pasted JWT that has already ended is still sent, so you can test whether the server checks `exp`; the state pill then reads **JWT ended**.
+- To take all values from a logged-in browser request instead of pasting them, use [Take session for](Authentication#take-a-session-from-a-browser-request).
 
 ## Re-authentication before a JWT expires
 
@@ -221,12 +224,68 @@ For linked profiles whose provider has **Live extract** rules (v0.56.1):
 
 - A response that brings a **new session token** (a value the login or refresh flow also extracts and an injection rule uses) restarts the provider's **State TTL** from that moment, never past the JWT `exp`. Other values, such as a CSRF token, are updated without extending anything. TTL `0` still means "authenticate every target".
 - This is automatic and has no switch. An app with an absolute limit (for example 8 hours even while active) needs a **Failure** rule so that Corestra notices the lost session.
-- A **new login** drops live-extracted values the login flow does not return, so an old CSRF token never leaves with a new session. Until a response brings a new one, requests are sent **without that field**; this does not count as "not ready". A value the login should return still blocks when it is missing.
+- A **new login** drops live-extracted values the login flow does not return, so an old CSRF token never leaves with a new session. Until a response brings a new one, requests are sent **without that field**; this does not count as "not ready". (Fields handled by [CSRF tokens](#csrf-tokens) are sent as written instead.) A value the login should return still blocks when it is missing.
 - In a login or refresh flow, an extractor that fails stops the flow instead of using the old value.
 - A token that rolls during a Manual run with a pinned session, or between Auto Trigger steps, no longer stops the run: the next step uses the new token. A re-login or a hand-edited state still stops it.
 - Cookies extracted from a response use the **last** `Set-Cookie` of that name, as browsers do; a deleted cookie is no value.
 
 Standalone profiles are different: live extraction never extends their expiry.
+
+## CSRF tokens
+
+A captured request keeps the CSRF token it was captured with. Once the app issues a new one, sending that request again from Repeater, Proxy or Manual Testing is refused. With **Keep CSRF tokens fresh** on, Corestra reads the tokens in the responses a user's session receives and puts the right one into that user's next request. One list of names serves the whole app: no flow or extract rule per page or form.
+
+1. In **Authentication > Auth Providers**, open the provider and pick **Live traffic > CSRF tokens**.
+2. Switch on **Keep CSRF tokens fresh** (off by default).
+3. Check **Token fields**: the names of the form fields, query parameters, JSON keys and headers that carry the token. Common ones are already listed (`_token`, `_csrf`, `csrf_token`, `authenticity_token`, `csrfmiddlewaretoken`, `__RequestVerificationToken`, `X-CSRF-Token`, `X-XSRF-TOKEN`, …). Type any other name and press Enter. Upper and lower case matter for field names, not for header names. **Add common names** puts back the ones you removed.
+4. Press **Ctrl+S** or close the drawer; both save.
+5. With this user's session, open the page that contains the token, then send the request. In Repeater: send the GET of the page with `X-Corestra-User: Alice` (or pick the session with Ctrl+Alt+S), then the POST with the same header.
+
+**Corestra never requests a page by itself.** It only reads responses to requests you send: `<input>` and `<meta>` tags in HTML, JSON, response headers, and the cookies `XSRF-TOKEN` and `csrftoken`.
+
+Only a field the request already has is changed; a field is never added. This works in the query, URL-encoded and multipart forms (uploaded files are unchanged), JSON bodies and headers.
+
+### Which token is sent
+
+1. A token already in the request that this session received and has not sent yet stays, so two open browser tabs each send their own. A browser (Proxy) request keeps every token this session received.
+2. The token of the form that posts to the same path, preferably with the same query (`index.php?r=…`) and the same `_method`.
+3. A token of the whole page (`<meta>`, header, JSON).
+4. A token of another form. This is a guess, so it is not used for browser requests, nor when the app issues a token per form or action.
+5. The `XSRF-TOKEN` or `csrftoken` cookie, for the fields and headers that go with it.
+
+Within each group the newest token is used. Corestra also learns from the pages it has seen:
+
+- The same token in several places is one token for the whole session: the newest one is always used.
+- A token that comes back after another one (a WordPress nonce) can be reused: it stays until its own page has a new one.
+
+What else applies:
+
+- **Paired cookie**: when a token is replaced, the CSRF cookie already in the request (`csrftoken`, `XSRF-TOKEN`, `.AspNetCore.Antiforgery.*`, `__RequestVerificationToken`, …) changes to the one of the token's page. A missing cookie is never added.
+- **Your rules win**: an **Injection** rule of the provider for the same field or cookie wins, and so does [Auto Trigger](Auto-Trigger), which runs later. In live traffic a value written as `{{auth.…}}` is kept too; `{{profile.…}}` is not.
+
+### See what was done
+
+- **Replaced**: the response gets the header `X-Corestra-Csrf: replaced _token from /form; …`, because Burp keeps showing the request as you typed it. The [Log](Log) has an INFO `CSRF token replaced: …`.
+- **No token known yet**: the field goes out as written. The Log has a WARN `CSRF field sent as written: …` with the reason. For live traffic, [Why this session](#why-this-session) shows `1 not applied` and, in the details, for example `Not applied: CSRF _token: no token seen yet on app.example.com; …`. Open the page with this session, then send again.
+- **Already sent once** and still the newest: the token stays, and Why this session shows `CSRF … kept: already sent once…`. If the server refuses it, the token is one-time: reopen the page before each send.
+
+In Repeater, Intruder and Manual Testing the response header also says why a field was left as it is. Scanner gets no header; read the Log.
+
+### Send your own CSRF value
+
+- **A wrong token, or another user's**: add the header `X-Corestra-Csrf: keep` to the request. The CSRF fields go out as you wrote them, and the header is removed before sending. Without it your value is replaced by a valid token, Intruder and Scanner payloads included, and the server looks as if it did not check the token.
+- **No token, an empty one, or two**: delete the field, leave its value empty, or write the field twice in the same place (query or body) with different values. Corestra leaves all three alone.
+- **One-time tokens in Intruder**: Corestra opens no page, so from the second request on the token is used up. Use an [Auto Trigger](Auto-Trigger) that gets the page, extracts the token and then sends. If each response brings the next token, a resource pool with 1 concurrent request is enough.
+
+### Limits of CSRF tokens
+
+- Only live traffic and [Manual Testing](Manual-Testing#choose-the-session), and only Session profiles linked to an Auth Provider. Not Standalone profiles, Flowise runs, steps run by Auto Trigger, Access Testing (**Test this request as other actors…** included), Shadow replay or WebSocket as actors. There the request keeps the token of the user it was captured from, so a 403 or 419 may come from the CSRF check and not from access control.
+- Not seen: tokens in a `<script>`, a link or a `data-*` attribute, tokens built by JavaScript, and tokens in the URL path. A token in the query of a browser request stays as the browser wrote it. In Repeater, a token that came from a link or from JavaScript may be replaced by the page's token of the same name: use `X-Corestra-Csrf: keep`.
+- When several forms with their own tokens post to one path (WordPress `options.php`) or a script posts them elsewhere, or two apps share a host, reopen the right page before sending a second time. `X-Corestra-Csrf` names the page the token came from.
+- HTML pages over 5 MB and JSON over 2 MB are not read; the warning says so.
+- A token is only taken from the host that gets the request. Tokens are kept per host and port (80 and 443 count as one).
+- Tokens are kept in memory and forgotten when the session changes (login, refresh, [Take session for](Authentication#take-a-session-from-a-browser-request), **Clear state**, **Expire now**, an edited state, a failed keep-alive) and when Burp restarts. Corestra's own login flow is not read, so open a page again after a login. A request resent after a [live re-login](#live-re-login-when-the-session-is-lost) therefore usually still carries its old token.
+- Importing a project file made before this feature with **Merge** or **Replace** switches it off for the providers in that file; choose **Keep** to keep it.
 
 ## When the session is not ready (fail closed)
 
@@ -240,13 +299,18 @@ A profile that can log in is **not ready** when its login on demand failed, logi
 
 - Profiles without authentication (plain injection/extraction, for example General picking a token up from Proxy traffic) are never stopped.
 - A session still valid by its expiry keeps being used while re-logins back off.
+- A session that no flow can renew is used until a JWT in it passes its `exp`; then requests stop with a message to take the session again. See [How long a taken session is used](Authentication#how-long-a-taken-session-is-used).
 - A request naming a user with `X-Corestra-User` (or a mapped PwnFox colour) is served only by that user's profile and never falls back to General; see [Choosing a session](Choosing-a-Session#the-x-corestra-user-marker-header).
 
 ## Strip captured identity
 
-**Strip captured identity** (Auth Provider → **Live traffic**, off by default): before a linked user's session is injected, the cookies, headers and query parameters the request was captured with are removed: the names the provider's rules set plus usual session names such as `PHPSESSID`, `token`, `Authorization`. A request captured as Alice and sent as Bob then no longer carries Alice's cookies.
+**Strip captured identity** (Auth Provider → **Live traffic**, off by default): before a linked user's session is injected, the cookies, headers and query parameters the request was captured with are removed: the names the provider's rules set plus usual session names such as `PHPSESSID`, `token`, `Authorization`, and the login cookies of common platforms. A request captured as Alice and sent as Bob then no longer carries Alice's cookies.
 
-Provider rules that inject into Body JSON, Body form or Path (old documents) have no effect anywhere, Access Testing included; the Session Handler logs one WARN per such rule. Write `{{auth.…}}` in the request instead.
+- Platform login cookies: `.ASPXAUTH`, `.AspNetCore.Cookies` (with its parts `C1`, `C2`, …), `.AspNet.ApplicationCookie`, `FedAuth`, `rtFa`, `LtpaToken`, `LtpaToken2`, `MYSAPSSO2`, `wordpress_logged_in_*`, `wordpress_sec_*`.
+- CSRF, load-balancer, WAF and preference cookies stay.
+- The same names are removed wherever Corestra strips the captured identity: Anonymous profiles, Access Testing, Shadow replay, WebSocket as actors, and the option of a Manual Testing actor.
+
+Provider rules that inject into Body JSON, Body form or Path (old documents) have no effect anywhere, Access Testing included; the Session Handler logs one WARN per such rule and sends the request with the other rules (Manual Testing and bound sessions too). Write `{{auth.…}}` in the request instead.
 
 ## During renewal
 
@@ -261,9 +325,11 @@ How to confirm: after renewal, reopen the page with the new session, take its hi
 How to fix it:
 
 1. Keep the Auth Provider for login only (cookies, tokens).
-2. Build a setup step that reopens the page with the current session and extracts the hidden fields (regex on Response/Body, capture group 1).
+2. Build a setup step that reopens the page with the current session and extracts the hidden fields. Press **Suggest** on the action step to get these rules ([what it reads](Flowise-Extract-and-Inject#html-forms-and-redirects)), or write a regex on Response/Body with capture group 1.
 3. Inject those fields into the action with `REQUEST_FORM_FIELD` / `OVERWRITE`.
 4. For live traffic, run this through an [Auto Trigger](Auto-Trigger) on the action request; in Access Testing use a setup flow or a flow-target prefix ([Flow targets](Access-Testing-Flow-Targets)).
+
+When only the CSRF field is old, no flow is needed: switch on [CSRF tokens](#csrf-tokens), reopen the page with the new session and send the action.
 
 Also make the provider's success rule depend on a logged-in marker, not just `200`, and only enable resend-after-relogin for operations that tolerate being sent twice.
 
@@ -312,7 +378,7 @@ The switch at the top of the view (**Sessions | Why this session**) opens a page
 
 - time, tool, request, and the session used (`Source ⇄ Target` when bound, `none`);
 - why: `X-Corestra-User: Bob`, `PwnFox green → X-Corestra-User: Bob`, `scope: Host ~ ^api$ · rule 'Admin'`, `General (no other profile matched)`, `Send with session: chosen in the dialog`, `no session profile matches this Proxy request`, `live session handling is paused`;
-- the outcome: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, plus the response side (`session lost, re-login, resent`).
+- the outcome: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, plus `1 not applied` when a rule or a CSRF token could not be applied, plus the response side (`session lost, re-login, resent`).
 
 **Show** filters by session (or **No session**). Selecting a row shows the reason, the injection rules that ran and the ones that changed nothing (with why), and the request as Corestra sent it and the response in Burp editors (copies of at most 64 KB per message, 8 MB in all, oldest dropped first). Corestra's own sends (Flowise, Manual Testing, Access, resends) are not listed.
 

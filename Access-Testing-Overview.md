@@ -68,6 +68,8 @@ Corestra then:
 
 The template, Data Profile and rows stay, so you can rerun them in a plan later.
 
+**CSRF.** The request keeps the CSRF token of the user it was captured from: [Keep CSRF tokens fresh](Session-Handler#limits-of-csrf-tokens) does not apply to Access Testing. A `403` or `419` may then come from the CSRF check and not from access control. For such a request, use a [flow target](Access-Testing-Flow-Targets) that opens the page and extracts the token first.
+
 ## Worked example: does Bob read Alice's account?
 
 Alice and Bob are both `CUSTOMER` users of `app.example.com`. Alice owns account `acct-alice-001`. The endpoint is `GET /api/accounts/{accountId}`.
@@ -114,7 +116,7 @@ Right-click > **Duplicate as blank template** copies the keys with empty values 
 
 3. Leave **Body** empty, **OK**.
 
-Do not paste Alice's token into the template. At run time Corestra strips captured identity (Authorization, X-Api-Key and similar headers, session-like cookies, token query parameters, and anything the actor's auth will set) before applying the actor's own auth. Values that contain a `{{...}}` placeholder are kept.
+Do not paste Alice's token into the template. At run time Corestra strips captured identity (Authorization, X-Api-Key and similar headers, session-like and [platform login cookies](Session-Handler#strip-captured-identity), token query parameters, and anything the actor's auth will set) before applying the actor's own auth. Values that contain a `{{...}}` placeholder are kept.
 
 Other ways to get a Template:
 

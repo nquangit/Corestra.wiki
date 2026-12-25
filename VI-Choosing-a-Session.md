@@ -54,6 +54,8 @@ Chi tiết:
 - `… does not take INTRUDER requests` (**Requests from** của profile không gồm tool này);
 - `no Session profile matches …`.
 
+**Flowise và Manual Testing cũng dừng.** Áp dụng cho các lần chạy Flowise và actor Manual Testing ở chế độ **default** (Session Handler scope / selection). Request ghi tên user như vậy không được gửi, lần chạy báo lỗi với cùng lý do `no session for X-Corestra-User: Bob (…)`, có cả trong Log. Hai nơi này cũng dừng khi profile của Bob đang bật nhưng chưa sẵn sàng (login lỗi, Auth Profile hoặc Provider bị tắt), dù **Live traffic** của provider chọn gì. Khi step prerequisite của một [Auto Trigger](VI-Auto-Trigger#khi-request-bị-dừng) ghi tên user như vậy, request live bị dừng. Request không ghi tên ai thì không đổi. Muốn gửi step nguyên trạng, xoá header đó khỏi step.
+
 ## Màu PwnFox
 
 Nếu bạn duyệt web bằng container của PwnFox, hãy gán mỗi màu container cho một user: nút **PwnFox colours…** (Session Handler, cạnh **Send with session…**) gán blue, cyan, green, yellow, orange, red, pink, magenta cho các Auth Profile. Cài đặt lưu theo project.

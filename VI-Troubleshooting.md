@@ -73,6 +73,7 @@ Xem [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys).
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | Dropdown chọn flow của Auth Provider trống | Chưa tạo flow, hoặc provider trỏ tới flow đã xóa | Tạo flow trong Flowise trước rồi mở lại editor của provider; flow đã xóa hiện như một lựa chọn bị thiếu để bạn thay. |
+| Auth Provider mới không có login flow thì không lưu được | Bắt buộc có login flow trừ khi **Fallback** là **Manual only** | Đặt **Flows > Fallback** thành **Manual only** và để **Failure & retry** ở **No retry**, hoặc chọn một login flow. |
 | Login chạy trước mọi request | Chưa extract thời hạn và Auth State TTL bằng `0` | Extract thời hạn hoặc đặt TTL. |
 | Alice gửi token của Bob | Row chọn sai Auth Profile, dùng chung credential, hoặc token bị hardcode trong template | Kiểm tra profile được chọn, tách credential cho từng profile, thay giá trị cố định bằng `{{auth.*}}`. |
 | Cookie không được inject | Selector của target COOKIE phải là tên cookie; key `auth.*` không tồn tại sau login | Kiểm tra selector và các key provider extract được. |
@@ -95,10 +96,13 @@ Chi tiết: [Authentication](VI-Authentication), [Công thức xác thực](VI-A
 | Không login lại khi ứng dụng trả 401 | Chưa cấu hình điều kiện "mất session" | Linked: bật failure rule của provider và Target Retry Policy. Standalone: đặt **Re-login on status** / **Re-login if body contains**. |
 | Login lại ngừng một lúc | Login thất bại sẽ chờ lùi dần (30 giây tới 5 phút); 5 lần liên tiếp thì login tự động tạm dừng | Sửa login flow; đọc pill trong view **Sessions**, rồi bấm **Retry now**. |
 | Burp nhận `503` với `Corestra: session '…' not ready` | Session không dùng được (login lỗi, đang backoff mà session đã hết hạn, injection rule thiếu giá trị) và chính sách là **Corestra response** | Sửa login (xem Log), hoặc đặt **When the session is not ready** thành **Drop** / **Send anyway** ở trang **Live traffic** của provider. |
-| Burp nhận `503` `no session for X-Corestra-User: …` | Profile của user được ghi tên đang tắt, không nhận tool đó, hoặc không tồn tại; user đã ghi tên không bao giờ rơi về General | Bật profile (view **Sessions** có nút **Enable**), mở rộng **Requests from**, hoặc sửa giá trị header. |
+| Burp nhận `503` `no session for X-Corestra-User: …`, hoặc lần chạy Flowise hay Manual Testing báo lỗi này | Profile của user được ghi tên đang tắt, không nhận tool đó, hoặc không tồn tại; user đã ghi tên không bao giờ rơi về General | Bật profile (view **Sessions** có nút **Enable**), mở rộng **Requests from**, hoặc sửa hay xoá header. |
 | Không rõ profile nào đã xử lý một request | Nhiều profile, có bind, có màu PwnFox | Mở **Sessions › Why this session**: lý do, rule đã áp và không áp, request đã gửi. |
 | Container PwnFox không nhận session ở một số site | Màu chỉ áp trong target scope của Burp hoặc theo điều kiện không phải header của chính profile | Thêm host vào target scope của Burp hoặc vào scope của profile. |
 | Request bị gửi hai lần | Login lại sẽ gửi lại request lỗi một lần | Dùng `NO_RETRY` (linked) hoặc bỏ chọn **Resend the failed request once** (standalone) với thao tác không idempotent. |
+| CSRF token bị từ chối dù đã bật **Keep CSRF tokens fresh** | Chưa nhận token nào trên host đó từ lần login gần nhất, tên field không có trong **Token fields**, hoặc token dùng một lần đã được gửi | Đọc Log hoặc **Sessions › Why this session**, thêm tên, mở lại trang bằng session này rồi gửi. Xem [CSRF token](VI-Session-Handler#csrf-token). |
+| Giá trị bạn tự đặt trong field CSRF, hoặc payload của Intruder, không phải giá trị được gửi | **Keep CSRF tokens fresh** thay nó bằng token hợp lệ; khi đó response có `X-Corestra-Csrf: replaced …` | Thêm header `X-Corestra-Csrf: keep` vào request. Xem [Tự đặt giá trị CSRF](VI-Session-Handler#tự-đặt-giá-trị-csrf). |
+| Request dừng với thông báo lấy lại session | Một JWT trong session mà không flow nào làm mới được đã qua `exp` | Đăng nhập bằng trình duyệt rồi [lấy session lại](VI-Authentication#lấy-session-từ-một-request-của-browser). |
 | Xác thực lại theo lịch có vẻ trễ | Worker bận hoặc đang backoff sau lỗi | Xem **Project > Scheduler Jobs**: **State**, **Next run (estimated)**, **Last result**. |
 
 Chi tiết: [Session Handler](VI-Session-Handler).
