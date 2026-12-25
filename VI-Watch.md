@@ -240,7 +240,7 @@ Corestra không tự quy đổi tiền tệ hay tự kết luận đúng/sai. Đ
 
 Chuột phải danh sách **Watches**: **Add watch**, **Edit** (chuyển tới **General**), **Duplicate** (chép bản đã lưu gần nhất, ở trạng thái tắt, tên có "(copy)"), **Delete** và **Clear all…**. Các dòng trong bảng **Request variables**, **Observations** và **Expectations** được sửa trực tiếp (nháy đúp vào ô); chuột phải để có **Add variable** / **Add observation** / **Add expectation**, **Move up**, **Move down**, **Remove** (hoặc phím Delete) và **Clear all…**. Chuyển sang watch khác khi còn thay đổi chưa lưu sẽ hỏi "Discard unsaved changes...?". **Revert** nạp lại bản đã lưu.
 
-Watch được lưu trong Burp project, đi kèm import/export ở tab **Project** (export sanitized và exclude-secrets cũng làm sạch request probe), và bị xoá khi dọn dữ liệu project. Kết quả và snapshot không bao giờ được lưu.
+Watch được lưu trong Burp project, đi kèm import/export ở tab **Project**, và bị xoá khi dọn dữ liệu project. Kết quả và snapshot không bao giờ được lưu.
 
 ## Giới hạn và lưu ý
 

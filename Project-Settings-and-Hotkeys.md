@@ -2,7 +2,7 @@
 
 # Project Settings and Hotkeys
 
-The **Project** tab holds everything that is not a feature on its own: project details, how Corestra sends its own HTTP requests, import/export with secret sanitization, extension-wide settings (update check and hotkeys), the scheduler monitor and the data cleanup button. Use it when you set up a new assessment, share a project, or something about sending or scheduling looks wrong.
+The **Project** tab holds everything that is not a feature on its own: project details, how Corestra sends its own HTTP requests, import/export, extension-wide settings (update check and hotkeys), the scheduler monitor and the data cleanup button. Use it when you set up a new assessment, share a project, or something about sending or scheduling looks wrong.
 
 ## Before you start
 
@@ -54,24 +54,10 @@ Proxy Pipeline timeouts: 10 s to connect to the listener, 30 s to read.
 ## Export a project
 
 1. Open **Corestra > Project**.
-2. Choose the **Secrets** mode next to **Export Project** (default *Sanitized export*). It applies to every section of the project file: flows, manual drafts, Authentication, Access Testing, Session Handler profiles and watches.
-3. Click **Export Project**. For `FULL_EXPORT` you must confirm a warning first.
-4. Pick a file name (default: the project name, or `corestra-project.json`) and save. The file is written to a temporary file first and then moved into place, so a failed write never leaves half a file.
+2. Click **Export Project**. The file covers every section: flows, manual drafts, Authentication, Access Testing, Session Handler profiles and watches.
+3. Pick a file name (default: the project name, or `corestra-project.json`) and save. The file is written to a temporary file first and then moved into place, so a failed write never leaves half a file.
 
-| Mode | What happens to secrets | Use for |
-|---|---|---|
-| *Sanitized export* (`SANITIZED_EXPORT`) | Secret values are replaced with `<redacted>`. | Sharing with teammates or attaching to a ticket (default). |
-| *Exclude secrets* (`EXCLUDE_SECRETS`) | Secret values are removed (empty), auth state and session state values are dropped. | Sharing a configuration skeleton with no trace of secrets. |
-| *Full export* (`FULL_EXPORT`) | Everything as stored, including tokens, cookies, credentials and object IDs. | Your own backup in trusted storage. |
-| `ENCRYPTED_EXPORT` | Not implemented; not offered in the UI. | — |
-
-In both sanitized modes Corestra:
-
-- redacts credentials, cached auth state, session state values and sensitive Data Profile keys;
-- redacts `Authorization`, `Cookie` and other sensitive-named headers, JWTs, and inline fields such as `access_token`, `refresh_token`, `csrf_token`, `session_id`, `api_key`, `client_secret`, `password`, `device_id`, `card_number` in stored requests (paths, headers and bodies of flow steps, manual drafts and watch probes);
-- redacts hardcoded values in inject rules and Session Handler injection rules, TOTP secrets and OTP-named keys;
-- drops the captured last response of every step, because responses can contain arbitrary secrets;
-- keeps placeholder-only values such as `Bearer {{auth.accessToken}}`, so the imported project still works once someone fills in credentials.
+Since v0.53.0 there is one export mode: every value is written as it is, including credentials, tokens, cookies, TOTP secrets and captured responses. Keep the file as safe as the credentials in it, and remove what others must not see before you share it.
 
 Runtime Access Testing scenarios are never stored in project files.
 
@@ -93,7 +79,7 @@ Details:
 
 - A section the file does not have, or cannot read, is shown with the reason and kept; it is never silently replaced by defaults.
 - Settings **Merge** keeps your send mode, proxy and switches and merges transform groups, flow groups and Global Retry profiles by name/id. Imported Shadow settings always land switched off (see [Shadow Replay](Shadow-Replay)).
-- Values are written as the file has them. When the items a section writes contain `<redacted>` placeholders (a sanitized file), the preview warns with their count; re-enter those values before running anything.
+- Values are written as the file has them. When the items a section writes contain `<redacted>` placeholders (a file from an older version that masked secrets), the preview warns with their count; re-enter those values before running anything.
 - A Flowise or Manual flow whose id already exists here with other content is added as a copy with a new id, and every reference to it in the file follows the copy (trigger actions, flow groups, Auth Provider login/refresh/validate flows, Access flow targets, Session Handler login flows). An identical flow is skipped.
 - Import is refused while an Access Testing plan or a Manual Testing send runs.
 
@@ -104,7 +90,7 @@ Details:
 - **Export Flow(s)** opens **Select Flows to Export** (all flows selected; equal names are told apart by step count and position). The file is a flow-only document named `flows-export.json` by default.
 - **Import Flow(s)** opens the same preview as **Import Project**.
 
-Flow-only export is **not sanitized**: it contains the stored requests with their headers and the captured last responses. Treat it like a full export, or use **Export Project** with a sanitized mode to share flows.
+Flow-only export contains the stored requests with their headers and the captured last responses. Treat it like a project export.
 
 ## Turn the update check on or off
 
@@ -205,10 +191,8 @@ Kinds without a section (Manual Testing lanes, marks, Auth Profile state checkpo
 
 ## Limits and gotchas
 
-- The **Secrets** mode covers the entire project file, not only Access Testing.
-- **Export Flow(s)** is never sanitized and includes captured responses.
-- Import writes values exactly as the file has them; a sanitized file imports `<redacted>` placeholders, which the preview counts.
-- Sanitization is pattern-based. Secrets in unusual field names or free text can survive; review a sanitized file before sending it outside your team.
+- **Export Project** and **Export Flow(s)** never mask anything; both include captured responses.
+- Import writes values exactly as the file has them; a file from before v0.53.0 may hold `<redacted>` placeholders, which the preview counts.
 - Proxy Pipeline needs a running listener. If the listener is stopped or the port is wrong, every Corestra send fails with a connection error (see [Troubleshooting](Troubleshooting)).
 - An invalid **Port:** value (not 1 to 65535) is rejected with **Invalid Project Settings** and the previous value is restored.
 - Stored hotkeys that became invalid (for example edited by hand) fall back to the defaults.

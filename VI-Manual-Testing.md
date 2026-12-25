@@ -313,7 +313,7 @@ Không chuyển response binary qua `bodyToString` trước khi base64. Xem [Flo
 
 ## Giới hạn và lưu ý
 
-- Được lưu trong Burp project (tách khỏi flow Flowise) và trong export/import project: manual flow, template request, rule, thứ tự step, override send mode, checkbox inject rule và **⚙ Flow settings** (rule dùng chung, step bị loại trừ, biến mặc định). Export sanitized / exclude-secrets cũng áp dụng cho manual flow.
+- Được lưu trong Burp project (tách khỏi flow Flowise) và trong export/import project: manual flow, template request, rule, thứ tự step, override send mode, checkbox inject rule và **⚙ Flow settings** (rule dùng chung, step bị loại trừ, biến mặc định).
 - Cũng lưu trong project: actor (tên, ID Auth/Data profile và session), mark và ghi chú ở Compare, ignore rules của Compare.
 - Chỉ trong RAM (mất khi reload): biến, session binding, tiến trình chạy, request đã render, breakpoint và Flow Log.
 - **Clean Burp Project Data** xoá cả manual flow. Dọn dẹp và import bị chặn khi đang có lượt chạy manual.

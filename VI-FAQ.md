@@ -41,7 +41,8 @@ báo ([Ma trận và kết quả](VI-Access-Testing-Matrix-and-Results)).
 ### Vì sao UI hiện token, cookie, mật khẩu ở dạng thô?
 
 Người pentest cần thấy giá trị thật để kiểm chứng; che đi chỉ làm chậm và gây nhầm. UI không che, chuỗi dài
-được wrap. Ranh giới bảo mật nằm ở **đầu ra**: file export và finding draft được làm sạch secret. Copy trong
+được wrap. Chỉ finding draft được che secret; file
+export giữ nguyên mọi giá trị nên hãy cất giữ cẩn thận. Copy trong
 bảng mặc định lấy `{{placeholder}}`, muốn giá trị thô thì dùng Copy value (Ctrl+Shift+C).
 
 ### Dữ liệu được lưu ở đâu?

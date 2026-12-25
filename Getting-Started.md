@@ -122,7 +122,7 @@ For access-control testing, this order avoids most rework:
 8. Dry run / render only to validate variables before sending anything.
 9. Run selected rows or the whole plan.
 10. Review results, evidence, post-checks and finding drafts.
-11. Export a sanitized project to share ([Project Settings and Hotkeys](Project-Settings-and-Hotkeys)).
+11. Export the project as a backup; the file contains every secret ([Project Settings and Hotkeys](Project-Settings-and-Hotkeys)).
 
 ## Safety notes
 
@@ -130,7 +130,7 @@ For access-control testing, this order avoids most rework:
 - Dry run before sending real requests; keep generated matrix rows disabled until you have read them.
 - Mark state-changing and consumable templates accurately, add post-checks for denied state-changing attempts, and use teardown for test data you create.
 - Session Handler, Auto Trigger, Global Retry and Shadow replay act on live Burp traffic (including Scanner and Intruder when enabled). Scope them narrowly and disable them when not needed.
-- Share sanitized exports by default. A full export contains tokens, cookies and credentials.
+- An export contains tokens, cookies and credentials as they are. Remove them before sharing the file.
 
 ## Limits and gotchas
 

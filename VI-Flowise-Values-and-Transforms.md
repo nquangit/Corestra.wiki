@@ -304,7 +304,7 @@ Cấu hình 2FA thường gặp: đặt `{{totp:credentials.otp}}` trong flow lo
 - Mã TOTP tính theo giờ hệ thống (Unix time nên múi giờ không ảnh hưởng). Nếu đồng hồ server lệch, đặt **Project > Extension > TOTP clock offset** (số giây server nhanh hơn, âm nếu chậm hơn).
 - Diagnostic chỉ nêu tên biến, không bao giờ in secret hay giá trị.
 - Chuỗi transform đúng cú pháp vẫn có thể lỗi với dữ liệu thực tế khác độ dài hoặc định dạng; hãy thử với mẫu sát thực tế.
-- Export project đã sanitize sẽ che giá trị `otpauth://` và các key giống OTP; xem [Project Settings và Hotkeys](VI-Project-Settings-and-Hotkeys).
+- File export project chứa nguyên secret `otpauth://`; xem [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys).
 
 ## Xem thêm
 

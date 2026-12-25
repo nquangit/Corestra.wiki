@@ -2,7 +2,7 @@
 
 # Cài đặt project và phím tắt
 
-Tab **Project** chứa mọi thứ không thuộc riêng tính năng nào: thông tin project, cách Corestra tự gửi request HTTP, import/export kèm sanitize secret, cài đặt chung của extension (kiểm tra cập nhật và phím tắt), bảng theo dõi scheduler và nút dọn dữ liệu. Dùng khi bắt đầu một đợt đánh giá mới, chia sẻ project, hoặc khi việc gửi request hay lập lịch có gì bất thường.
+Tab **Project** chứa mọi thứ không thuộc riêng tính năng nào: thông tin project, cách Corestra tự gửi request HTTP, import/export, cài đặt chung của extension (kiểm tra cập nhật và phím tắt), bảng theo dõi scheduler và nút dọn dữ liệu. Dùng khi bắt đầu một đợt đánh giá mới, chia sẻ project, hoặc khi việc gửi request hay lập lịch có gì bất thường.
 
 ## Trước khi bắt đầu
 
@@ -54,24 +54,10 @@ Timeout của Proxy Pipeline: 10 giây để kết nối tới listener, 30 giâ
 ## Export project
 
 1. Mở **Corestra > Project**.
-2. Chọn chế độ **Secrets** cạnh **Export Project** (mặc định *Sanitized export*). Chế độ này áp dụng cho mọi phần của file project: flow, manual draft, Authentication, Access Testing, Session Handler profile và watch.
-3. Bấm **Export Project**. Với `FULL_EXPORT` bạn phải xác nhận một cảnh báo trước.
-4. Chọn tên file (mặc định là tên project, hoặc `corestra-project.json`) và lưu. File được ghi ra file tạm trước rồi mới chuyển vào chỗ, nên ghi lỗi giữa chừng không để lại file dở.
+2. Bấm **Export Project**. File gồm mọi phần: flow, manual draft, Authentication, Access Testing, Session Handler profile và watch.
+3. Chọn tên file (mặc định là tên project, hoặc `corestra-project.json`) và lưu. File được ghi ra file tạm trước rồi mới chuyển vào chỗ, nên ghi lỗi giữa chừng không để lại file dở.
 
-| Mode | Secret được xử lý thế nào | Dùng cho |
-|---|---|---|
-| *Sanitized export* (`SANITIZED_EXPORT`) | Giá trị secret thay bằng `<redacted>`. | Chia sẻ với đồng đội hoặc đính kèm ticket (mặc định). |
-| *Exclude secrets* (`EXCLUDE_SECRETS`) | Giá trị secret bị xóa (để trống), auth state và giá trị session state bị bỏ. | Chia sẻ khung cấu hình không còn dấu vết secret. |
-| *Full export* (`FULL_EXPORT`) | Giữ nguyên mọi thứ, gồm token, cookie, credential và ID đối tượng. | Bản backup của riêng bạn ở nơi lưu trữ tin cậy. |
-| `ENCRYPTED_EXPORT` | Chưa triển khai; không có trong UI. | — |
-
-Ở cả hai chế độ sanitize, Corestra:
-
-- redact credential, auth state đã cache, giá trị session state và các key nhạy cảm của Data Profile;
-- redact `Authorization`, `Cookie` và các header có tên nhạy cảm khác, JWT, và các trường inline như `access_token`, `refresh_token`, `csrf_token`, `session_id`, `api_key`, `client_secret`, `password`, `device_id`, `card_number` trong request đã lưu (path, header và body của flow step, manual draft và watch probe);
-- redact giá trị hardcode trong inject rule và injection rule của Session Handler, secret TOTP và các key có tên OTP;
-- bỏ response đã capture gần nhất của mọi step, vì response có thể chứa secret bất kỳ;
-- giữ các giá trị chỉ gồm placeholder như `Bearer {{auth.accessToken}}`, để project import vào vẫn dùng được sau khi điền lại credential.
+Từ v0.53.0 chỉ còn một chế độ export: mọi giá trị được ghi nguyên như đang lưu, gồm credential, token, cookie, secret TOTP và response đã capture. Hãy giữ file an toàn như chính các credential trong đó, và xoá những gì người khác không được thấy trước khi chia sẻ.
 
 Scenario runtime của Access Testing không bao giờ được lưu vào file project.
 
@@ -93,7 +79,7 @@ Chi tiết:
 
 - Phần không có trong file, hoặc không đọc được, hiện lý do và được giữ nguyên; không bao giờ lặng lẽ bị thay bằng giá trị mặc định.
 - **Merge** phần Settings giữ send mode, proxy và các công tắc của bạn; gộp transform group, flow group và profile Global Retry theo tên/id. Cài đặt Shadow được import luôn ở trạng thái tắt (xem [Shadow Replay](VI-Shadow-Replay)).
-- Giá trị được ghi đúng như trong file. Nếu các mục sắp ghi có giá trị `<redacted>` (file đã sanitize), màn hình xem trước cảnh báo kèm số lượng; nhập lại các giá trị đó trước khi chạy bất cứ thứ gì.
+- Giá trị được ghi đúng như trong file. Nếu các mục sắp ghi có giá trị `<redacted>` (file từ bản cũ có che secret), màn hình xem trước cảnh báo kèm số lượng; nhập lại các giá trị đó trước khi chạy bất cứ thứ gì.
 - Flow (Flowise hoặc Manual) trùng id nhưng nội dung khác được thêm thành bản sao với id mới; mọi tham chiếu tới nó trong file đi theo bản sao (action trigger flow, flow group, flow login/refresh/validate của Auth Provider, flow target của Access, flow login của Session Handler). Flow giống hệt thì bỏ qua.
 - Không import được khi Access Testing plan hoặc Manual Testing đang gửi request.
 
@@ -104,7 +90,7 @@ Chi tiết:
 - **Export Flow(s)** mở hộp **Select Flows to Export** (mọi flow được chọn sẵn; flow trùng tên được phân biệt bằng số step và vị trí). File là tài liệu chỉ chứa flow, mặc định tên `flows-export.json`.
 - **Import Flow(s)** mở cùng màn hình xem trước như **Import Project**.
 
-Export flow **không được sanitize**: file chứa request đã lưu cùng header và response đã capture gần nhất. Hãy xử lý nó như một bản full export, hoặc dùng **Export Project** với chế độ sanitize để chia sẻ flow.
+Export flow chứa request đã lưu cùng header và response đã capture gần nhất. Hãy xử lý nó như một bản export project.
 
 ## Bật hoặc tắt kiểm tra cập nhật
 
@@ -205,10 +191,8 @@ Các loại không thuộc phần nào (lane, mark của Manual Testing, checkpo
 
 ## Giới hạn và lưu ý
 
-- Chế độ **Secrets** áp dụng cho toàn bộ file project, không chỉ Access Testing.
-- **Export Flow(s)** không bao giờ được sanitize và có kèm response đã capture.
-- Import ghi giá trị đúng như trong file; file đã sanitize sẽ import cả placeholder `<redacted>`, màn hình xem trước có đếm số lượng.
-- Sanitize dựa trên mẫu tên. Secret nằm trong tên trường lạ hoặc văn bản tự do vẫn có thể lọt qua; xem lại file đã sanitize trước khi gửi ra ngoài nhóm.
+- **Export Project** và **Export Flow(s)** không che gì cả; cả hai đều kèm response đã capture.
+- Import ghi giá trị đúng như trong file; file từ trước v0.53.0 có thể chứa placeholder `<redacted>`, màn hình xem trước có đếm số lượng.
 - Proxy Pipeline cần listener đang chạy. Nếu listener dừng hoặc sai port, mọi request Corestra gửi đều lỗi kết nối (xem [Xử lý sự cố](VI-Troubleshooting)).
 - Giá trị **Port:** không hợp lệ (ngoài 1 tới 65535) bị từ chối với hộp **Invalid Project Settings** và giá trị cũ được khôi phục.
 - Bộ phím tắt đã lưu mà trở nên không hợp lệ (ví dụ bị sửa tay) sẽ quay về mặc định.

@@ -304,7 +304,7 @@ Typical 2FA setup: put `{{totp:credentials.otp}}` in the login flow used by the 
 - TOTP codes use the system clock (Unix time, so time zones do not matter). If the target's clock is off, set **Project > Extension > TOTP clock offset** (seconds the target is ahead, negative if behind).
 - Diagnostics name the variable, never the secret or the value.
 - A transform chain that is valid can still fail on run-time data of a different length or format; test with realistic samples.
-- Sanitized project exports redact `otpauth://` values and OTP-like keys; see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
+- Project exports contain `otpauth://` secrets as they are; see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
 
 ## See also
 

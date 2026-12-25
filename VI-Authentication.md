@@ -318,7 +318,7 @@ Khi traffic thấy TTL cục bộ đã hết, auth runtime cũng thử keep-aliv
 - Scheduler keep-alive chạy song song tối đa 4 actor, mỗi actor một lượt maintenance tại một thời điểm; backoff chỉ là trạng thái runtime và bị xóa khi reload extension.
 - Keep-alive giữ session, không giữ form context của ứng dụng. Xem [Session Handler](VI-Session-Handler) cho trường hợp page/processor ID cũ.
 - TOTP: không bao giờ đặt `totp` trong extract rule (editor từ chối). Mã tính theo giờ hệ thống; nếu đồng hồ server lệch, đặt **Project > Extension > TOTP clock offset**. TOTP secret không hiện ra trong `auth.*`.
-- Export project dạng sanitized che các giá trị `otpauth://` và key như `otp`, `totp`, `otpSecret`, `mfaSecret`. Không chia sẻ credentials thật trong bản export chưa sanitize.
+- File export project chứa nguyên credential và secret `otpauth://`; xem [Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys).
 
 ## Xem thêm
 

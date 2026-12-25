@@ -122,7 +122,7 @@ Với kiểm thử phân quyền, thứ tự sau giúp tránh phải làm lại:
 8. Dry run / render only để kiểm tra biến trước khi gửi gì.
 9. Chạy các row đã chọn hoặc cả plan.
 10. Xem kết quả, evidence, post-check và finding draft.
-11. Export project đã sanitize để chia sẻ ([Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys)).
+11. Export project để backup; file chứa mọi secret ([Cài đặt project và phím tắt](VI-Project-Settings-and-Hotkeys)).
 
 ## Lưu ý an toàn
 
@@ -130,7 +130,7 @@ Với kiểm thử phân quyền, thứ tự sau giúp tránh phải làm lại:
 - Dry run trước khi gửi request thật; giữ matrix row được sinh tự động ở trạng thái disabled cho tới khi đọc kỹ.
 - Đánh dấu đúng template làm thay đổi trạng thái hoặc tiêu hao tài nguyên, thêm post-check cho các thao tác thay đổi trạng thái bị từ chối, và dùng teardown cho dữ liệu test tự tạo.
 - Session Handler, Auto Trigger, Global Retry và Shadow replay tác động lên traffic thật của Burp (kể cả Scanner và Intruder khi được bật). Giới hạn scope hẹp và tắt khi không cần.
-- Mặc định chia sẻ bản export đã sanitize. Bản full export chứa token, cookie và credential.
+- File export chứa nguyên token, cookie và credential. Xoá chúng trước khi chia sẻ file.
 
 ## Giới hạn và lưu ý
 

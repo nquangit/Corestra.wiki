@@ -240,7 +240,7 @@ Corestra never converts currencies or decides whether a transfer was right. Read
 
 Right-click the **Watches** list: **Add watch**, **Edit** (jumps to **General**), **Duplicate** (copies the last saved version, disabled, named "(copy)"), **Delete** and **Clear all…**. Rows in the **Request variables**, **Observations** and **Expectations** tables are edited in place (double-click a cell); right-click for **Add variable** / **Add observation** / **Add expectation**, **Move up**, **Move down**, **Remove** (or the Delete key) and **Clear all…**. Switching to another watch with unsaved edits asks "Discard unsaved changes...?". **Revert** reloads the saved version.
 
-Watches are saved in the Burp project, included in **Project** import/export (sanitized and exclude-secrets exports also sanitize the probe request), and removed by project data cleanup. Results and snapshots are never saved.
+Watches are saved in the Burp project, included in **Project** import/export, and removed by project data cleanup. Results and snapshots are never saved.
 
 ## Limits and gotchas
 

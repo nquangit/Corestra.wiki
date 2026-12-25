@@ -147,10 +147,10 @@ Details: [Access Testing Overview](Access-Testing-Overview), [Access Testing: Fl
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Imported project cannot log in | Sanitized export replaced secrets with `<redacted>` or removed them | Re-enter credentials and static secrets. |
+| Imported project cannot log in | The file comes from a version before v0.53.0 that masked secrets (`<redacted>`) | Re-enter credentials and static secrets. |
 | An import changed more than expected | A section was set to **Replace** in the preview | Click **Undo last import** on the Import / Export page. |
 | Data is listed under **Danger Zone › Recovered data** | Corestra could not read a stored document (for example written by a newer version) and moved it aside | Right-click → **Restore…** (import preview) or **Export to file…**. |
-| Shared flow file contains tokens | **Export Flow(s)** is never sanitized | Share a sanitized **Export Project** instead. |
+| Shared export file contains tokens | Exports write every value as it is | Remove the secrets from the file before sharing; replace tokens already shared. |
 | `Proxy port must be a number from 1 to 65535.` | Invalid port in **HTTP send mode** | Enter a valid port; the old value is restored. |
 | Burp project file is large but Corestra data is small | Burp history and Logger data dominate | The **Danger Zone** number only counts Corestra's own data. |
 

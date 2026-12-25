@@ -313,7 +313,7 @@ Do not convert a binary response with `bodyToString` before base64. See [Flowise
 
 ## Limits and gotchas
 
-- Saved in the Burp project (separately from Flowise flows) and in project export/import: manual flows, request templates, rules, step order, send-mode overrides, the inject-rule checkbox and **⚙ Flow settings** (shared rules, excluded steps, default variables). Sanitized / exclude-secrets exports apply to manual flows too.
+- Saved in the Burp project (separately from Flowise flows) and in project export/import: manual flows, request templates, rules, step order, send-mode overrides, the inject-rule checkbox and **⚙ Flow settings** (shared rules, excluded steps, default variables).
 - Also saved in the project: actors (name, Auth/Data profile and session IDs), Compare marks and notes, Compare ignore rules.
 - Runtime only (lost on reload): variables, session binding, run progress, rendered requests, breakpoints and Flow Log.
 - **Clean Burp Project Data** removes manual flows. Cleanup and import are blocked while a manual run is active.

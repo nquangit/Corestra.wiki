@@ -148,7 +148,7 @@ Blank keys are ignored; with duplicate keys the first one counts.
 
 There is no Aggregation page: each trigger aggregates on its own (see [Aggregation](#aggregation-and-session-handling-registration)). **Flow** page: **Enable this flow**, **Register as session-handling prerequisite** and the flow's **Organizer log** mode.
 
-Flow settings apply on every path that runs the flow: **Run flow** / **Run step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Sanitized exports redact shared literal inject values and default variable values the same way as step values; placeholders such as `{{credentials.password}}` are kept.
+Flow settings apply on every path that runs the flow: **Run flow** / **Run step**, Manual Testing, triggered child flows, Auth Provider login and keep-alive flows, Auto Trigger (prerequisites, the live request, downstream steps), Access Flow Targets, scenario setup and teardown. Missing-variable checks (Run Context, Auto Trigger inputs, Auth Provider) also count shared rules and treat default variables as present. They are saved with the flow and copied with it; older projects open unchanged. Exports contain their values as they are.
 
 ## Change a stored request
 

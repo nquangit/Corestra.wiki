@@ -147,10 +147,10 @@ Chi tiết: [Tổng quan Access Testing](VI-Access-Testing-Overview), [Access Te
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
-| Project vừa import không login được | Export đã sanitize thay secret bằng `<redacted>` hoặc xóa đi | Nhập lại credential và secret tĩnh. |
+| Project vừa import không login được | File từ bản trước v0.53.0, khi secret còn bị che (`<redacted>`) | Nhập lại credential và secret tĩnh. |
 | Import thay đổi nhiều hơn mong đợi | Một phần được đặt **Replace** trong màn hình xem trước | Bấm **Undo last import** ở trang Import / Export. |
 | Dữ liệu nằm trong **Danger Zone › Recovered data** | Corestra không đọc được một tài liệu đã lưu (ví dụ do bản mới hơn ghi) và đã chuyển nó sang chỗ riêng | Chuột phải → **Restore…** (màn hình xem trước import) hoặc **Export to file…**. |
-| File flow chia sẻ có chứa token | **Export Flow(s)** không bao giờ được sanitize | Chia sẻ bằng **Export Project** đã sanitize. |
+| File export đã chia sẻ có chứa token | Export ghi nguyên mọi giá trị | Xoá secret khỏi file trước khi chia sẻ; thay các token đã lộ. |
 | `Proxy port must be a number from 1 to 65535.` | Port không hợp lệ trong **HTTP send mode** | Nhập port hợp lệ; giá trị cũ được khôi phục. |
 | File Burp project lớn nhưng dữ liệu Corestra nhỏ | History và dữ liệu Logger của Burp chiếm phần lớn | Con số ở **Danger Zone** chỉ tính dữ liệu riêng của Corestra. |
 

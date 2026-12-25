@@ -216,7 +216,7 @@ Authorization code + PKCE cần thêm **Authorization endpoint**, **Redirect URI
 
 - Provider injection không áp vào các step login, refresh, validate hay keep-alive của chính provider.
 - Headers và Cookies của profile luôn ghi đè; chỉ dùng cho giá trị thật sự thuộc actor đó.
-- Không đưa secret thật vào bản export chia sẻ; dùng export dạng sanitized.
+- File export giữ nguyên mọi secret: xoá secret thật trước khi chia sẻ file.
 
 ## Xem thêm
 

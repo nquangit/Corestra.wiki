@@ -318,7 +318,7 @@ When traffic finds the local TTL expired, the auth runtime also tries keep-alive
 - The keep-alive scheduler runs at most 4 actors in parallel, one maintenance per actor at a time; backoff is runtime-only and reset by reloading the extension.
 - Keep-alive keeps the session, not the application's form context. See [Session Handler](Session-Handler) for stale page/processor IDs.
 - TOTP: never put `totp` in an extract rule (the editor refuses it). Codes use the system clock; if the server's clock is off, set **Project > Extension > TOTP clock offset**. TOTP secrets are not visible in `auth.*`.
-- Sanitized project export redacts `otpauth://` values and keys such as `otp`, `totp`, `otpSecret`, `mfaSecret`. Do not share real credentials in unsanitized exports.
+- A project export contains credentials and `otpauth://` secrets as they are; see [Project Settings and Hotkeys](Project-Settings-and-Hotkeys).
 
 ## See also
 

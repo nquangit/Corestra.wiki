@@ -216,7 +216,7 @@ Authorization code + PKCE also asks for the **Authorization endpoint** and **Red
 
 - Provider injection is not applied to the provider's own login, refresh, validate or keep-alive steps.
 - Profile Headers and Cookies always overwrite; use them only for values that really belong to that actor.
-- Never put real secrets in shared exports; use the sanitized export.
+- Exports hold every secret as it is: remove real ones before sharing a file.
 
 ## See also
 

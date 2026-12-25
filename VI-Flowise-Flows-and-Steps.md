@@ -148,7 +148,7 @@ Trang **Target**: danh sách target rule có thứ tự, đổi nơi kết nối
 
 Không còn trang Aggregation: mỗi trigger tự tổng hợp output (xem [Aggregation](#aggregation-và-đăng-ký-session-handling)). Trang **Flow**: **Enable this flow**, **Register as session-handling prerequisite** và chế độ **Organizer log** của flow.
 
-Flow settings áp dụng trên mọi đường chạy flow: **Run flow** / **Run step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. Export đã làm sạch che giá trị literal của inject rule chung và giá trị biến mặc định giống như giá trị của step; placeholder như `{{credentials.password}}` được giữ nguyên.
+Flow settings áp dụng trên mọi đường chạy flow: **Run flow** / **Run step**, Manual Testing, flow con được trigger, flow login và keep-alive của Auth Provider, Auto Trigger (prerequisite, request live, step downstream), Access Flow Target, scenario setup và teardown. Các bước kiểm tra biến thiếu (Run Context, input của Auto Trigger, Auth Provider) cũng tính đến rule chung và coi biến mặc định là đã có. Thiết lập được lưu cùng flow và đi theo bản sao của flow; project cũ vẫn mở bình thường. File export chứa nguyên các giá trị này.
 
 ## Sửa request đã lưu
 

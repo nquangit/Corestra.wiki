@@ -42,8 +42,8 @@ Profile you declare ([Matrix and results](Access-Testing-Matrix-and-Results)).
 ### Why does the UI show tokens, cookies and passwords raw?
 
 Testers need the real value to verify things; masking only slows them down and misleads. The UI never masks and
-wraps long values. The security boundary is the **output**: file exports and finding drafts are redacted. Table
-copy gives the `{{placeholder}}` by default; Copy value (Ctrl+Shift+C) gives the raw value.
+wraps long values. Only finding drafts are redacted;
+exported files hold every value as it is, so protect them. Table copy gives the `{{placeholder}}` by default; Copy value (Ctrl+Shift+C) gives the raw value.
 
 ### Where is my data stored?
 
