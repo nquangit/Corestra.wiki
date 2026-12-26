@@ -122,6 +122,8 @@ Các phím này dùng khi tab Corestra (hoặc vùng ghi bên dưới) đang đ�
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Mọi chỗ trong tab Corestra: chuyển tới tab, flow, profile, trang cài đặt hoặc chạy một thao tác |
 | **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Tab chi tiết của Flowise và Manual Testing (đưa cửa sổ pop-out lên trước) |
+| **Run the selected step** | `Ctrl+Enter` | Flowise, cả trong cửa sổ chi tiết đã tách ra. Chưa chọn step thì trạng thái chạy sẽ báo |
+| **Stop the run** | `Ctrl+Alt+X` | Flowise, khi flow hoặc step đang chạy |
 | **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Editor request/response của Flowise |
 | **Save the open extract/inject rule editor** | `Ctrl+S` | Trang sửa rule trong tab Rules của Flowise |
 | **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |

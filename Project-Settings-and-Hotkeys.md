@@ -122,6 +122,8 @@ These work while the Corestra tab (or the named area) has focus and are listed o
 |---|---|---|
 | **Open command palette** | `Ctrl+Alt+K` | Anywhere in the Corestra tab: go to a tab, flow, profile or settings page, or run an action |
 | **Collapse / restore detail tabs** | `Ctrl+Alt+D` | Flowise and Manual Testing detail tabs (brings a popped-out window to the front) |
+| **Run the selected step** | `Ctrl+Enter` | Flowise, also in the popped-out detail window. No step selected: the run status says so |
+| **Stop the run** | `Ctrl+Alt+X` | Flowise, while a flow or step runs |
 | **Toggle the extract/inject Highlight view** | `Ctrl+Alt+I` | Flowise request/response editors |
 | **Save the open extract/inject rule editor** | `Ctrl+S` | Flowise Rules tab, inline rule editor page |
 | **Switch manual flow** | `Ctrl+Alt+P` | Manual Testing |

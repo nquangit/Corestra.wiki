@@ -192,7 +192,7 @@ Các nút nằm trên toolbar Flowise.
    - **Custom variables…** (dialog **Run Context · custom variables**): mỗi dòng một `key=value`; dòng bắt đầu bằng `#` bị bỏ qua; value được chứa thêm dấu `=`. Custom variable ghi đè giá trị từ profile.
    - **Clear context** xoá cả ba.
    Context chỉ là trạng thái UI cục bộ, không lưu vào flow.
-2. Bấm **Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối. **Run step** và **Run from here** dùng lại các giá trị mà lần chạy trước của flow để lại. **Stop** hiện ở chỗ Run flow khi đang chạy và không gửi thêm step nào; nút Run chỉ bật lại khi request đang bay đã xong. **Run flow** bị tắt khi flow chưa có step nào đang bật.
+2. Bấm **Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **Run step** (`Ctrl+Enter`) để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối. **Run step** và **Run from here** dùng lại các giá trị mà lần chạy trước của flow để lại. **Stop** (`Ctrl+Alt+X`) hiện ở chỗ Run flow khi đang chạy và không gửi thêm step nào; nút Run chỉ bật lại khi request đang bay đã xong. **Run flow** bị tắt khi flow chưa có step nào đang bật.
 3. Trước khi gửi, Corestra kiểm tra mọi key `credentials.*`, `auth.*`, `data.*` mà inject rule đang bật dùng đều có sẵn (từ context hoặc từ extractor đang bật ở step trước). Nếu thiếu, dialog **Incomplete Run Context** nêu tên các key thiếu.
 
 Kết quả:

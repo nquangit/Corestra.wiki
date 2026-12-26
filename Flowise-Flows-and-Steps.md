@@ -192,7 +192,7 @@ The buttons are on the Flowise toolbar.
    - **Custom variables…** (title **Run Context · custom variables**): one `key=value` per line; `#` lines are ignored; values may contain `=`. Custom values override profile values.
    - **Clear context** resets all three.
    The context is local UI state; it is not saved in the flow.
-2. Click **Run flow** to run every enabled step from first to last, select a step and click **Run step** to send only that one, or **Run from here** to run from the selected step to the end. **Run step** and **Run from here** reuse the values the last run of the flow ended with. **Stop** takes the place of Run flow during a run and sends no further step; Run stays disabled until the request in flight has ended. **Run flow** is disabled while the flow has no enabled step.
+2. Click **Run flow** to run every enabled step from first to last, select a step and click **Run step** (`Ctrl+Enter`) to send only that one, or **Run from here** to run from the selected step to the end. **Run step** and **Run from here** reuse the values the last run of the flow ended with. **Stop** (`Ctrl+Alt+X`) takes the place of Run flow during a run and sends no further step; Run stays disabled until the request in flight has ended. **Run flow** is disabled while the flow has no enabled step.
 3. Before sending, Corestra checks that every `credentials.*`, `auth.*` and `data.*` key used by enabled inject rules is available (from the context or an earlier enabled extractor). If not, **Incomplete Run Context** names the missing keys.
 
 Results:
