@@ -178,12 +178,14 @@ Disabled rows can be run this way. Only one run happens at a time; row actions a
 2. Decide on **Dry run** (applies to the whole plan).
 3. **Start Plan**, read the confirmation, **OK**.
 4. Rows run **one after another** in table order. The label shows `Running n / total`.
-5. **Stop** stops before the next row starts; the current request is not cancelled.
+5. **Stop** stops before the next row starts, or before the next login while accounts are being checked; the current request is not cancelled.
 6. At the end a **Plan Summary** dialog shows totals (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy Summary** copies it.
 
 The plan works on a snapshot taken at start, so edits during the run do not affect queued rows. Configuration tabs are locked until it ends.
 
 **Pre-run actor check.** Before the first row of a live plan (not a dry run), Corestra checks each actor of the selected rows once: it logs in when needed, then sends the provider's **whoami** request when it has one ([Authentication](Authentication#whoami-check)), else runs its validate flow, logging in again once if the check fails. Anonymous and manual actors are not checked. An actor that still fails gets a warning toast and a Log entry before any row runs; its rows are recorded `SKIPPED` / `NOT_RUN` with the reason (`actor "Bob" failed the pre-run check (login failed: …)`) instead of being sent with a dead session. These rows never trip stop-on-first-error.
+
+**Burp asks for credentials during a plan?** On a `401`, Burp itself may open **Authentication required**, and the request waits until you answer. Tick **Don't ask again for this server** and press **Cancel**: the plan then gets the `401` like any other response.
 
 **Request throttle.** **Project > Sending & evidence > Request throttle** limits requests per target host: **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host); `0` = no limit, both off by default, saved in the project. It applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends; Flowise, auth/login flows and live Burp traffic are not throttled. In the **Start Plan** confirmation, **Throttle this run differently** sets other limits for that plan only. While requests wait, the Matrix run bar shows **throttled: N waiting**.
 

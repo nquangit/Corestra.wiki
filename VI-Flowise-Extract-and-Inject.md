@@ -189,7 +189,7 @@ Bản copy có ID mới và giữ trạng thái bật/tắt của rule gốc; n�
 - Giá trị được copy nguyên văn. Nếu inject rule chứa giá trị `STATIC` hoặc khối AWS SigV4, Corestra hỏi lại trước khi đưa ra clipboard.
 - Phím tắt chỉ có tác dụng khi bảng rule hoặc danh sách step đang được focus, nên editor của Burp vẫn giữ Ctrl+V của nó.
 
-**Menu chuột phải** được chia nhóm theo loại, cách nhau bằng đường kẻ, có vạch màu mảnh bên trái: Tạo (xanh dương: Add…, Duplicate), Sửa (chữ thường: Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste (tím), Chạy/Gửi (xanh lá: Run, breakpoint), Gợi ý/chuyển đổi (vàng cam: Suggest…, Auto-extract…, Analyze & apply, Convert/Promote sang Access) và Xoá (chữ đỏ trên nền đỏ nhạt: Remove, Delete…, Clear all…). Màu có bản cho giao diện sáng và tối; nếu theme của Burp bỏ qua màu chữ trong menu thì vạch màu và đường kẻ vẫn cho thấy các nhóm.
+**Menu chuột phải** được chia nhóm theo loại, cách nhau bằng đường kẻ: Tạo (Add…, Duplicate), Sửa (Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste, Chạy/Gửi (Run, breakpoint), Gợi ý/chuyển đổi (Suggest…, Auto-extract…, Analyze & apply, Convert/Promote sang Access) và Xoá (Remove, Delete…, Clear all…). Chỉ nhóm Xoá có chữ đỏ.
 
 ## Biến và nguồn của chúng
 

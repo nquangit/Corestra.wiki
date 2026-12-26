@@ -108,7 +108,7 @@ Extractor cập nhật **Variables** sau mỗi lần chạy, và bạn có thể
 
 ## Chạy
 
-Toolbar có hai nút tách đôi. **▶ Run** (cam) chạy request đang chọn; khi đang chạy, nút đổi thành **■ Stop** (đỏ), bấm rồi thì hiện **Stopping…** (mờ) tới khi request đang gửi trả về. Nút bỏ qua cú bấm trong 0,7 giây sau khi run kết thúc, để cú Stop bấm trễ không chạy lại. Menu **▾** có **Run selected request**, **Render** và **Reset runtime…** (hỏi trước). **⏩ Run all ▾** chạy một đoạn: chọn **Run all**, **Run from** hoặc **Run to** trong menu để đổi việc nút sẽ chạy (chọn chưa gửi gì, bấm nút mới chạy); nút giữ lựa chọn đó (nhớ giữa các lần mở Burp). Có từ 2 actor thì menu này còn chọn cách chạy actor. Phím tắt luôn gọi đúng hành động của nó, bất kể nút đang hiện gì.
+Toolbar có hai nút tách đôi. **▶ Run** (cam) chạy request đang chọn; khi đang chạy, nút đổi thành **■ Stop**, bấm rồi thì hiện **Stopping…** (mờ) tới khi request đang gửi trả về. Nút bỏ qua cú bấm trong 0,7 giây sau khi run kết thúc, để cú Stop bấm trễ không chạy lại. Menu **▾** có **Run selected request**, **Render** và **Reset runtime…** (hỏi trước). **⏩ Run all ▾** chạy một đoạn: chọn **Run all**, **Run from** hoặc **Run to** trong menu để đổi việc nút sẽ chạy (chọn chưa gửi gì, bấm nút mới chạy); nút giữ lựa chọn đó (nhớ giữa các lần mở Burp). Có từ 2 actor thì menu này còn chọn cách chạy actor. Phím tắt luôn gọi đúng hành động của nó, bất kể nút đang hiện gì.
 
 | Nút | Hành vi |
 | --- | --- |

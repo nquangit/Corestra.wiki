@@ -58,6 +58,15 @@ Một request logout trong Repeater vẫn còn header `X-Corestra-User: alice`. 
    - INFO `Ignored: POST /api/logout matched the ignore pattern; no re-login`
 3. Xoá header `X-Corestra-User` khỏi tab Repeater đó. Quy tắc [Live resend](VI-Authentication#live-resend) đã chặn Corestra login lại và phát lại gói logout.
 
+## Khi cửa sổ Burp bị đứng
+
+Khi có gì đó giữ luồng giao diện của Burp quá nửa giây, Log ghi một dòng (area Extension, nguồn **Burp UI**) lúc cửa sổ chạy lại:
+
+- **WARN** `UI blocked 1.6 s · ChooserPopup.show (ChooserPopup.java:267)`: do Corestra, kèm tên hàm. Phần chi tiết có stack; hãy chép dòng này khi báo lỗi.
+- **DEBUG** `UI blocked 1.6 s, not by Corestra`: do Burp hoặc extension khác.
+
+Đứng quá 10 giây thì có thêm một dòng "still blocked". Log chỉ nằm trong bộ nhớ: nếu phải tắt Burp khi đang đứng thì dòng này mất.
+
 ## Giới hạn và lưu ý
 
 - Chỉ giữ trong bộ nhớ: 5.000 dòng mới nhất, message tối đa 16 KB, chi tiết tối đa 32 KB. Không lưu vào project; trống sau khi reload extension.

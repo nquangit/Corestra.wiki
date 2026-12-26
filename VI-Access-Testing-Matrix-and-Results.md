@@ -178,12 +178,14 @@ Row disabled vẫn chạy được theo cách này. Mỗi lúc chỉ có một l
 2. Quyết định có dùng **Dry run** không (áp cho cả plan).
 3. **Start Plan**, đọc xác nhận, **OK**.
 4. Các row chạy **lần lượt** theo thứ tự bảng. Nhãn hiện `Running n / total`.
-5. **Stop** dừng trước khi row kế tiếp bắt đầu; request đang gửi không bị hủy.
+5. **Stop** dừng trước khi row kế tiếp bắt đầu, hoặc trước lần login kế tiếp nếu đang kiểm tra tài khoản; request đang gửi không bị hủy.
 6. Kết thúc, dialog **Plan Summary** hiện tổng số (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy Summary** copy nội dung này.
 
 Plan làm việc trên snapshot chụp lúc bắt đầu, nên chỉnh sửa trong lúc chạy không ảnh hưởng row đang chờ. Các tab cấu hình bị khóa đến khi plan kết thúc.
 
 **Kiểm tra actor trước khi chạy.** Trước row đầu tiên của plan live (không áp dụng cho dry run), Corestra kiểm tra mỗi actor của các row đã chọn một lần: login khi cần, rồi gửi request **whoami** của provider nếu có ([Authentication](VI-Authentication#kiểm-tra-whoami)), nếu không thì chạy validate flow, kiểm tra lỗi thì login lại một lần. Actor Anonymous và manual không được kiểm tra. Actor vẫn lỗi sẽ có toast cảnh báo và một dòng Log trước khi row nào chạy; các row của actor đó được ghi `SKIPPED` / `NOT_RUN` kèm lý do (`actor "Bob" failed the pre-run check (login failed: …)`) thay vì gửi request với session đã chết. Các row này không kích hoạt stop-on-first-error.
+
+**Burp hỏi mật khẩu khi plan đang chạy?** Khi gặp `401`, chính Burp có thể mở hộp **Authentication required** và request phải chờ bạn trả lời. Tick **Don't ask again for this server** rồi bấm **Cancel**: từ đó plan nhận `401` như mọi response khác.
 
 **Giới hạn tốc độ (throttle).** **Project > Sending & evidence > Request throttle** giới hạn request theo host đích: **Max concurrent requests per host** (số request cùng lúc tối đa tới một host) và **Minimum delay between requests (ms)** (khoảng cách tối thiểu giữa hai lần bắt đầu gửi tới cùng host); `0` = không giới hạn, mặc định cả hai tắt, lưu theo project. Áp dụng cho row Access Testing (target, post-check, teardown; setup flow không tính), race và lần gửi của Manual Testing; Flowise, auth/login flow và traffic Burp live không bị giới hạn. Ở hộp xác nhận **Start Plan**, tick **Throttle this run differently** để đặt giới hạn khác chỉ cho plan đó. Khi có request đang chờ, thanh chạy của Matrix hiện **throttled: N waiting**.
 

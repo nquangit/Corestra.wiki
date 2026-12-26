@@ -58,6 +58,15 @@ A logout request in Repeater still carries `X-Corestra-User: alice`. While a Man
    - INFO `Ignored: POST /api/logout matched the ignore pattern; no re-login`
 3. Remove the `X-Corestra-User` header from that Repeater tab. The [Live resend](Authentication#live-resend) policy already stopped Corestra from logging in again and replaying the logout.
 
+## When Burp's window freezes
+
+When something holds Burp's UI thread for more than half a second, the Log gets one entry (area Extension, source **Burp UI**) once the window answers again:
+
+- **WARN** `UI blocked 1.6 s · ChooserPopup.show (ChooserPopup.java:267)`: caused by Corestra, with the method's name. The details hold the stack; copy this entry when you report the problem.
+- **DEBUG** `UI blocked 1.6 s, not by Corestra`: caused by Burp or another extension.
+
+A freeze over 10 seconds also gets a "still blocked" entry. The Log lives in memory only: if you have to end Burp while it is frozen, the entry is lost.
+
 ## Limits and gotchas
 
 - In memory only: the newest 5,000 entries, messages up to 16 KB and details up to 32 KB. Never saved with the project; empty after the extension reloads.

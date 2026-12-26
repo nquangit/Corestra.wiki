@@ -189,7 +189,7 @@ Copies get new IDs and keep the source rule's Enabled flag; a name already used 
 - Values are copied as they are. When an inject rule holds a `STATIC` literal or an AWS SigV4 block, Corestra asks before putting it on the clipboard.
 - The keys work only while a rule table or the step list has focus, so Burp's own editors keep their Ctrl+V.
 
-**Right-click menus** are grouped by kind, with separators and a thin coloured bar on the left: Create (blue: Add…, Duplicate), Edit (plain text: Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste (purple), Run/Send (green: Run, breakpoints), Suggest/convert (amber: Suggest…, Auto-extract…, Analyze & apply, Convert/Promote to Access) and Delete (red text on a light red background: Remove, Delete…, Clear all…). The colours have light and dark variants; if a Burp theme ignores menu text colours, the bars and separators still show the groups.
+**Right-click menus** are grouped by kind and separated by lines: Create (Add…, Duplicate), Edit (Edit, Rename, Enable/Disable, Move, Send via), Copy/Paste, Run/Send (Run, breakpoints), Suggest/convert (Suggest…, Auto-extract…, Analyze & apply, Convert/Promote to Access) and Delete (Remove, Delete…, Clear all…). Only Delete items are coloured (red text).
 
 ## Variables and where they come from
 

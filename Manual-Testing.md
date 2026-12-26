@@ -108,7 +108,7 @@ Extractors update **Variables** after each run, and you can edit values before t
 
 ## Run
 
-The toolbar has two split buttons. **▶ Run** (orange) runs the selected request; while a run is active the same button is **■ Stop** (red), then **Stopping…** (disabled) until the request in flight returns. Clicks in the 0.7 s after a run ends are ignored, so a late Stop never starts a new run. Its **▾** menu holds **Run selected request**, **Render** and **Reset runtime…** (asks first). **⏩ Run all ▾** runs a range: pick **Run all**, **Run from** or **Run to** in its menu to set what the button runs (picking sends nothing; click the button to run); the choice stays on the button (remembered across Burp sessions). With two or more actors this menu also sets how actors run. Hotkeys always call their own action, whatever the button shows.
+The toolbar has two split buttons. **▶ Run** (orange) runs the selected request; while a run is active the same button is **■ Stop**, then **Stopping…** (disabled) until the request in flight returns. Clicks in the 0.7 s after a run ends are ignored, so a late Stop never starts a new run. Its **▾** menu holds **Run selected request**, **Render** and **Reset runtime…** (asks first). **⏩ Run all ▾** runs a range: pick **Run all**, **Run from** or **Run to** in its menu to set what the button runs (picking sends nothing; click the button to run); the choice stays on the button (remembered across Burp sessions). With two or more actors this menu also sets how actors run. Hotkeys always call their own action, whatever the button shows.
 
 | Button | What it does |
 | --- | --- |

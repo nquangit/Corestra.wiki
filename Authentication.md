@@ -132,7 +132,7 @@ Drawer section **Live traffic > CSRF tokens**: switch on **Keep CSRF tokens fres
 
 ### Success and Failure rules
 
-Columns: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Ignore case**, and for provider Failure rules **Applies to**. Each row reads one thing from the response and compares it.
+Columns: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Aa**, and for provider Failure rules **Applies to**. Each row reads one thing from the response and compares it.
 
 | Type | Reads | Selector |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Columns: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**
 | `IN` | comma list, e.g. `401,403` |
 | `NUMERIC_GT` / `GTE` / `LT` / `LTE` | number, e.g. status `< 300` |
 
-**NOT** inverts the row. **Ignore case** makes text and regex comparisons case-insensitive.
+**NOT** inverts the row. **Aa** pressed = match case; off = ignore case, for text and regex comparisons.
 
 **Group** combines rows. `alone` (0) means the row counts by itself. Rows with the same number 1-20 must **all** match (AND). The rule set matches when any lone row or any whole group matches (OR). Example of a success group: `AND 1` status `IN 200,201` + `AND 1` `VARIABLE auth.accessToken MATCHES_REGEX ^.+$` + `AND 1` body `NOT_CONTAINS error` (ignore case).
 

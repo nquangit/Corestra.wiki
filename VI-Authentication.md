@@ -132,7 +132,7 @@ Mục **Live traffic > CSRF tokens** trong drawer: bật **Keep CSRF tokens fres
 
 ### Success và Failure rule
 
-Các cột: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Ignore case**, và với Failure rule của provider có thêm **Applies to**. Mỗi dòng đọc một thứ trong response rồi so sánh.
+Các cột: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Value**, **NOT**, **Aa**, và với Failure rule của provider có thêm **Applies to**. Mỗi dòng đọc một thứ trong response rồi so sánh.
 
 | Type | Đọc | Selector |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Các cột: **Enabled**, **Group**, **Type**, **Selector**, **Operator**, **Valu
 | `IN` | danh sách cách nhau bởi dấu phẩy, ví dụ `401,403` |
 | `NUMERIC_GT` / `GTE` / `LT` / `LTE` | số, ví dụ status `< 300` |
 
-**NOT** đảo kết quả của dòng. **Ignore case** so sánh text và regex không phân biệt hoa thường.
+**NOT** đảo kết quả của dòng. **Aa** bật = phân biệt hoa thường; tắt = không phân biệt, áp dụng cho so sánh text và regex.
 
 **Group** để kết hợp các dòng. `alone` (0) nghĩa là dòng tự đứng một mình. Các dòng cùng số 1-20 phải **cùng** khớp (AND). Cả bộ rule khớp khi có một dòng đứng riêng hoặc một nhóm khớp trọn (OR). Ví dụ một nhóm success: `AND 1` status `IN 200,201` + `AND 1` `VARIABLE auth.accessToken MATCHES_REGEX ^.+$` + `AND 1` body `NOT_CONTAINS error` (ignore case).
 
