@@ -185,7 +185,7 @@ Tab **State** liệt kê mọi giá trị đã lưu kèm **Type** (`value` với
 - State của profile liên kết chính là state của Auth Profile, nên sửa ở đây thì các lần chạy Access Testing của actor đó cũng thấy.
 - Nếu login, refresh hay live extract đổi state trong lúc đang sửa, lần lưu bị từ chối và bảng nạp lại.
 - Giá trị sửa tay giữ đến khi lần login, refresh hoặc extract tiếp theo ghi đè.
-- Sửa giá trị mà để nguyên thời điểm hết hạn thì hạn được tính lại từ giá trị mới (`exp` của JWT, không có thì là không biết). Dán một JWT đã hết hạn thì vẫn được gửi, để bạn thử server có kiểm tra `exp` không; nhãn trạng thái khi đó ghi **JWT ended**.
+- Sửa giá trị mà để nguyên thời điểm hết hạn thì hạn được tính lại từ giá trị mới (`exp` của JWT, không có thì là không biết). Dán một JWT đã hết hạn thì vẫn được gửi, để bạn thử server có kiểm tra `exp` không; nhãn trạng thái khi đó ghi **JWT ended · still sent**.
 - Muốn lấy mọi giá trị từ một request trình duyệt đã đăng nhập thay vì dán tay, dùng [Take session for](VI-Authentication#lấy-session-từ-một-request-của-browser).
 
 ## Đăng nhập lại trước khi JWT hết hạn
@@ -261,7 +261,7 @@ Trong mỗi nhóm, token mới nhất được dùng. Corestra còn nhận ra ha
 Những điều khác cũng áp dụng:
 
 - **Cookie đi cặp**: khi thay token, cookie CSRF có sẵn trong request (`csrftoken`, `XSRF-TOKEN`, `.AspNetCore.Antiforgery.*`, `__RequestVerificationToken`, …) đổi sang cookie của trang đã cấp token. Thiếu cookie thì không thêm.
-- **Rule của bạn được ưu tiên**: rule **Injection** của provider cho cùng field hoặc cùng cookie sẽ thắng, và [Auto Trigger](VI-Auto-Trigger) chạy sau nên cũng thắng. Trong live traffic, giá trị viết dạng `{{auth.…}}` cũng được giữ; `{{profile.…}}` thì không.
+- **Rule của bạn được ưu tiên**: rule **Injection** của provider cho cùng field hoặc cùng cookie sẽ thắng, và [Auto Trigger](VI-Auto-Trigger) chạy sau nên cũng thắng. Trong live traffic, giá trị viết dạng `{{auth.…}}` cũng được giữ (trong Proxy chỉ được điền khi bật **Variables in Proxy**, nếu không thì gửi nguyên văn); `{{profile.…}}` thì không.
 
 ### Xem Corestra đã làm gì
 
@@ -362,8 +362,8 @@ Khi đang bind, General vẫn quyết định request nào thuộc nó (scope c�
 Biểu tượng chìa khoá ở đầu nhóm **Live traffic** của thanh icon bên phải (phím `Ctrl+Alt+U`, đổi được trong Project > Hotkeys; command palette: "Open Sessions") mở view **Sessions**. Tab Session Handler vẫn là nơi sửa scope, rule và state; view này chỉ để thao tác nhanh khi đang test ở tab khác.
 
 - **Live session handling** (công tắc trên cùng, lưu theo project, mặc định bật): tắt để tạm dừng mọi thứ Session Handler làm trên traffic live của Burp — inject session, live extract, re-login/resend và Burp session rules ("Corestra: run prerequisite flows"). Request đi qua nguyên vẹn. Flowise, Manual Testing và Access Testing **không** bị ảnh hưởng. Khi đang tạm dừng, biểu tượng trên rail có chấm cam và tooltip ghi "paused"; Log ghi một dòng INFO mỗi lần bật/tắt (từng request bị bỏ qua chỉ ghi ở mức DEBUG).
-- **Profile variables in Proxy** (công tắc thứ hai, mặc định tắt): điền `{{profile.<tên>.<key>}}` trong traffic Proxy tới các host được phép; **Settings…** mở **Project > Profile variables**. Xem [Giá trị và Transform](VI-Flowise-Values-and-Transforms).
-- Mỗi Session profile một dòng, theo thứ tự ưu tiên match: avatar (như danh sách Session Handler; mờ = tắt), tên, trạng thái (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = slot linked chưa có user, `disabled`), dòng phụ ghi Auth Provider (hoặc Standalone) và lần đổi auth gần nhất kèm giờ và trace id để tìm trong Log.
+- **Variables in Proxy** (công tắc thứ hai, mặc định tắt): render mọi `{{biến}}` (`{{credentials.…}}`, `{{auth.…}}`, `{{profile.<tên>.…}}` …) trong traffic Proxy tới các host được phép; **Settings…** mở **Project > Variables** để chọn loại biến và host. Xem [Giá trị và Transform](VI-Flowise-Values-and-Transforms).
+- Mỗi Session profile một dòng, theo thứ tự ưu tiên match: avatar (như danh sách Session Handler; mờ = tắt), tên, trạng thái (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = slot linked chưa có user, `disabled`, `user or provider off` = Auth Profile hoặc Auth Provider của nó đang tắt, `JWT ended · still sent`, `expiry passed · still sent`), dòng phụ ghi Auth Provider (hoặc Standalone) và lần đổi auth gần nhất kèm giờ và trace id để tìm trong Log.
 - **Tình trạng login**: khi login đang lỗi, pill hiện `Login failing · retry in 27 s` hoặc `Paused after 5 failed logins` (rê chuột xem lỗi cuối), dòng có nút **Retry now** (xoá backoff và login ngay) và icon trên rail có chấm cảnh báo. Xem [đăng nhập lại](#đăng-nhập-lại-khi-live-traffic-báo-mất-session).
 - **Enable**: khi một request gọi tên profile đang tắt bằng `X-Corestra-User`, view đề nghị bật profile đó.
 - **Live traffic…**: mở [Use for live traffic…](#cách-nhanh-use-for-live-traffic) cho Auth Profile của dòng đó.
@@ -378,7 +378,7 @@ Công tắc trên cùng của view (**Sessions | Why this session**) mở trang 
 
 - giờ, tool, request, session đã dùng (`Nguồn ⇄ Đích` khi bind, `none` khi không có);
 - lý do: `X-Corestra-User: Bob`, `PwnFox green → X-Corestra-User: Bob`, `scope: Host ~ ^api$ · rule 'Admin'`, `General (no other profile matched)`, `Send with session: chosen in the dialog`, `no session profile matches this Proxy request`, `live session handling is paused`;
-- kết quả: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, kèm `1 not applied` khi một rule hoặc CSRF token không áp được, kèm phía response (`session lost, re-login, resent`).
+- kết quả: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, kèm `1 not applied` khi một rule hoặc CSRF token không áp được, hoặc một biến trong Proxy được gửi nguyên văn, kèm phía response (`session lost, re-login, resent`).
 
 **Show** lọc theo session (hoặc **No session**). Chọn một dòng để xem lý do, các injection rule đã chạy và rule không đổi gì (kèm lý do), request Corestra đã gửi và response trong editor của Burp (bản sao tối đa 64 KB mỗi message, tổng 8 MB, cũ nhất bị bỏ trước). Request do chính Corestra gửi (Flowise, Manual Testing, Access, resend) không được liệt kê.
 

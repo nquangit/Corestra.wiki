@@ -185,7 +185,7 @@ The **State** tab lists every stored value with its **Type** (`value` for a stan
 - A linked profile's state is the Auth Profile's state, so an edit also applies to that actor's Access Testing runs.
 - If a login, refresh or live extract changed the state while you were editing, the save is refused and the table reloads.
 - Edited values last until the next login, refresh or extraction overwrites them.
-- When you change a value and leave the expiry as it was, the expiry is taken from the new values (the `exp` of a JWT, otherwise unknown). A pasted JWT that has already ended is still sent, so you can test whether the server checks `exp`; the state pill then reads **JWT ended**.
+- When you change a value and leave the expiry as it was, the expiry is taken from the new values (the `exp` of a JWT, otherwise unknown). A pasted JWT that has already ended is still sent, so you can test whether the server checks `exp`; the state pill then reads **JWT ended · still sent**.
 - To take all values from a logged-in browser request instead of pasting them, use [Take session for](Authentication#take-a-session-from-a-browser-request).
 
 ## Re-authentication before a JWT expires
@@ -261,7 +261,7 @@ Within each group the newest token is used. Corestra also learns from the pages 
 What else applies:
 
 - **Paired cookie**: when a token is replaced, the CSRF cookie already in the request (`csrftoken`, `XSRF-TOKEN`, `.AspNetCore.Antiforgery.*`, `__RequestVerificationToken`, …) changes to the one of the token's page. A missing cookie is never added.
-- **Your rules win**: an **Injection** rule of the provider for the same field or cookie wins, and so does [Auto Trigger](Auto-Trigger), which runs later. In live traffic a value written as `{{auth.…}}` is kept too; `{{profile.…}}` is not.
+- **Your rules win**: an **Injection** rule of the provider for the same field or cookie wins, and so does [Auto Trigger](Auto-Trigger), which runs later. In live traffic a value written as `{{auth.…}}` is kept too (in Proxy it is only filled in when **Variables in Proxy** is on, otherwise it goes out as written); `{{profile.…}}` is not.
 
 ### See what was done
 
@@ -362,8 +362,8 @@ While bound, General still decides which requests it handles (its own scope), bu
 The key icon at the top of the **Live traffic** group of the right-edge icon rail ( `Ctrl+Alt+U`, customizable on Project > Hotkeys; command palette "Open Sessions") opens the **Sessions** view. The Session Handler tab stays the place to edit scope, rules and state; this view is for quick switches while you test in another tab.
 
 - **Live session handling** (top switch, saved per project, on by default): turn it off to pause everything Session Handler does on Burp's live traffic: session injection, live extraction, re-login/resend and Burp session rules ("Corestra: run prerequisite flows"). Requests pass through untouched. Flowise, Manual Testing and Access Testing are **not** affected. While paused the rail icon shows an orange dot and its tooltip says "paused"; the Log gets one INFO line per switch (each skipped request is logged at DEBUG only).
-- **Profile variables in Proxy** (second switch, off by default): fills `{{profile.<name>.<key>}}` in Proxy traffic to the allowed hosts; **Settings…** opens **Project > Profile variables**. See [Profile variables](Flowise-Values-and-Transforms#profile-variables-read-any-profile).
-- One row per Session profile, in match-priority order: avatar (as in the Session Handler list; faded = off), name, status (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = linked slot without a user, `disabled`), and a second line with the Auth Provider (or Standalone) and the last auth change, with time and trace id to find it in the Log.
+- **Variables in Proxy** (second switch, off by default): renders every `{{variable}}` (`{{credentials.…}}`, `{{auth.…}}`, `{{profile.<name>.…}}` …) in Proxy traffic to the allowed hosts; **Settings…** opens **Project > Variables**, where you pick the kinds and the hosts. See [Profile variables](Flowise-Values-and-Transforms#profile-variables-read-any-profile).
+- One row per Session profile, in match-priority order: avatar (as in the Session Handler list; faded = off), name, status (`12 min left`, `valid · no expiry`, `expired`, `not authenticated`, `no user` = linked slot without a user, `disabled`, `user or provider off` = the Auth Profile or its Auth Provider is off, `JWT ended · still sent`, `expiry passed · still sent`), and a second line with the Auth Provider (or Standalone) and the last auth change, with time and trace id to find it in the Log.
 - **Login health**: while logins fail the pill reads `Login failing · retry in 27 s` or `Paused after 5 failed logins` (hover for the last problem), the row offers **Retry now** (clears the back-off and logs in at once) and the rail icon gets an alert dot. See [Live re-login](#live-re-login-when-the-session-is-lost).
 - **Enable**: when a request named a disabled profile with `X-Corestra-User`, the view offers to enable it.
 - **Live traffic…**: opens [Use for live traffic…](#shortcut-use-for-live-traffic) for that row's Auth Profile.
@@ -378,7 +378,7 @@ The switch at the top of the view (**Sessions | Why this session**) opens a page
 
 - time, tool, request, and the session used (`Source ⇄ Target` when bound, `none`);
 - why: `X-Corestra-User: Bob`, `PwnFox green → X-Corestra-User: Bob`, `scope: Host ~ ^api$ · rule 'Admin'`, `General (no other profile matched)`, `Send with session: chosen in the dialog`, `no session profile matches this Proxy request`, `live session handling is paused`;
-- the outcome: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, plus `1 not applied` when a rule or a CSRF token could not be applied, plus the response side (`session lost, re-login, resent`).
+- the outcome: `sent with session`, `stopped: Corestra 503 (…)`, `dropped (…)`, `sent anyway: session not ready (…)`, plus `1 not applied` when a rule or a CSRF token could not be applied or a variable was left as written in Proxy, plus the response side (`session lost, re-login, resent`).
 
 **Show** filters by session (or **No session**). Selecting a row shows the reason, the injection rules that ran and the ones that changed nothing (with why), and the request as Corestra sent it and the response in Burp editors (copies of at most 64 KB per message, 8 MB in all, oldest dropped first). Corestra's own sends (Flowise, Manual Testing, Access, resends) are not listed.
 

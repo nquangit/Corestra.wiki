@@ -164,7 +164,7 @@ Popup không bao giờ login. Nếu không có session nào được đưa ra, k
 
 ## Template trong Repeater
 
-Request đi qua một session (scope khớp, kể cả `X-Corestra-User`, hoặc popup **Send with session…**) được điền placeholder ngay trước khi gửi, trước khi chạy injection rule của profile. Viết ở bất kỳ đâu: request line, header hoặc body. Không cần cấu hình thêm.
+Request đi qua một session (scope khớp, kể cả `X-Corestra-User`, hoặc popup **Send with session…**) được điền placeholder ngay trước khi gửi, trước khi chạy injection rule của profile. Viết ở bất kỳ đâu: request line, header hoặc body. Không cần cấu hình thêm, trừ traffic **Proxy**: phải bật **Project > Variables > Render variables in Proxy traffic** (mặc định tắt).
 
 | Placeholder | Lấy từ |
 | --- | --- |

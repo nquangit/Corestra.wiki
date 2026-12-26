@@ -164,7 +164,7 @@ The popup never logs in. If no session is offered, check Enabled, **Run Auth Now
 
 ## Request templates in Repeater
 
-A request that goes through a session (a scope match, including `X-Corestra-User`, or the **Send with session…** popup) has its placeholders filled in just before it is sent, before the profile's injection rules run. Write them anywhere: request line, headers or body. Nothing else needs setting up.
+A request that goes through a session (a scope match, including `X-Corestra-User`, or the **Send with session…** popup) has its placeholders filled in just before it is sent, before the profile's injection rules run. Write them anywhere: request line, headers or body. Nothing else needs setting up, except in **Proxy** traffic, where **Project > Variables > Render variables in Proxy traffic** must be on (off by default).
 
 | Placeholder | Value from |
 | --- | --- |

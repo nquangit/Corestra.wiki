@@ -228,7 +228,7 @@ The same placeholder repeated in one request gets one value, so a UUID in a head
 - Pipe transforms work as usual: `{{profile.alice.auth.token|urlEncode}}`.
 - **Ctrl+Alt+V** in Repeater > **Any profile** lists them; the variable picker of inject rules has the group *Profile (any session)*.
 
-Where they are filled (**Project > Profile variables**, saved per project):
+Where they are filled (**Project > Variables**, saved per project):
 
 | Where | Default |
 | --- | --- |
@@ -237,9 +237,16 @@ Where they are filled (**Project > Profile variables**, saved per project):
 | Proxy | **Off**. When on, only for hosts in Burp's target scope or in the host list you enter |
 | Access Testing, Auth Provider login flows | Not supported; the step stops with an error |
 
+**Proxy: one master switch.** **Render variables in Proxy traffic** decides about every `{{variable}}` in Proxy requests, not only `{{profile.…}}`: off (the default) sends all of them as written. When it is on, pick below it:
+
+- **Render**: which kinds: **Profile**, **Credentials**, **Auth**, **Session**, **Runtime** (all by default). `{{totp:credentials.otp}}` counts as Credentials. `{{profile.alice.credentials.password}}` needs both Profile and Credentials.
+- **Only for**: Burp's target scope, or a list of hosts.
+
+Injection rules are not affected: the session of a matching profile is applied to Proxy requests either way. Except for `{{profile.…}}`, a variable still needs a session that handles the request.
+
 Proxy is for apps, scripts and tools that send through Burp. Any page or app using the proxy can write a placeholder to ask for a value, so keep the host list narrow. Placeholders encoded as `%7B%7B…%7D%7D` in a URL or form are recognised too, and the value is percent-encoded. Proxy history shows the request as received, with the placeholder; **Logger** shows what was sent.
 
-The **Sessions** view on the rail has the quick switch **Profile variables in Proxy** and tells you when Proxy just saw a placeholder it did not fill. Turning off **Live session handling** also stops filling in Repeater, Intruder and Proxy. A project import (Replace) always lands with the Proxy part off.
+The **Sessions** view on the rail has the quick switch **Variables in Proxy** and tells you when Proxy just saw a placeholder it did not fill, and why. Turning off **Live session handling** also stops filling in Repeater, Intruder and Proxy. A project import (Replace) always lands with the Proxy part off.
 
 ## Pipe transforms in placeholders
 
