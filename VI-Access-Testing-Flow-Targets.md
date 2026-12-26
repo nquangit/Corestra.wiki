@@ -18,7 +18,7 @@ Flow Target dùng để kiểm thử phân quyền của một request chỉ ho�
 | Tab flow Flowise > **Add Flow as Access Target** | Flow Target nhắm step enabled cuối | Có |
 | Tab flow Flowise > **Add Flow Last Step as Matrix Target** | Flow Target nhắm step enabled cuối + Matrix row disabled | Có |
 | **Flow Targets** > chuột phải > **Add flow target…** | Flow Target nhắm step bạn chọn | Có |
-| **Flow Targets** > **Create Matrix Rows from Flow…** | Mỗi step được tick: một Flow Target + một row disabled | Có |
+| **Flow Targets** > **Create Matrix rows from flow…** | Mỗi step được tick: một Flow Target + một row disabled | Có |
 
 Template chỉ giữ request. Flow Target giữ toàn bộ snapshot của flow: request, extract và inject rule của từng step, thứ tự, trạng thái enabled và send mode riêng của từng step.
 
@@ -98,7 +98,7 @@ Không có mode "chỉ gửi target step". Muốn gửi riêng Confirm, biến n
 
 ## Tạo row cho nhiều step cùng lúc
 
-**Flow Targets > Create Matrix Rows from Flow…**:
+**Flow Targets > Create Matrix rows from flow…**:
 
 1. Chọn **Flow**, **Target auth** và **Data profile**.
 2. Đặt **Default expected** và **Default run mode**, rồi **Apply Defaults** để chép chúng vào mọi dòng step. Chỉ đổi default thì các dòng đã liệt kê chưa đổi.
@@ -133,13 +133,13 @@ Giá trị gắn với session (processor ID, CSRF token) phải đến từ act
 
 Flow Target là bản copy của flow tại thời điểm tạo. Sửa Flowise sau đó không cập nhật nó.
 
-- Các cột của bảng: **Name**, **Source Flow**, **Target Step**, **Run Mode**, **Steps** (số step enabled tính đến target), **Stale**, **Enabled**.
-- **Stale** = `Yes` khi flow nguồn đã thay đổi kể từ lúc snapshot; preview khi đó bắt đầu bằng `Warning: source flow has changed since this snapshot was created.`
-- **Stale** = `No` không chứng minh ID hay token đã capture còn hợp lệ.
+- Các cột của bảng: **Name**, **Source Flow**, **Target Step**, **Run Mode**, **Steps** (số step enabled tính đến target), **Snapshot**, **Enabled**.
+- **Snapshot** = `Stale` khi flow nguồn đã thay đổi kể từ lúc snapshot; preview khi đó bắt đầu bằng `Warning: source flow has changed since this snapshot was created.`
+- **Snapshot** = `Current` không chứng minh ID hay token đã capture còn hợp lệ.
 
 Sau khi sửa flow nguồn:
 
-1. Tạo snapshot mới (**Add flow target…** hoặc **Create Matrix Rows from Flow…**).
+1. Tạo snapshot mới (**Add flow target…** hoặc **Create Matrix rows from flow…**).
 2. Muốn giữ row cũ cùng setup/post-check/teardown của nó, double-click row trong **Matrix** và chọn snapshot mới ở **Flow target**.
 3. **Validate Project** và dry run lại.
 4. Xóa snapshot cũ khi không còn row nào dùng.

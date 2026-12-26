@@ -12,10 +12,10 @@
 ## Màn hình
 
 - Bên trái: danh sách **Session profiles**. Mỗi dòng có avatar (Linked = avatar của Auth Profile, General = quả địa cầu, Standalone = phích cắm, Linked chưa gắn user = vòng nét đứt), dòng dưới ghi nguồn (`Linked · <provider>`, `Standalone`, `Default · matched last`) và pill trạng thái session (danh sách quá hẹp thì thành chấm màu trên avatar). Nút gạt ở mép phải bật/tắt profile ngay (bấm vào, hoặc chọn dòng rồi nhấn Space; tắt thì hỏi trước). Avatar mờ = profile tắt; viền xanh dương = đang tắt nhưng chạy nhờ có profile bật bind vào. Chuột phải để **Add profile**, **Rename**, **Duplicate**, **Delete profile**. Profile có sẵn **General** không đổi tên hay xóa được. Danh sách rộng 300 px mặc định; kéo mép để đổi và độ rộng được nhớ. Profile **Anonymous - <provider>** của mỗi Auth Provider luôn bật và không hiện ở đây (xem [Authentication](VI-Authentication#profile-anonymous-của-mỗi-provider)); session của Auth Profile đang archived cũng ẩn, có dòng ghi chú dưới danh sách.
-- Thanh trên cùng: **Run Auth Now** kèm menu **▾** chạy từng bước xác thực, dòng trạng thái (`Saved`, `Not saved: <lý do>`, kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
+- Thanh trên cùng: **Run Auth Now** kèm menu **▾** chạy từng bước xác thực, dòng trạng thái (kết quả xác thực) và **Send with session…** (cấu hình chung của project, xem [Chọn session](VI-Choosing-a-Session)).
 - Các tab của profile đang chọn: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection và Extraction bị ẩn với profile dạng linked.
 
-Mọi chỉnh sửa được lưu ngay. Theo dõi dòng trạng thái: `Not saved: ...` nghĩa là cấu hình hợp lệ trước đó vẫn đang được dùng.
+Chỉnh sửa chỉ áp vào traffic live sau khi bấm **Save** (hoặc **Ctrl+S**). Trước đó thanh dưới cùng ghi phần nào chưa lưu và nhắc rằng traffic live vẫn dùng bản đã lưu; **Revert** bỏ các chỉnh sửa. Save đánh dấu mọi giá trị không hợp lệ và nhảy tới ô đầu tiên. Có hiệu lực ngay: công tắc **Enabled**, **⇄ Session**, các lệnh login, tab **State** và thứ tự danh sách. Import project hoặc Danger Zone clean đợi tới khi bạn lưu hoặc bỏ chỉnh sửa.
 
 ## Linked và standalone
 
@@ -40,7 +40,7 @@ Ví dụ: Alice và Bob đăng nhập vào `app.example.com` qua provider `Retai
 2. Ở **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Bấm **Reload** nếu Alice được tạo khi tab này đang mở.
 3. Ở **Scope**, quyết định request nào dùng Alice (mục kế tiếp). Profile tự tạo đã có sẵn `HEADER X-Corestra-User ^Alice$`.
 4. Tùy chọn: ở **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
-5. Bật **Enabled** (cạnh ô tên, hoặc nút gạt trong danh sách) khi trạng thái đã là `Saved`.
+5. Bấm **Save**, rồi bật **Enabled** (cạnh ô tên, hoặc nút gạt trong danh sách).
 6. Bấm **Run Auth Now**, rồi mở **State** để xem giá trị đã lấy được (hiện nguyên văn).
 7. Trong Repeater gửi:
 
@@ -127,7 +127,7 @@ Mỗi rule còn có thể có PORT, PROTOCOL, PATH hoặc HEADER riêng. Chuột
 - Pattern trống nghĩa là "giá trị bất kỳ" (HEADER vẫn yêu cầu header tồn tại).
 - Tên header không phân biệt hoa thường; dùng header đầu tiên có tên đó.
 - Muốn lọc theo virtual host khác với đích, dùng `HEADER Host`.
-- Regex sai hoặc HEADER thiếu tên sẽ hiện `Not saved` và giữ scope trước đó.
+- Regex sai hoặc HEADER thiếu tên bị **Save** đánh dấu và từ chối; traffic live giữ scope đã lưu.
 - **GraphQL operation** parse body của mọi live request được kiểm tra; đặt nó trong cùng rule với `HOST`/`PATH` của endpoint GraphQL. Xem [GraphQL và WebSocket](VI-GraphQL-and-WebSocket).
 - Scope phẳng kiểu cũ giữ nghĩa AND; Preview cảnh báo khi nhiều HOST trong shared phải cùng khớp. Chuyển các host thay thế vào các rule riêng.
 

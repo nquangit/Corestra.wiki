@@ -64,7 +64,7 @@ Corestra then:
 - reuses the template captured from the very same request (same source hash) or creates one (without `X-Corestra-User`, enabled);
 - replaces literal object ids with `{{data.*}}` values in a Data Profile owned by the owner (an empty one when the request has no ids);
 - generates owner-vs-others rows: owner `ALLOW` as the baseline; same-role peers and Anonymous `DENY`; admins and other roles `REVIEW`;
-- runs them one by one exactly like **Run Selected** (the request throttle applies) and opens a drawer in Access Testing with one line per actor: HTTP status, body length, verdict and reason. Double-click a line to open that result in **Results**.
+- runs them one by one exactly like **Run selected** (the request throttle applies) and opens a drawer in Access Testing with one line per actor: HTTP status, body length, verdict and reason. Double-click a line to open that result in **Results**.
 
 The template, Data Profile and rows stay, so you can rerun them in a plan later.
 
@@ -161,11 +161,11 @@ If you change both the actor and the Data Profile to Bob, you are testing Bob re
 ### 6. Validate, dry run, run
 
 1. Click **Validate Project** and fix every error in the **Access Project Validation** dialog (columns Severity, Category, Title, Object, Message, Suggested Fix).
-2. In **Matrix** tick **Dry run**, select the control row and click **Run Selected**. Repeat for the Bob row.
+2. In **Matrix** tick **Dry run**, select the control row and click **Run selected**. Repeat for the Bob row.
 3. In **Results** check the **Redacted Request** of each: right object ID, auth header present.
 4. Untick **Dry run**. Run the Alice row first, then the Bob row.
 
-**Run Selected** runs the selected row even if it is disabled. **Enabled** only decides which rows **Start Plan** includes. Running and planning are covered in [Access Testing Matrix and Results](Access-Testing-Matrix-and-Results).
+**Run selected** runs the selected row even if it is disabled. **Enabled** only decides which rows **Start plan** includes. Running and planning are covered in [Access Testing Matrix and Results](Access-Testing-Matrix-and-Results).
 
 ### 7. Read the result
 

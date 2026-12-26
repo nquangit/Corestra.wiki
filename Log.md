@@ -45,7 +45,7 @@ Authentication changed during this flow; start a new run with the current sessio
 3. Narrow the list with **Show** (level), **Area**, **Search** (message, source, details and trace) or the trace chip.
 4. Select a row: the pane below shows the details, such as tool, method and URL, message id, profile and actor, matched rule, authentication generation and injected values. Values are shown raw, like the rest of the UI.
 5. Right-click a row: **Show trace L-4821** filters to the whole chain (click the chip to clear it), **Copy row**, **Copy trace** (the chain, oldest first, as text), **Show only Session**.
-6. **Clear** removes every entry.
+6. **Clear** asks first, then removes every entry.
 
 ## Worked example
 

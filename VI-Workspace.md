@@ -54,9 +54,16 @@ mở thành panel đè lên bên phải tab thay vì dialog (hiện đủ độ 
   thanh icon bên phải, dưới các view (nhóm **Waiting**); bấm icon đó, `Ctrl+Alt+B` (drawer đang chờ hiện lại trước), hoặc mở lại đúng bản ghi đó (ví dụ bấm lại
   **⚙ Flow settings**) để hiện lại chính drawer đó. Mỗi bản ghi chỉ có một drawer.
 
+## Undo, câu hỏi và ô lọc
+
+- Rule, step, dòng và điều kiện bị xoá biến mất ngay và quay lại bằng **Undo** (trong thông báo góc dưới bên phải, hoặc Ctrl+Z trong danh sách) cho tới thay đổi kế tiếp.
+- Corestra chỉ hỏi trước khi thứ bị xoá không lấy lại được (kết quả, evidence, giá trị session đã lưu, dòng log) hoặc còn đang được dùng ở chỗ khác. Nút ghi rõ việc sẽ làm, ví dụ **Delete 3 rows** · **Keep**.
+- **⋯** trên dòng đang trỏ hoặc đang chọn mở menu của dòng (hoặc Shift+F10). Danh sách từ 15 mục có ô lọc, kèm số mục đang bị ẩn.
+- Dải đỏ **Not saved: …** phía trên các tab nghĩa là Corestra chưa ghi được vào project file; thay đổi vẫn dùng được nhưng sẽ mất khi đóng Burp. Bấm **Retry**.
+
 ## Cột trái và tab chi tiết (Flowise, Manual Testing)
 
-- Cột trái (~450 px): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules**; Manual Testing
+- Cột trái (420 px, hẹp nhất 340): danh sách step ở trên, tab chi tiết ở dưới (Flowise **Rules**; Manual Testing
   **Variables · Rules**; Target, If/Then, Trigger và Compare nằm trên thanh icon). Request |
   response bên phải chiếm hết chiều cao.
 - **⤢** phóng to vùng tab (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`); **▾** thu gọn

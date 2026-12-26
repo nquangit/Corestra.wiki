@@ -49,9 +49,16 @@ Auth Providers, Auth Profiles, Flowise **⚙ Flow settings** and the Access Test
 - Switching to another Corestra tab hides the drawer; coming back shows it again. A drawer page that was hidden while you switched Burp's theme is redrawn in the new theme when it opens.
 - One drawer is on screen at a time. A stashed drawer (for example **⚙ Flow settings** with unsaved edits) leaves a temporary icon on the icon rail, below the views (group **Waiting**); click it, press `Ctrl+Alt+B` (a waiting drawer comes back first), or open the same record again (for example click **⚙ Flow settings** again) to bring that drawer back. A record never has two drawers.
 
+## Undo, questions and filters
+
+- Removed rules, steps, rows and conditions go at once and come back with **Undo** (in the message at the bottom right, or Ctrl+Z in the list) until the next change.
+- Corestra asks first only when something cannot be brought back (results, evidence, stored session values, log entries) or is still used elsewhere. The buttons say what they do, e.g. **Delete 3 rows** · **Keep**.
+- **⋯** on the hovered or selected row opens the row's menu (also Shift+F10). Lists with 15 or more items have a filter; it says how many items it hides.
+- A red bar **Not saved: …** above the tabs means Corestra could not write to the project file yet; the changes still work but would be lost when Burp closes. Click **Retry**.
+
 ## Left column and detail tabs (Flowise, Manual Testing)
 
-- The left column (about 450 px) holds the steps on top and the detail tabs below: Flowise **Rules**, Manual Testing **Variables · Rules** (Target, If/Then, Trigger and Compare are on the icon rail). Request | response use the full height on the right.
+- The left column (420 px, at least 340) holds the steps on top and the detail tabs below: Flowise **Rules**, Manual Testing **Variables · Rules** (Target, If/Then, Trigger and Compare are on the icon rail). Request | response use the full height on the right.
 - **⤢** maximizes the tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), **▾** collapses them (Ctrl+Alt+D); double-clicking a tab title also maximizes. Mode and divider are kept per flow.
 - **«** hides the whole column to a thin strip.
 - **⧉** pops the detail tabs and the step's rail views (Flowise: If/Then, Trigger, Target; Manual Testing: If/Then) out to their own window (one per workspace), for example on a second screen. The window follows the selected step; the column keeps the steps over a **Bring back · Focus** bar. Closing the window (X, Esc) or **Bring back** docks the tabs again as they were. The window position is remembered; if its screen is gone it opens centred on Burp's screen.

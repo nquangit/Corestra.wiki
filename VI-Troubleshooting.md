@@ -90,7 +90,7 @@ Chi tiết: [Authentication](VI-Authentication), [Công thức xác thực](VI-A
 |---|---|---|
 | Không inject gì vào traffic thật | Profile đang tắt (profile tạo kèm Auth Profile mới mặc định tắt), scope không khớp, hoặc tool type không được phép | Bật profile, kiểm tra bản tóm tắt scope, kiểm tra tool của rule. |
 | Scope rule mới không bao giờ khớp | Rule mới bắt đầu với HOST regex `(?!)`, không khớp gì | Sửa điều kiện HOST của rule. |
-| Sửa scope có vẻ bị mất | Trạng thái hiện **Not saved**: regex sai hoặc HEADER thiếu selector; scope hợp lệ trước đó được giữ | Điền đủ các ô cho tới khi trạng thái là **Saved**. |
+| Sửa scope không có tác dụng | Chưa lưu: thanh dưới cùng của Session Handler nhắc traffic live vẫn dùng bản đã lưu | Bấm **Save** (Ctrl+S); regex sai hoặc HEADER thiếu selector sẽ được đánh dấu. |
 | Bảng custom scope bị bỏ qua | Profile dùng chế độ **BURP_TARGET_SCOPE** | Chuyển sang custom scope, hoặc thêm host vào target scope của Burp. |
 | Inject session của sai actor | Nhiều profile cùng khớp; profile đầu tiên được chọn. **General** cũng có thể khớp | Thu hẹp scope, kiểm tra thứ tự profile và profile General; chọn actor cho từng request ([Chọn session](VI-Choosing-a-Session)). |
 | Không login lại khi ứng dụng trả 401 | Chưa cấu hình điều kiện "mất session" | Linked: bật failure rule của provider và Target Retry Policy. Standalone: đặt **Re-login on status** / **Re-login if body contains**. |
@@ -141,7 +141,7 @@ Chi tiết: [Global Retry](VI-Global-Retry).
 | Row `SKIPPED` với lý do "failed the pre-run check" | Actor không login được hoặc trượt whoami/validate trước khi chạy plan | Sửa login của actor, hoặc thử bằng **Check now as** ở **Check > Whoami** của provider. |
 | Burp bật "Authentication required" và lần chạy, Shadow replay hoặc login lại đứng yên | Response `401` kèm `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` làm Burp hỏi platform credential; luồng gửi chờ tới khi đóng hộp thoại | Trước khi gửi lại dưới actor khác (nhất là Anonymous), bỏ tick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, hoặc chọn không hỏi lại cho host đó. |
 | 200 bị báo SUSPICIOUS, hoặc ALLOW/DENY bất ngờ | Ứng dụng trả từ chối nghiệp vụ bằng HTTP 200 | Cấu hình Evaluation Profile theo body từ chối của ứng dụng; thêm post-check cho thao tác thay đổi trạng thái. |
-| **Run Selected** chạy cả row đang disabled | **Enabled** chỉ lọc cho **Start Plan** | Đừng chọn những row bạn không muốn chạy. |
+| **Run selected** chạy cả row đang disabled | **Enabled** chỉ lọc cho **Start plan** | Đừng chọn những row bạn không muốn chạy. |
 | Setup DATA_OWNER không chọn được actor | Data Profile chưa có Owner Auth Profile | Đặt owner cho Data Profile. |
 | Template import trông sai | Sai scheme/host/base path mặc định, `$ref` ra file ngoài, biến host của Postman không có giá trị, server của operation nằm ở host khác (bị bỏ qua), script không hỗ trợ | Xem cảnh báo khi import và sửa defaults. |
 

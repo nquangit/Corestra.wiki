@@ -11,7 +11,7 @@ The Matrix is where tests are defined and run: each row says "send this target a
 
 ## The Matrix tab
 
-Toolbar: **Generate Matrix…**, **Run Selected**, **Dry run**, **Start Plan**, **Stop**, **Copy Summary**, and a progress label.
+Toolbar: **Generate Matrix…**, **Run selected**, **Dry run**, **Start plan**, **Stop**, **Copy summary**, and a progress label.
 
 Table columns: **Name**, **Target** (template name, or `Flow: <name>` for a Flow Target), **Target Auth**, **Data Profile**, **Expected**, **Enabled**, **Status** (last run status).
 
@@ -54,7 +54,7 @@ Expected values:
 
 ## Generate rows
 
-**Matrix > Generate Matrix…** proposes rows from Templates, Data Profiles and Auth Profiles. It works on Templates only; for flows use **Flow Targets > Create Matrix Rows from Flow…** ([Access Testing Flow Targets](Access-Testing-Flow-Targets)).
+**Matrix > Generate Matrix…** proposes rows from Templates, Data Profiles and Auth Profiles. It works on Templates only; for flows use **Flow Targets > Create Matrix rows from flow…** ([Access Testing Flow Targets](Access-Testing-Flow-Targets)).
 
 Fastest path for one request: **Test this request as other actors…** from any Burp request (see [Access Testing Overview](Access-Testing-Overview#test-this-request-as-other-actors)) creates the template, Data Profile and owner-vs-others rows, runs them and shows the outcome per actor.
 
@@ -142,7 +142,7 @@ For `MASKED` rows, **Sensitive Fields** and **Masking Rules** are covered in [Ac
 
 ## Dry run and plan safety
 
-Tick **Dry run** in the Matrix toolbar before **Run Selected** or **Start Plan** to render without sending.
+Tick **Dry run** in the Matrix toolbar before **Run selected** or **Start plan** to render without sending.
 
 A dry run:
 
@@ -150,7 +150,7 @@ A dry run:
 - sends zero HTTP requests, so it does not log in, refresh, run setup or produce extracted values,
 - ends with Status `COMPLETED` and Verdict `REVIEW` when everything rendered, or `INVALID` with `ERROR`/`NOT_RUN` when rendering failed.
 
-When you click **Start Plan**, a **Confirm Access Plan** (or **Confirm Dry Run**) dialog shows:
+When you click **Start plan**, a **Confirm Access Plan** (or **Confirm Dry Run**) dialog shows:
 
 ```text
 Mode: Live HTTP Run
@@ -167,7 +167,7 @@ plus a diagnostics table (Row, Severity, Category, Message). If diagnostics incl
 ## Run one row
 
 1. Select a row.
-2. **Run Selected** (or right-click > **Run**).
+2. **Run selected** (or right-click > **Run**).
 3. A dialog shows `<Status> / <Verdict>` and the reason; the result is added to **Results**.
 
 Disabled rows can be run this way. Only one run happens at a time; row actions are ignored while a run or plan is in progress.
@@ -176,10 +176,10 @@ Disabled rows can be run this way. Only one run happens at a time; row actions a
 
 1. Review and tick **Enabled** on the rows to include (edit each row).
 2. Decide on **Dry run** (applies to the whole plan).
-3. **Start Plan**, read the confirmation, **OK**.
+3. **Start plan**, read the confirmation, **OK**.
 4. Rows run **one after another** in table order. The label shows `Running n / total`.
-5. **Stop** stops before the next row starts, or before the next login while accounts are being checked; the current request is not cancelled.
-6. At the end a **Plan Summary** dialog shows totals (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy Summary** copies it.
+5. **Stop** (in the place of **Start plan** while something runs) stops before the next row starts, or before the next login while accounts are being checked; the current request is not cancelled.
+6. At the end a **Plan Summary** dialog shows totals (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy summary** copies it.
 
 The plan works on a snapshot taken at start, so edits during the run do not affect queued rows. Configuration tabs are locked until it ends.
 
@@ -187,13 +187,13 @@ The plan works on a snapshot taken at start, so edits during the run do not affe
 
 **Burp asks for credentials during a plan?** On a `401`, Burp itself may open **Authentication required**, and the request waits until you answer. Tick **Don't ask again for this server** and press **Cancel**: the plan then gets the `401` like any other response.
 
-**Request throttle.** **Project > Sending & evidence > Request throttle** limits requests per target host: **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host); `0` = no limit, both off by default, saved in the project. It applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends; Flowise, auth/login flows and live Burp traffic are not throttled. In the **Start Plan** confirmation, **Throttle this run differently** sets other limits for that plan only. While requests wait, the Matrix run bar shows **throttled: N waiting**.
+**Request throttle.** **Project > Sending & evidence > Request throttle** limits requests per target host: **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host); `0` = no limit, both off by default, saved in the project. It applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends; Flowise, auth/login flows and live Burp traffic are not throttled. In the **Start plan** confirmation, **Throttle this run differently** sets other limits for that plan only. While requests wait, the Matrix run bar shows **throttled: N waiting**.
 
 **Dead sessions are not denials.** When the final target response (after the retry, or with `NO_RETRY`) still matches an Auth Provider failure rule, the row verdict is `REVIEW` "Actor session invalid": a dead session never counts as a correct deny. A manual actor that gets `401` on a DENY row is `REVIEW` too (an Anonymous actor's `401` stays `OK`). On a DENY or READ_ONLY row a `403` that only a status-code rule matches is taken as the expected deny; a body or header rule that also matches (for example "token expired") still makes it `REVIEW`. When the provider has a retry policy but no flow that can log in, no retry is made, and such a `403` is `REVIEW` too: no fresh login has shown that it is not the end of the session.
 
 ### Baseline reconciliation
 
-After a live plan, Corestra cross-checks DENY rows against the ALLOW rows with the same target and Data Profile in that run. If every ALLOW baseline failed (wrong path, everyone gets 404, server errors), each DENY row that was `OK` becomes `REVIEW` with the reason "Denied, but the ALLOW baseline for the same target and data also failed". A denial only proves access control when the rightful owner gets through. This applies to plans only, not to **Run Selected** or dry runs, so include the Alice ALLOW row in the same plan as the Bob DENY row.
+After a live plan, Corestra cross-checks DENY rows against the ALLOW rows with the same target and Data Profile in that run. If every ALLOW baseline failed (wrong path, everyone gets 404, server errors), each DENY row that was `OK` becomes `REVIEW` with the reason "Denied, but the ALLOW baseline for the same target and data also failed". A denial only proves access control when the rightful owner gets through. This applies to plans only, not to **Run selected** or dry runs, so include the Alice ALLOW row in the same plan as the Bob DENY row.
 
 ## Race / parallel runs
 
@@ -221,7 +221,7 @@ Workers have 10 s to prepare and 60 s to finish after the start gate opens; late
 
 ## Results
 
-**Results** lists every run: **Test Case**, **Status**, **Verdict**, **Reason**, **Finished**. Selecting a result shows:
+**Results** lists every run: **Test case**, **Actor**, **Expected**, **Verdict**, **Reason**, **Vs owner**, **Finished**, **Status**. Selecting a result shows:
 
 - **Request** and **Response** of the target (for a Flow Target, the evaluated step),
 - **Post-checks**: each post-check's verdict, `PASS`/`FAIL` per assertion, its request/response, then a **Teardown** section with `OK`/`FAILED` per flow and `PASS`/`FAIL` per step.
@@ -291,7 +291,7 @@ To keep the whole configuration and results, use **Project > Export Project** (s
 - Expected is your policy, Verdict is the comparison. `OK` on a DENY row means "denied correctly", not "access allowed".
 - Do not add 403 to the Auth Provider's failure rules if the application uses 403 for authorization denials: every correct DENY would trigger a refresh/login and a resend (Template rows). See [Authentication](Authentication).
 - Generated and "created from flow" rows are disabled; enable them after review.
-- `Run Selected` ignores **Enabled**; only **Start Plan** honours it.
+- `Run selected` ignores **Enabled**; only **Start plan** honours it.
 
 ## See also
 

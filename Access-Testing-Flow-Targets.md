@@ -18,7 +18,7 @@ A Flow Target lets you test the authorization of one request that only works aft
 | Flowise flow tab > **Add Flow as Access Target** | Flow Target on the last enabled step | Yes |
 | Flowise flow tab > **Add Flow Last Step as Matrix Target** | Flow Target on the last enabled step + disabled Matrix row | Yes |
 | **Flow Targets** > right-click > **Add flow target…** | Flow Target on the step you pick | Yes |
-| **Flow Targets** > **Create Matrix Rows from Flow…** | One Flow Target + one disabled row per ticked step | Yes |
+| **Flow Targets** > **Create Matrix rows from flow…** | One Flow Target + one disabled row per ticked step | Yes |
 
 A Template keeps only the request. A Flow Target keeps the whole flow snapshot: every step's request, extract and inject rules, order, enabled state and per-step send mode.
 
@@ -98,7 +98,7 @@ There is no "send only the target step" mode. To send Confirm alone, make it a T
 
 ## Create rows for several steps at once
 
-**Flow Targets > Create Matrix Rows from Flow…**:
+**Flow Targets > Create Matrix rows from flow…**:
 
 1. Choose **Flow**, **Target auth** and **Data profile**.
 2. Set **Default expected** and **Default run mode**, then **Apply Defaults** to copy them onto every step row. Changing the defaults alone does not change rows already listed.
@@ -133,13 +133,13 @@ Values bound to a session (processor ID, CSRF token) must come from the actor wh
 
 A Flow Target is a copy of the flow taken when you created it. Later edits in Flowise do not update it.
 
-- The table columns are **Name**, **Source Flow**, **Target Step**, **Run Mode**, **Steps** (enabled steps through the target), **Stale**, **Enabled**.
-- **Stale** = `Yes` when the source flow has changed since the snapshot; the preview then starts with `Warning: source flow has changed since this snapshot was created.`
-- **Stale** = `No` does not prove captured IDs or tokens are still valid.
+- The table columns are **Name**, **Source Flow**, **Target Step**, **Run Mode**, **Steps** (enabled steps through the target), **Snapshot**, **Enabled**.
+- **Snapshot** = `Stale` when the source flow has changed since the snapshot; the preview then starts with `Warning: source flow has changed since this snapshot was created.`
+- **Snapshot** = `Current` does not prove captured IDs or tokens are still valid.
 
 After changing the source flow:
 
-1. Create a new snapshot (**Add flow target…** or **Create Matrix Rows from Flow…**).
+1. Create a new snapshot (**Add flow target…** or **Create Matrix rows from flow…**).
 2. To keep an existing row and its setup/post-checks/teardown, double-click it in **Matrix** and pick the new snapshot in **Flow target**.
 3. **Validate Project** and dry run again.
 4. Delete the old snapshot once no row uses it.

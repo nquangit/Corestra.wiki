@@ -90,7 +90,7 @@ Details: [Authentication](Authentication), [Auth Recipes](Auth-Recipes).
 |---|---|---|
 | Nothing is injected into live traffic | Profile disabled (profiles created with a new Auth Profile start disabled), scope does not match, or the tool type is not allowed | Enable the profile, check the scope summary, check the rule's tools. |
 | A new scope rule never matches | New rules start with HOST regex `(?!)`, which matches nothing | Edit the HOST condition of the rule. |
-| Scope edits seem lost | Status shows **Not saved**: invalid regex or HEADER without selector; the previous valid scope is kept | Complete the fields until the status says **Saved**. |
+| Scope edits have no effect | They are not saved: the bar at the bottom of Session Handler says live traffic still uses the saved version | Click **Save** (Ctrl+S); it marks an invalid regex or a HEADER without selector. |
 | Custom scope table ignored | Profile uses **BURP_TARGET_SCOPE** mode | Switch to custom scope, or add the host to Burp's target scope. |
 | Wrong actor's session injected | Several profiles match; the first one wins. **General** can also match | Narrow scopes, check profile order and the General profile; choose the actor per request ([Choosing a Session](Choosing-a-Session)). |
 | No re-login when the app returns 401 | No "session lost" condition configured | Linked: enable provider failure rules and a Target Retry Policy. Standalone: set **Re-login on status** / **Re-login if body contains**. |
@@ -141,7 +141,7 @@ Details: [Global Retry](Global-Retry).
 | Rows `SKIPPED` with "failed the pre-run check" | The actor could not log in or failed whoami/validate before the plan | Fix the actor's login, or test it with **Check now as** on the provider's **Check > Whoami**. |
 | Burp shows "Authentication required" and a run, Shadow replay or re-login stalls | A `401` with `WWW-Authenticate: Basic`/`NTLM`/`Negotiate` makes Burp prompt for platform credentials; the sending thread waits until the prompt is closed | Before replaying as other actors (especially Anonymous), untick **Burp > Settings > Network > HTTP > Platform authentication > Prompt for credentials on platform authentication failure**, or tell the prompt not to ask again for that host. |
 | 200 reported as SUSPICIOUS, or unexpected ALLOW/DENY | App returns business denials with HTTP 200 | Configure an Evaluation Profile for the app's deny body; add post-checks for state-changing operations. |
-| **Run Selected** ran a disabled row | **Enabled** only filters **Start Plan** | Do not select rows you do not want to run. |
+| **Run selected** ran a disabled row | **Enabled** only filters **Start plan** | Do not select rows you do not want to run. |
 | Setup DATA_OWNER cannot choose an actor | Data Profile has no Owner Auth Profile | Set the owner on the Data Profile. |
 | Imported template looks wrong | Wrong default scheme/host/base path, external `$ref`s, a Postman host variable with no value, an operation server on another host (ignored), unsupported scripts | Review import warnings and fix the defaults. |
 

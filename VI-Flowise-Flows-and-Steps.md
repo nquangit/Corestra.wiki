@@ -16,13 +16,25 @@ Mở **Corestra > Flowise**.
 | Khu vực | Nội dung |
 | --- | --- |
 | Tab flow (phía trên) | Mỗi flow một tab, có thể xếp vào [nhóm flow](#nhóm-flow-trên-dải-tab) có màu. **+** (tooltip "Add new flow") tạo flow; chuột phải tab để mở menu flow. |
-| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy; bên phải là **Send via** và nút chuyển **Editor / Flow Log**. |
-| Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó là các step dạng timeline theo thứ tự chạy: số thứ tự trong vòng tròn, công tắc bật/tắt, tên, status code và thời gian của lần chạy gần nhất, method, endpoint, badge. |
+| Toolbar | **Run flow**, **Run step**, **Run from here** (xem [Chạy flow](#chạy-flow-hoặc-một-step)) và trạng thái chạy. Menu **⋯** có **Render**, **Strict**, **Context** và **Send via**; cài đặt khác mặc định hiện thành chip cạnh nút Run (`as Bob`, `step 4 via Proxy`), bấm chip để đổi. Bên phải là nút chuyển **Editor / Flow Log**. |
+| Cột trái, phía trên | Dòng **⚙ Flow settings** ghim ở đầu (xem [Flow settings](#flow-settings-rule-dùng-chung-và-biến-mặc-định)), sau đó là các step dạng timeline theo thứ tự chạy: số thứ tự trong vòng tròn, công tắc bật/tắt, tên, host (ở step đầu và chỗ đổi host), status code và thời gian của lần chạy gần nhất, method, endpoint, badge. [Đường giá trị](#đường-giá-trị) nối step đang chọn với các step dùng chung giá trị. Từ 15 step có ô lọc. |
 | Cột trái, phía dưới | Tab **Rules** của step đang chọn (xem [Chi tiết của step](#chi-tiết-của-step)). ⧉ đưa nó ra cửa sổ riêng. |
 | Thanh icon (mép phải) | **Target**, **If/Then** và **Trigger** của step đang chọn, mỗi view có badge số (xem [Chi tiết của step](#chi-tiết-của-step)). |
 | Bên phải, hết chiều cao | **Editor** hiện request và response của step đang chọn: mặc định là **Template** / **Saved** đã lưu, hoặc **Last sent** / **Last run** lấy từ Flow Log (xem [Last sent và Last run](#xem-request-gửi-gần-nhất-và-response-lần-chạy-gần-nhất)); **Editor \| ◉ Highlight** cho thấy rule đọc/ghi ở đâu (xem [Highlight view](#highlight-view)). **Flow Log** hiện mọi request/response thực tế đã gửi/nhận. |
 
-Cột trái rộng khoảng 450 px; kéo divider để đổi, **«** ẩn cả cột. ⤢ phóng to vùng tab chi tiết (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`), ▾ hoặc **Ctrl+Alt+D** thu gọn; chế độ và divider được nhớ theo từng flow. Xem [Workspace](VI-Workspace).
+Cột trái rộng 420 px (hẹp nhất 340); kéo divider để đổi, **«** ẩn cả cột. ⤢ phóng to vùng tab chi tiết (danh sách step thành bộ chọn `Step n/N · tên ▾ ◀ ▶`), ▾ hoặc **Ctrl+Alt+D** thu gọn; chế độ và divider được nhớ theo từng flow. Xem [Workspace](VI-Workspace).
+
+## Đường giá trị
+
+Các đường bên trái danh sách step nối step **đang chọn** với step cho nó giá trị và step dùng giá trị của nó; các dòng được nối ghi `gives token` hoặc `uses token`.
+
+- Nét liền: đã có rule chuyển giá trị.
+- Nét đứt: giá trị khớp nhưng chưa có rule. Dùng **Suggest** để thêm.
+- Vòng tròn vàng: biến mà step cần nhưng không gì trong flow đặt.
+
+Hover để xem chi tiết, bấm để tới step. Rule inject ghi `from step N`, menu có **Go to step N**.
+
+**Sơ đồ cho báo cáo:** chuột phải tab flow → **Copy as Mermaid diagram**. Flow được chép thành sequence diagram (GitHub, Obsidian, HackMD vẽ được), chỉ có tên biến, không có giá trị; path giữ như lúc capture, bỏ phần query.
 
 ## Tạo flow
 
@@ -72,13 +84,13 @@ Dòng step (hai dòng chữ):
 | --- | --- |
 | Số trong vòng tròn | Vị trí của step, nối bằng một đường theo thứ tự chạy và tô màu theo lần chạy gần nhất: xanh 2xx, vàng 3xx hoặc đang chạy, đỏ 4xx/5xx hoặc lỗi, không màu khi chưa chạy. |
 | Tên, method, endpoint | Tên step ở trên, method và endpoint ở dưới. Hover để xem số rule và ghi chú của step; chuột phải > **Clear note** xoá ghi chú. |
-| Trạng thái (bên phải) | Status code và thời gian của lần chạy gần nhất trong phiên; cập nhật trực tiếp khi đang chạy (đang chạy / xong / lỗi). |
+| Trạng thái (bên phải) | Status code và thời gian của lần chạy gần nhất trong phiên; cập nhật trực tiếp khi đang chạy (đang chạy / xong / lỗi). Danh sách cuộn theo step đang chạy cho tới khi bạn cuộn đi chỗ khác, và thanh công cụ đếm `step 14 of 200`. |
 | **E**n / **I**n | Số extract rule và inject rule. |
 | **⑂ If** | Step có rule If/Then; bấm để mở view **If/Then**. |
 | **⚡** | Step đang bật Auto Trigger. |
 | **×** | Xoá step (có hỏi lại). Hiện ở dòng đang rê chuột và dòng đang chọn. |
 
-## Quản lý flow## Quản lý flow
+## Quản lý flow
 
 Chuột phải một tab flow:
 
@@ -162,7 +174,7 @@ Giá trị thay đổi theo từng lần chạy (token, ID, OTP) không nên s�
 ## Chọn cách gửi một request
 
 1. Chọn step.
-2. Dùng **Send via** ở bên phải dải **Editor / Flow Log**, hoặc chuột phải step > **Send via**:
+2. Dùng **⋯ › Send via** trên toolbar, hoặc chuột phải step > **Send via**:
    - **Use Project settings** (mặc định): theo send mode của Project.
    - **Standard**: gửi qua HTTP API của Burp, kể cả khi Project mặc định là Proxy Pipeline.
    - **Proxy Pipeline**: gửi qua proxy listener cấu hình trong **Project**, kể cả khi mặc định là Standard.
@@ -174,13 +186,13 @@ Không có thiết lập cho cả flow; một flow có thể trộn nhiều ch�
 
 Các nút nằm trên toolbar Flowise.
 
-1. Tuỳ chọn: đặt **Context ▾** (nút hiện lựa chọn hiện tại, ví dụ `Context: Alice · 1 custom`):
+1. Tuỳ chọn: đặt **⋯ › Context** (nút hiện lựa chọn hiện tại, ví dụ `Context: Alice · 1 custom`):
    - **Auth Profile** cung cấp `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` của actor đó.
    - **Data Profile** cung cấp `data.*`. Chọn Auth Profile khác owner thì Data Profile đang chọn bị bỏ.
    - **Custom variables…** (dialog **Run Context · custom variables**): mỗi dòng một `key=value`; dòng bắt đầu bằng `#` bị bỏ qua; value được chứa thêm dấu `=`. Custom variable ghi đè giá trị từ profile.
    - **Clear context** xoá cả ba.
    Context chỉ là trạng thái UI cục bộ, không lưu vào flow.
-2. Bấm **▶ Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **▶ Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối. **Run step** và **Run from here** dùng lại các giá trị mà lần chạy trước của flow để lại. **■ Stop** không gửi thêm step nào; nút Run chỉ bật lại khi request đang bay đã xong. **Run flow** bị tắt khi flow chưa có step nào đang bật.
+2. Bấm **Run flow** để chạy mọi step đang bật từ đầu đến cuối, chọn một step rồi bấm **Run step** để chỉ gửi step đó, hoặc **Run from here** để chạy từ step đang chọn tới cuối. **Run step** và **Run from here** dùng lại các giá trị mà lần chạy trước của flow để lại. **Stop** hiện ở chỗ Run flow khi đang chạy và không gửi thêm step nào; nút Run chỉ bật lại khi request đang bay đã xong. **Run flow** bị tắt khi flow chưa có step nào đang bật.
 3. Trước khi gửi, Corestra kiểm tra mọi key `credentials.*`, `auth.*`, `data.*` mà inject rule đang bật dùng đều có sẵn (từ context hoặc từ extractor đang bật ở step trước). Nếu thiếu, dialog **Incomplete Run Context** nêu tên các key thiếu.
 
 Kết quả:
@@ -189,7 +201,7 @@ Kết quả:
 - Dòng step có pill **N not applied** khi inject rule hay extractor không áp được ở lần chạy gần nhất (thiếu biến, không khớp, giá trị JSON rỗng); rê chuột để xem danh sách.
 - Trạng thái trên toolbar nêu kết quả; khi có step lỗi, bấm vào đó để chọn step. Mọi lần thử, kể cả retry, nằm trong [Flow Log](#xem-traffic-trong-flow-log); **Last sent** / **Last run** hiện lượt mới nhất của step đang chọn.
 
-**Run step** không chạy các step trước: biến mà các step đó lẽ ra extract lấy từ lần chạy trước của flow hoặc từ **Context ▾**. Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
+**Run step** không chạy các step trước: biến mà các step đó lẽ ra extract lấy từ lần chạy trước của flow hoặc từ **⋯ › Context**. Dùng **Run flow** khi các step phụ thuộc nhau. **Run step** cũng chạy được step đang tắt, tiện để thử trước khi bật.
 
 - **Render** hiện request mà step đang chọn tạo ra (target rule, inject rule, ký AWS SigV4) trong một dialog chỉ đọc, không gửi đi. Session của Session Handler chỉ được thêm khi **Run step** gửi thật nên Render không hiện; xem request đã gửi trong Flow Log. [Flow Log](#xem-traffic-trong-flow-log) ghi nó là `RENDERED` (chưa gửi), không phải lỗi.
 - **Strict** không cho chạy khi còn biến được tham chiếu mà chưa có giá trị, và dừng ở inject rule đầu tiên không áp được thay vì gửi request thiếu nó. Lựa chọn được nhớ theo từng flow trong lúc Burp còn chạy.
@@ -262,8 +274,8 @@ Trang tài khoản của Alice trên `app.example.com` cần token đăng nhập
 1. Trong Proxy history chọn `POST /api/login` và `GET /api/accounts/1001` (đều thực hiện bằng Alice), chuột phải > **Corestra** > **Add to Corestra Flow** > **New Flowise flow…**, đặt tên `Accounts - Read`.
 2. Tóm tắt correlate báo một extract rule (token trong response login) và một inject rule (header `Authorization` của step 2). Kiểm tra ở tab **Rules** (hoặc bật **◉ Highlight** để xem rule đọc/ghi ở đâu).
 3. Đổi tên hai step thành `Login` và `Read account`.
-4. **Context ▾**: chọn Auth Profile **Alice** nếu step login inject `credentials.username` / `credentials.password`; nếu không thì để trống.
-5. **▶ Run flow**. Cả hai dòng step hiện `200` và thời gian; pill của extract rule ở step login hiện token.
+4. **⋯ › Context**: chọn Auth Profile **Alice** nếu step login inject `credentials.username` / `credentials.password`; nếu không thì để trống.
+5. **Run flow**. Cả hai dòng step hiện `200` và thời gian; pill của extract rule ở step login hiện token.
 6. Mở **Flow Log** và xác nhận step 2 đã mang token mới.
 
 ## Giới hạn và lưu ý

@@ -49,7 +49,7 @@ Timeout của Proxy Pipeline: 10 giây để kết nối tới listener, 30 giâ
 - **Max concurrent requests per host** và **Minimum delay between requests (ms)** (khoảng cách tối thiểu giữa hai lần bắt đầu gửi tới cùng host). `0` = không giới hạn; mặc định cả hai tắt.
 - Áp dụng cho row Access Testing (target, post-check, teardown; setup flow không tính), race và lần gửi của Manual Testing. Flowise, auth/login flow và traffic Burp live không bị giới hạn.
 - Race chỉ giữ giới hạn concurrent, không bao giờ dùng delay; race có nhiều worker hơn giới hạn sẽ không gửi được thành một batch single-packet và ghi rõ trong warning.
-- **Start Plan** có **Throttle this run differently** để đặt giới hạn riêng cho một plan. Khi có request đang chờ, thanh chạy của Matrix và dòng trạng thái Manual Testing hiện **throttled: N waiting**.
+- **Start plan** có **Throttle this run differently** để đặt giới hạn riêng cho một plan. Khi có request đang chờ, thanh chạy của Matrix và dòng trạng thái Manual Testing hiện **throttled: N waiting**.
 
 ## Export project
 

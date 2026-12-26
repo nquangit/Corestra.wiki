@@ -64,7 +64,7 @@ Sau đó Corestra:
 - dùng lại template đã capture từ đúng request đó (cùng hash nguồn) hoặc tạo template mới (bỏ `X-Corestra-User`, đang bật);
 - thay ID literal bằng giá trị `{{data.*}}` lưu trong một Data Profile của owner (request không có ID thì tạo Data Profile rỗng);
 - sinh row owner-vs-others: owner `ALLOW` làm baseline; actor cùng role và Anonymous `DENY`; admin và role khác `REVIEW`;
-- chạy lần lượt từng row y như **Run Selected** (có áp throttle) rồi mở drawer trong Access Testing, mỗi actor một dòng: HTTP status, độ dài body, verdict và lý do. Double-click một dòng để mở result đó ở **Results**.
+- chạy lần lượt từng row y như **Run selected** (có áp throttle) rồi mở drawer trong Access Testing, mỗi actor một dòng: HTTP status, độ dài body, verdict và lý do. Double-click một dòng để mở result đó ở **Results**.
 
 Template, Data Profile và các row được giữ lại để sau này chạy lại trong plan.
 
@@ -161,11 +161,11 @@ Nếu đổi cả actor lẫn Data Profile sang Bob, bạn đang kiểm tra Bob 
 ### 6. Validate, dry run, chạy
 
 1. Bấm **Validate Project** và sửa mọi lỗi trong dialog **Access Project Validation** (các cột Severity, Category, Title, Object, Message, Suggested Fix).
-2. Trong **Matrix** tick **Dry run**, chọn row control rồi bấm **Run Selected**. Lặp lại với row Bob.
+2. Trong **Matrix** tick **Dry run**, chọn row control rồi bấm **Run selected**. Lặp lại với row Bob.
 3. Trong **Results** kiểm tra **Redacted Request** của từng row: đúng ID object, có auth header.
 4. Bỏ tick **Dry run**. Chạy row Alice trước, rồi row Bob.
 
-**Run Selected** chạy row đang chọn kể cả khi row bị disabled. **Enabled** chỉ quyết định row nào được **Start Plan** đưa vào. Cách chạy và plan được trình bày ở [Access Testing Matrix and Results](VI-Access-Testing-Matrix-and-Results).
+**Run selected** chạy row đang chọn kể cả khi row bị disabled. **Enabled** chỉ quyết định row nào được **Start plan** đưa vào. Cách chạy và plan được trình bày ở [Access Testing Matrix and Results](VI-Access-Testing-Matrix-and-Results).
 
 ### 7. Đọc kết quả
 

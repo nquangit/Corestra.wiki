@@ -11,7 +11,7 @@ Matrix là nơi định nghĩa và chạy bài test: mỗi row nói "gửi targe
 
 ## Tab Matrix
 
-Toolbar: **Generate Matrix…**, **Run Selected**, **Dry run**, **Start Plan**, **Stop**, **Copy Summary** và một nhãn tiến độ.
+Toolbar: **Generate Matrix…**, **Run selected**, **Dry run**, **Start plan**, **Stop**, **Copy summary** và một nhãn tiến độ.
 
 Các cột bảng: **Name**, **Target** (tên template, hoặc `Flow: <name>` với Flow Target), **Target Auth**, **Data Profile**, **Expected**, **Enabled**, **Status** (trạng thái lần chạy gần nhất).
 
@@ -54,7 +54,7 @@ Các giá trị Expected:
 
 ## Sinh row
 
-**Matrix > Generate Matrix…** đề xuất row từ Templates, Data Profiles và Auth Profiles. Nó chỉ làm việc với Template; với flow dùng **Flow Targets > Create Matrix Rows from Flow…** ([Access Testing Flow Targets](VI-Access-Testing-Flow-Targets)).
+**Matrix > Generate Matrix…** đề xuất row từ Templates, Data Profiles và Auth Profiles. Nó chỉ làm việc với Template; với flow dùng **Flow Targets > Create Matrix rows from flow…** ([Access Testing Flow Targets](VI-Access-Testing-Flow-Targets)).
 
 Cách nhanh nhất cho một request: **Test this request as other actors…** từ bất kỳ request nào trong Burp (xem [Tổng quan Access Testing](VI-Access-Testing-Overview#test-this-request-as-other-actors)) tạo template, Data Profile và row owner-vs-others, chạy chúng rồi hiện kết quả theo từng actor.
 
@@ -142,7 +142,7 @@ Với row `MASKED`, **Sensitive Fields** và **Masking Rules** được trình b
 
 ## Dry run và an toàn của plan
 
-Tick **Dry run** trên toolbar Matrix trước **Run Selected** hoặc **Start Plan** để render mà không gửi.
+Tick **Dry run** trên toolbar Matrix trước **Run selected** hoặc **Start plan** để render mà không gửi.
 
 Dry run:
 
@@ -150,7 +150,7 @@ Dry run:
 - gửi 0 HTTP request, nên không login, không refresh, không chạy setup và không sinh giá trị extract,
 - kết thúc với Status `COMPLETED` và Verdict `REVIEW` khi mọi thứ render được, hoặc `INVALID` kèm `ERROR`/`NOT_RUN` khi render thất bại.
 
-Khi bấm **Start Plan**, dialog **Confirm Access Plan** (hoặc **Confirm Dry Run**) hiện:
+Khi bấm **Start plan**, dialog **Confirm Access Plan** (hoặc **Confirm Dry Run**) hiện:
 
 ```text
 Mode: Live HTTP Run
@@ -167,7 +167,7 @@ kèm bảng diagnostics (Row, Severity, Category, Message). Kể cả khi diagno
 ## Chạy một row
 
 1. Chọn một row.
-2. **Run Selected** (hoặc chuột phải > **Run**).
+2. **Run selected** (hoặc chuột phải > **Run**).
 3. Dialog hiện `<Status> / <Verdict>` và lý do; kết quả được thêm vào **Results**.
 
 Row disabled vẫn chạy được theo cách này. Mỗi lúc chỉ có một lần chạy; thao tác trên row bị bỏ qua khi đang chạy row hoặc plan.
@@ -176,10 +176,10 @@ Row disabled vẫn chạy được theo cách này. Mỗi lúc chỉ có một l
 
 1. Review và tick **Enabled** cho các row muốn đưa vào (sửa từng row).
 2. Quyết định có dùng **Dry run** không (áp cho cả plan).
-3. **Start Plan**, đọc xác nhận, **OK**.
+3. **Start plan**, đọc xác nhận, **OK**.
 4. Các row chạy **lần lượt** theo thứ tự bảng. Nhãn hiện `Running n / total`.
-5. **Stop** dừng trước khi row kế tiếp bắt đầu, hoặc trước lần login kế tiếp nếu đang kiểm tra tài khoản; request đang gửi không bị hủy.
-6. Kết thúc, dialog **Plan Summary** hiện tổng số (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy Summary** copy nội dung này.
+5. **Stop** (hiện ở chỗ **Start plan** khi đang chạy) dừng trước khi row kế tiếp bắt đầu, hoặc trước lần login kế tiếp nếu đang kiểm tra tài khoản; request đang gửi không bị hủy.
+6. Kết thúc, dialog **Plan Summary** hiện tổng số (OK, Suspicious, Review, Error, Invalid, Skipped, Failed, Stopped). **Copy summary** copy nội dung này.
 
 Plan làm việc trên snapshot chụp lúc bắt đầu, nên chỉnh sửa trong lúc chạy không ảnh hưởng row đang chờ. Các tab cấu hình bị khóa đến khi plan kết thúc.
 
@@ -187,13 +187,13 @@ Plan làm việc trên snapshot chụp lúc bắt đầu, nên chỉnh sửa tro
 
 **Burp hỏi mật khẩu khi plan đang chạy?** Khi gặp `401`, chính Burp có thể mở hộp **Authentication required** và request phải chờ bạn trả lời. Tick **Don't ask again for this server** rồi bấm **Cancel**: từ đó plan nhận `401` như mọi response khác.
 
-**Giới hạn tốc độ (throttle).** **Project > Sending & evidence > Request throttle** giới hạn request theo host đích: **Max concurrent requests per host** (số request cùng lúc tối đa tới một host) và **Minimum delay between requests (ms)** (khoảng cách tối thiểu giữa hai lần bắt đầu gửi tới cùng host); `0` = không giới hạn, mặc định cả hai tắt, lưu theo project. Áp dụng cho row Access Testing (target, post-check, teardown; setup flow không tính), race và lần gửi của Manual Testing; Flowise, auth/login flow và traffic Burp live không bị giới hạn. Ở hộp xác nhận **Start Plan**, tick **Throttle this run differently** để đặt giới hạn khác chỉ cho plan đó. Khi có request đang chờ, thanh chạy của Matrix hiện **throttled: N waiting**.
+**Giới hạn tốc độ (throttle).** **Project > Sending & evidence > Request throttle** giới hạn request theo host đích: **Max concurrent requests per host** (số request cùng lúc tối đa tới một host) và **Minimum delay between requests (ms)** (khoảng cách tối thiểu giữa hai lần bắt đầu gửi tới cùng host); `0` = không giới hạn, mặc định cả hai tắt, lưu theo project. Áp dụng cho row Access Testing (target, post-check, teardown; setup flow không tính), race và lần gửi của Manual Testing; Flowise, auth/login flow và traffic Burp live không bị giới hạn. Ở hộp xác nhận **Start plan**, tick **Throttle this run differently** để đặt giới hạn khác chỉ cho plan đó. Khi có request đang chờ, thanh chạy của Matrix hiện **throttled: N waiting**.
 
 **Session chết không phải là bị từ chối.** Khi response cuối cùng của target (sau lần retry, hoặc khi policy là `NO_RETRY`) vẫn khớp failure rule của Auth Provider, verdict của row là `REVIEW` "Actor session invalid": session chết không bao giờ được tính là deny đúng. Actor manual nhận `401` trên row DENY cũng là `REVIEW` (actor Anonymous nhận `401` vẫn là `OK`). Ở row DENY hoặc READ_ONLY, một `403` chỉ khớp rule status code được coi là deny đúng như mong đợi; nếu rule body/header (ví dụ "token expired") cũng khớp thì row vẫn là `REVIEW`. Khi provider có retry policy nhưng không có flow nào login được, Corestra không gửi lại và `403` như vậy cũng là `REVIEW`: chưa có lần login mới nào cho thấy đó không phải là session đã hết.
 
 ### Đối chiếu baseline
 
-Sau một plan live, Corestra đối chiếu các row DENY với các row ALLOW có cùng target và Data Profile trong lần chạy đó. Nếu mọi baseline ALLOW đều thất bại (sai path, ai cũng nhận 404, server lỗi), mỗi row DENY đang `OK` bị hạ thành `REVIEW` với lý do "Denied, but the ALLOW baseline for the same target and data also failed". Từ chối chỉ chứng minh access control khi chủ sở hữu hợp lệ truy cập được. Cơ chế này chỉ áp dụng cho plan, không cho **Run Selected** hay dry run, nên hãy đưa row ALLOW của Alice vào cùng plan với row DENY của Bob.
+Sau một plan live, Corestra đối chiếu các row DENY với các row ALLOW có cùng target và Data Profile trong lần chạy đó. Nếu mọi baseline ALLOW đều thất bại (sai path, ai cũng nhận 404, server lỗi), mỗi row DENY đang `OK` bị hạ thành `REVIEW` với lý do "Denied, but the ALLOW baseline for the same target and data also failed". Từ chối chỉ chứng minh access control khi chủ sở hữu hợp lệ truy cập được. Cơ chế này chỉ áp dụng cho plan, không cho **Run selected** hay dry run, nên hãy đưa row ALLOW của Alice vào cùng plan với row DENY của Bob.
 
 ## Race / chạy song song
 
@@ -221,7 +221,7 @@ Worker có 10 giây để chuẩn bị và 60 giây để hoàn tất sau khi ga
 
 ## Results
 
-**Results** liệt kê mọi lần chạy: **Test Case**, **Status**, **Verdict**, **Reason**, **Finished**. Chọn một kết quả sẽ hiện:
+**Results** liệt kê mọi lần chạy: **Test case**, **Actor**, **Expected**, **Verdict**, **Reason**, **Vs owner**, **Finished**, **Status**. Chọn một kết quả sẽ hiện:
 
 - **Request** và **Response** của target (với Flow Target là step được đánh giá),
 - **Post-checks**: verdict của từng post-check, `PASS`/`FAIL` theo từng assertion, request/response của nó, rồi mục **Teardown** với `OK`/`FAILED` theo từng flow và `PASS`/`FAIL` theo từng step.
@@ -291,7 +291,7 @@ Severity gợi ý: `SUSPICIOUS` = HIGH, `REVIEW`/`ERROR` = MEDIUM, `NOT_RUN` = L
 - Expected là policy của bạn, Verdict là kết quả so sánh. `OK` trên row DENY nghĩa là "bị từ chối đúng", không phải "được truy cập".
 - Đừng thêm 403 vào failure rule của Auth Provider nếu ứng dụng dùng 403 cho từ chối phân quyền: mọi kết quả DENY đúng sẽ kích hoạt refresh/login và gửi lại (row Template). Xem [Authentication](VI-Authentication).
 - Row được sinh tự động và row "tạo từ flow" đều disabled; enable sau khi review.
-- `Run Selected` bỏ qua **Enabled**; chỉ **Start Plan** tôn trọng nó.
+- `Run selected` bỏ qua **Enabled**; chỉ **Start plan** tôn trọng nó.
 
 ## Xem thêm
 

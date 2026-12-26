@@ -45,7 +45,7 @@ Authentication changed during this flow; start a new run with the current sessio
 3. Thu hẹp bằng **Show** (mức), **Area**, **Search** (tìm trong message, source, chi tiết và trace) hoặc chip trace.
 4. Chọn một dòng: khung dưới hiện chi tiết như tool, method và URL, message id, profile và actor, rule khớp, generation và giá trị đã chèn. Giá trị hiện nguyên bản như mọi nơi khác trong UI.
 5. Chuột phải: **Show trace L-4821** lọc ra cả chuỗi (bấm chip để bỏ lọc), **Copy row**, **Copy trace** (cả chuỗi, cũ trước mới sau, dạng văn bản), **Show only Session**.
-6. **Clear** xoá toàn bộ.
+6. **Clear** hỏi lại rồi xoá toàn bộ.
 
 ## Ví dụ
 

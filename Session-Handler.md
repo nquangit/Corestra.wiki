@@ -12,10 +12,10 @@ The **Session Handler** (third sub-tab of **Authentication**) keeps your live Bu
 ## The screen
 
 - Left: **Session profiles** list. Each row has an avatar (Linked = the Auth Profile's avatar, General = globe, Standalone = plug, Linked with no user = dashed ring), the source on the second line (`Linked · <provider>`, `Standalone`, `Default · matched last`) and the session-state pill (a coloured dot on the avatar when the list is too narrow). The switch at the right edge turns a profile on or off at once (click it, or select the row and press Space; turning off asks first). A faded avatar means the profile is off; a blue ring means it is off but runs because an enabled profile is bound to it. Right-click for **Add profile**, **Rename**, **Duplicate**, **Delete profile**. The built-in **General** profile cannot be renamed or deleted. The list starts 300 px wide; drag its edge to resize it and the width is remembered. Each Auth Provider's **Anonymous - <provider>** profile is always on and not listed (see [Authentication](Authentication#anonymous-profile-of-each-provider)); sessions of archived Auth Profiles are hidden too, with a note under the list.
-- Top bar: **Run Auth Now** with its **▾** menu of single auth steps, a status text (`Saved`, `Not saved: <reason>`, authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
+- Top bar: **Run Auth Now** with its **▾** menu of single auth steps, a status text (authentication results) and **Send with session…** (project-wide, see [Choosing a session](Choosing-a-Session)).
 - Tabs for the selected profile: **General**, **Scope**, **Injection**, **Extraction**, **Scheduler**, **State**. Injection and Extraction are hidden for linked profiles.
 
-Every edit saves immediately. Watch the status text: `Not saved: ...` means the previous valid configuration is still the one running.
+Edits reach live traffic only after **Save** (or **Ctrl+S**). Until then the bar at the bottom names what is not saved and says that live traffic still uses the saved version; **Revert** drops the edits. Save marks every value it refuses and goes to the first one. These act at once: the **Enabled** switch, **⇄ Session**, login actions, the **State** tab and the list order. A project import or Danger Zone clean waits until the edits are saved or dropped.
 
 ## Linked vs standalone
 
@@ -40,7 +40,7 @@ Example: Alice and Bob log in to `app.example.com` through the provider `Retail 
 2. On **General**: **Name:** `Alice`, **Authentication:** **Linked Auth Profile (recommended)**, **Auth Profile:** Alice. Click **Reload** if Alice was created while this tab was open.
 3. On **Scope**, decide which requests use Alice (next section). The auto-created profile already has `HEADER X-Corestra-User ^Alice$`.
 4. Optional: on **Scheduler**, tick **Scheduled re-auth**, every `240` seconds.
-5. Switch on **Enabled** (next to the name, or the switch in the list) once the status shows `Saved`.
+5. **Save**, then switch on **Enabled** (next to the name, or the switch in the list).
 6. Click **Run Auth Now**, then open **State** to see the acquired values (shown raw).
 7. In Repeater send:
 
@@ -127,7 +127,7 @@ Each rule can also carry its own PORT, PROTOCOL, PATH or HEADER conditions. Righ
 - A blank pattern means "any value" (HEADER still requires the header to exist).
 - Header names are case-insensitive; the first header with that name is used.
 - To filter on a virtual host different from the destination, use `HEADER Host`.
-- An invalid regex or a HEADER without a name shows `Not saved` and keeps the previous scope.
+- An invalid regex or a HEADER without a name is marked and refused by **Save**; live traffic keeps the saved scope.
 - **GraphQL operation** parses the body of every live request it is checked against; put it in a rule together with the GraphQL endpoint's `HOST`/`PATH`. See [GraphQL and WebSocket](GraphQL-and-WebSocket).
 - Old flat scopes keep AND semantics; the Preview warns when several shared HOST conditions must all match. Move alternative hosts into separate rules.
 

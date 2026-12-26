@@ -49,7 +49,7 @@ Proxy Pipeline timeouts: 10 s to connect to the listener, 30 s to read.
 - **Max concurrent requests per host** and **Minimum delay between requests (ms)** (time between the starts of two requests to the same host). `0` = no limit; both are off by default.
 - Applies to Access Testing rows (target, post-checks, teardown; setup flows excepted), race runs and Manual Testing sends. Flowise, auth/login flows and live Burp traffic are not throttled.
 - Races keep only the concurrency limit, never the delay; a race with more workers than the limit cannot go out as one single-packet batch and says so in its warnings.
-- **Start Plan** offers **Throttle this run differently** for one plan. While requests wait, the Matrix run bar and Manual Testing's status line show **throttled: N waiting**.
+- **Start plan** offers **Throttle this run differently** for one plan. While requests wait, the Matrix run bar and Manual Testing's status line show **throttled: N waiting**.
 
 ## Export a project
 

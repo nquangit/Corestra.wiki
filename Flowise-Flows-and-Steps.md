@@ -16,13 +16,25 @@ Open **Corestra > Flowise**.
 | Area | What it holds |
 | --- | --- |
 | Flow tabs (top) | One tab per flow, optionally in coloured [flow groups](#group-flows-on-the-tab-strip). **+** (tooltip "Add new flow") creates a flow; right-click a tab for the flow menu. |
-| Toolbar | **▶ Run flow**, **▶ Run step**, **Run from here**, **Render**, **■ Stop**, **Strict**, **Context ▾** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status; on the right **Send via** and the **Editor / Flow Log** switch. |
-| Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then the steps as a timeline in execution order: numbered disc, enable switch, name, status code and time of the last run, method, endpoint, badges. |
+| Toolbar | **Run flow**, **Run step**, **Run from here** (see [Run a flow](#run-a-flow-or-a-single-step)) and the run status. **⋯** holds **Render**, **Strict**, **Context** and **Send via**; a setting that is not at its default shows as a chip beside the Run buttons (`as Bob`, `step 4 via Proxy`), click it to change it. On the right the **Editor / Flow Log** switch. |
+| Left column, top | The pinned **⚙ Flow settings** row (see [Flow settings](#flow-settings-shared-rules-and-default-variables)), then the steps as a timeline in execution order: numbered disc, enable switch, name, host (first step and where it changes), status code and time of the last run, method, endpoint, badges. [Value lanes](#value-lanes) join the selected step to the steps it shares values with. From 15 steps the list has a filter. |
 | Left column, bottom | The **Rules** tab of the selected step (see [Step details](#step-details)). ⧉ pops it out to its own window. |
 | Icon rail (far right) | **Target**, **If/Then** and **Trigger** of the selected step, each with a number badge (see [Step details](#step-details)). |
 | Right, full height | **Editor** shows the selected step's request and response: the stored **Template** / **Saved** by default, or **Last sent** / **Last run** from the Flow Log (see [Last sent and Last run](#see-the-last-sent-request-and-last-run-response)); **Editor \| ◉ Highlight** shows where rules read and write (see [Highlight view](#highlight-view)). **Flow Log** shows everything that was actually sent and received. |
 
-The column is about 450 px wide; drag the divider to change it, **«** hides it. ⤢ maximizes the detail tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), ▾ or **Ctrl+Alt+D** collapses them; the mode and divider are kept per flow. See [Workspace](Workspace).
+The column is 420 px wide (at least 340); drag the divider to change it, **«** hides it. ⤢ maximizes the detail tabs (the step list becomes a `Step n/N · name ▾ ◀ ▶` selector), ▾ or **Ctrl+Alt+D** collapses them; the mode and divider are kept per flow. See [Workspace](Workspace).
+
+## Value lanes
+
+Lines left of the step list join the **selected** step to the steps it gets values from and gives values to; those rows say `gives token` or `uses token`.
+
+- Solid line: a rule passes the value.
+- Dashed line: the value matches, but no rule passes it yet. Use **Suggest** to add one.
+- Amber ring: a variable the step needs and nothing in the flow sets.
+
+Hover a line for its details, click it to go to the step. An inject rule shows `from step N`, with **Go to step N** in its menu.
+
+**Diagram for a report:** right-click the flow tab → **Copy as Mermaid diagram**. It copies the flow as a sequence diagram (GitHub, Obsidian and HackMD draw it) with the names of the values, never the values; paths are as captured, without the query.
 
 ## Create a flow
 
@@ -72,7 +84,7 @@ Step row (two lines):
 | --- | --- |
 | Numbered disc | Position, joined by a line in run order and coloured by the last run: green 2xx, amber 3xx or running, red 4xx/5xx or failed, plain before any run. |
 | Name, method, endpoint | Step name over the request method and endpoint. Hover for the rule counts and the step's note; right-click > **Clear note** removes a note. |
-| Status (right) | Status code and time of the last run in this session; updated live while a run is going (running / done / failed). |
+| Status (right) | Status code and time of the last run in this session; updated live while a run is going (running / done / failed). The list follows the running step until you scroll away from it, and the bar counts `step 14 of 200`. |
 | **E**n / **I**n | Number of extract and inject rules. |
 | **⑂ If** | The step has If/Then rules; click it to open the **If/Then** view. |
 | **⚡** | Auto Trigger is enabled on this step. |
@@ -162,7 +174,7 @@ Values that change per run (tokens, IDs, OTPs) should not be edited by hand at a
 ## Choose how a request is sent
 
 1. Select the step.
-2. Use **Send via** at the right of the **Editor / Flow Log** strip, or right-click the step > **Send via**:
+2. Use **⋯ › Send via** on the toolbar, or right-click the step > **Send via**:
    - **Use Project settings** (default) follows the Project send mode.
    - **Standard** sends through Burp's HTTP API, even when the Project default is Proxy Pipeline.
    - **Proxy Pipeline** sends through the proxy listener configured in **Project**, even when the default is Standard.
@@ -174,13 +186,13 @@ There is no flow-wide setting; a flow can mix modes. The override applies to eve
 
 The buttons are on the Flowise toolbar.
 
-1. Optional: set **Context ▾** (the button shows the current choice, for example `Context: Alice · 1 custom`):
+1. Optional: set **⋯ › Context** (the button shows the current choice, for example `Context: Alice · 1 custom`):
    - **Auth Profile** supplies `credentials.*`, `auth.*`, `auth.header.*`, `auth.cookie.*` from that actor.
    - **Data Profile** supplies `data.*`. Picking an Auth Profile clears a Data Profile owned by a different Auth Profile.
    - **Custom variables…** (title **Run Context · custom variables**): one `key=value` per line; `#` lines are ignored; values may contain `=`. Custom values override profile values.
    - **Clear context** resets all three.
    The context is local UI state; it is not saved in the flow.
-2. Click **▶ Run flow** to run every enabled step from first to last, select a step and click **▶ Run step** to send only that one, or **Run from here** to run from the selected step to the end. **Run step** and **Run from here** reuse the values the last run of the flow ended with. **■ Stop** sends no further step; Run stays disabled until the request in flight has ended. **Run flow** is disabled while the flow has no enabled step.
+2. Click **Run flow** to run every enabled step from first to last, select a step and click **Run step** to send only that one, or **Run from here** to run from the selected step to the end. **Run step** and **Run from here** reuse the values the last run of the flow ended with. **Stop** takes the place of Run flow during a run and sends no further step; Run stays disabled until the request in flight has ended. **Run flow** is disabled while the flow has no enabled step.
 3. Before sending, Corestra checks that every `credentials.*`, `auth.*` and `data.*` key used by enabled inject rules is available (from the context or an earlier enabled extractor). If not, **Incomplete Run Context** names the missing keys.
 
 Results:
@@ -189,7 +201,7 @@ Results:
 - A step row gets an **N not applied** pill when inject rules or extractors did not apply in the last run (missing variable, no match, empty JSON value); hover lists them.
 - The run status on the toolbar names the outcome; when a step failed, click it to select that step. Every attempt, including retries, is in the [Flow Log](#inspect-traffic-in-the-flow-log); **Last sent** / **Last run** show the selected step's latest exchange.
 
-**Run step** does not run earlier steps: variables they would extract come from the last run of the flow or from **Context ▾**. Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
+**Run step** does not run earlier steps: variables they would extract come from the last run of the flow or from **⋯ › Context**. Use **Run flow** when steps depend on each other. **Run step** also runs a disabled step, which is handy for testing it before enabling it.
 
 - **Render** shows the request the selected step builds (target rule, inject rules, AWS SigV4 signing) in a read-only dialog, without sending it. A Session Handler session is added only when **Run step** sends, so Render does not show it; read the sent request in the Flow Log. The [Flow Log](#inspect-traffic-in-the-flow-log) lists it as `RENDERED` (not sent), not as a failure.
 - **Strict** refuses to start while a referenced variable has no value, and stops at the first inject rule that cannot be applied instead of sending the request without it. It is remembered per flow while Burp runs.
@@ -262,8 +274,8 @@ Alice's account page on `app.example.com` needs a login token.
 1. In Proxy history select `POST /api/login` and `GET /api/accounts/1001` (both made as Alice), right-click > **Corestra** > **Add to Corestra Flow** > **New Flowise flow…**, name it `Accounts - Read`.
 2. The correlation summary reports one extract rule (the token from the login response) and one inject rule (the `Authorization` header of step 2). Check them on the **Rules** tab (or switch to **◉ Highlight** to see where they read and write).
 3. Rename the steps `Login` and `Read account`.
-4. **Context ▾**: choose Auth Profile **Alice** if the login step injects `credentials.username` / `credentials.password`; otherwise leave it empty.
-5. **▶ Run flow**. Both step rows show `200` and a time; the login's extract rule shows the token in its pill.
+4. **⋯ › Context**: choose Auth Profile **Alice** if the login step injects `credentials.username` / `credentials.password`; otherwise leave it empty.
+5. **Run flow**. Both step rows show `200` and a time; the login's extract rule shows the token in its pill.
 6. Open **Flow Log** and confirm step 2 carried the fresh token.
 
 ## Limits and gotchas
